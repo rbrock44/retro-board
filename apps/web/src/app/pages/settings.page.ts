@@ -49,7 +49,7 @@ import { QrCode } from '../shared/qr-code';
 
         @if (me.guest) {
           <!-- no sign-in: being the same person on a phone and a laptop -->
-          <section class="card-surface stack">
+          <section class="card-surface stack" data-tour="rejoin">
             <h2>Your Rejoin Link</h2>
             <p class="muted">Open it on your phone or another computer to be you there too: the same name, teams and cards,
               counted once, and you can add and edit from both. Anyone with it can be you, so keep it to yourself.</p>

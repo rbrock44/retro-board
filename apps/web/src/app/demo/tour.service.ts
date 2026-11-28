@@ -32,9 +32,9 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Columns fill the screen. Facilitators add, rename, recolor and reorder them, or start from templates like Start / Stop / Continue.',
   },
   {
-    route: '/teams/t-platform', target: 'form.composer',
+    route: '/teams/t-platform', target: '.add-card-bar, form.composer',
     title: 'Add a Card',
-    body: 'Write in markdown, paste or drag in images, GIFs and videos, and tick Anonymous to hide your name. Everyone sees it appear instantly.',
+    body: 'Click ＋ Add a card (or press N) to write in markdown, paste or drag in images, GIFs and videos, and tick Anonymous to hide your name. Everyone sees it appear instantly. Settings can keep the box always open, or tuck it into a ＋ by the column name.',
   },
   {
     route: '/teams/t-platform', target: 'button.likes',
@@ -54,17 +54,22 @@ export const TOUR_STEPS: TourStep[] = [
   {
     route: '/teams/t-platform', target: '.replies-toggle',
     title: 'Replies',
-    body: 'Click the bar under a card to open threaded replies. Replies can have pictures and reactions too.',
+    body: 'Click the bar under a card to open threaded replies. Replies can have pictures and reactions too. The arrow button after Sort opens every thread on the board at once, and closes them again.',
+  },
+  {
+    route: '/teams/t-platform', target: '.pick-presenter',
+    title: 'Who Presents Next',
+    body: 'Picks someone at random and asks them first. Not right now? It moves on, and ↶ beside a name asks them again. Everyone gets a turn before anyone goes twice.',
   },
   {
     route: '/teams/t-platform', target: '.presence',
     title: 'Live, Together',
-    body: 'See who\'s on the board right now. In this demo a few pretend teammates are here: watch them like and add cards.',
+    body: 'See who\'s on the board right now, with a count underneath; 👁 marks viewers, who can only watch. Click a face for that person\'s details. In this demo a few pretend teammates are here: watch them like and add cards.',
   },
   {
-    route: '/teams/t-platform', target: '[data-tour="actions"]',
+    route: '/teams/t-platform', target: '.actions-btn',
     title: 'Action Items',
-    body: 'Every open action item from the team shows here, on every board, until it\'s done.',
+    body: 'Every open action item from the team shows on every board until it\'s done. The A button (its badge counts the open ones) opens them as a column beside the board.',
   },
   {
     route: '/teams/t-platform', target: '[data-tour="archive"]',
@@ -79,12 +84,17 @@ export const TOUR_STEPS: TourStep[] = [
   {
     route: '/teams/t-platform', target: '[data-tour="board-settings"]',
     title: 'Board Settings',
-    body: 'Lock the board, allow or hide anonymous cards, and give one board its own colors.',
+    body: 'Archive or delete the board, save its columns as a template, or make it a Private board (hidden): only people with its link see it, and it can have its own password.',
+  },
+  {
+    route: '/settings', target: '[data-tour="rejoin"]',
+    title: 'You, on Every Device',
+    body: 'With no sign-in, your rejoin link (scan its QR code with your phone) makes your phone and laptop the same person: counted once, and you can add and edit from both. Keep it to yourself.',
   },
   {
     route: '/admin', target: 'app-customize',
     title: 'Make It Yours',
-    body: 'Admins set the site name, a theme and colors for everyone, default columns, templates every team can use, and who can sign up. Everyone can still pick their own theme.',
+    body: 'Admins set the site name, a theme and colors for everyone, default columns, templates every team can use, which features are on, the largest upload, and how much room uploads get. Everyone can still pick their own theme.',
   },
   {
     target: '[data-tour="share"]',
@@ -94,7 +104,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     route: '/',
     title: 'Run Your Own',
-    body: 'The real thing runs on your own computer or server with one command, and all its data stays there.',
+    body: 'The real thing runs on your own computer or server with one command, and all its data stays there. Without sign-in, people join teams by invite link, and you claim the site admin with a setup code.',
     link: { href: 'https://github.com/rbrock44/retro-board#readme', label: 'Get It on GitHub' },
   },
 ];

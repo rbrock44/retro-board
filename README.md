@@ -334,10 +334,10 @@ Almost everything can be changed, at three levels:
 | Who | Where | What |
 |---|---|---|
 | The person setting it up | `./launch.sh` questions or options | Site name, theme, accent color, default columns, sign-in, providers |
-| Instance admins | **Admin → Customize** | The same look and defaults, plus templates every team can use, who can sign up, and **Features**: switch off image, GIF or video uploads, anonymous cards, replies, reactions, likes, groups, action items, carry over, export, who's here, or Color by Person for everyone (each has an ⓘ explaining it). Off means hidden in the app and refused by the server, and media of a switched-off kind isn't served. Starts from the launch settings (`--disable videos,gifs`); **Reset** goes back to them |
-| Team admins | Team **History → Settings** | For all the team's boards: default columns, anonymous cards, lock, and the team's colors; plus saved column templates |
-| Facilitators | On a board | Columns (add, rename, recolor, reorder), and **⚙ Board Settings**: close, archive, delete, save columns as a template |
-| Everyone | **Profile & theme** | Their own theme: 7 presets or any colors, with a readability check |
+| Instance admins | **Admin → Customize** | The same look and defaults, plus templates every team can use, who can sign up, and **Features**: switch off image, GIF or video uploads, anonymous cards, replies, reactions, likes, groups, action items, carry over, export, who's here, or Color by Person for everyone (each has an ⓘ explaining it). Off means hidden in the app and refused by the server, and media of a switched-off kind isn't served. Also the **largest image and video** (MB each), and under **Your Data** how much uploads use and an optional limit for all of them together (GB; once full, attaching is off until there's room). Starts from the launch settings (`--disable videos,gifs`, `MAX_UPLOAD_MB`); **Reset** goes back to them |
+| Team admins | Team **History → Settings** | For all the team's boards: default columns, anonymous cards, lock, the team's colors, and whether viewers are left out of who presents next; plus saved column templates, the team password and its skip-the-password link |
+| Facilitators | On a board | Columns (add, rename, recolor, reorder), and **⚙ Board Settings**: archive, delete, save columns as a template, and **Private board (hidden)** with its link, a new link and an optional password |
+| Everyone | **Settings** | Their own theme (7 presets or any colors, with a readability check), the add-card box (compact, header button or full), whether reply boxes open right away, full-screen replies, and with no sign-in **Your Rejoin Link** (with a QR code) to be the same person on a phone |
 
 ### Share on Your Network
 

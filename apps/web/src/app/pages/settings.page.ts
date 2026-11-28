@@ -8,10 +8,11 @@ import { ToastService } from '../core/toast.service';
 import { Avatar } from '../shared/avatar';
 import { ThemeEditor } from '../shared/theme-editor';
 import { ExportDialog } from '../shared/export-dialog';
+import { QrCode } from '../shared/qr-code';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule, Avatar, ThemeEditor, ExportDialog],
+  imports: [FormsModule, Avatar, ThemeEditor, ExportDialog, QrCode],
   template: `
     @if (auth.me(); as me) {
       <div class="page narrow stack">
@@ -53,9 +54,16 @@ import { ExportDialog } from '../shared/export-dialog';
             <p class="muted">Open it on your phone or another computer to be you there too: the same name, teams and cards,
               counted once, and you can add and edit from both. Anyone with it can be you, so keep it to yourself.</p>
             @if (rejoinUrl(); as url) {
-              <div class="private-link">
-                <code class="grow">{{ url }}</code>
-                <button type="button" class="btn" (click)="copyRejoin(url)">Copy Link</button>
+              <div class="rejoin-share">
+                <!-- on a phone: point its camera at this -->
+                <app-qr-code [text]="url" [px]="180" label="QR code of your rejoin link: scan it with your phone's camera" />
+                <div class="stack-tight grow">
+                  <p class="small"><strong>On your phone:</strong> point its camera at the code. Or copy the link and open it there.</p>
+                  <div class="private-link">
+                    <code class="grow">{{ url }}</code>
+                    <button type="button" class="btn" (click)="copyRejoin(url)">Copy Link</button>
+                  </div>
+                </div>
               </div>
               <p class="muted small">Shown only now. Lost it? Make a new one (the old one stops working; browsers already signed in stay in).</p>
             }

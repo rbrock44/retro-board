@@ -376,8 +376,8 @@ a team, but sees only the teams they're on.
 **Your Rejoin Link** (Settings) makes one person the same person on their phone and their laptop: open it on the
 other device and it's signed in as them, with the same name, teams, admin rights and cards. They're counted once on
 a board, and can add and edit from both. Anyone with the link can be them, so it's theirs to keep; `New Link` retires
-the old one (browsers already signed in stay in), and it's shown only when made. This is how an admin gets back in on
-a new device.
+the old one (browsers already signed in stay in), and it's shown only when made, with a QR code to scan with a
+phone's camera. This is how an admin gets back in on a new device.
 
 People don't have to stay tied to one browser. When someone on a new browser joins a team (by its invite link),
 they're asked **"Who are you?"** with the team's people listed ("Are you one of these?") plus anyone who has used

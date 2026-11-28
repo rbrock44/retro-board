@@ -284,6 +284,8 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .crumbs app-team-photo { vertical-align: -0.3em; margin-right: 0.15rem; }
 .team-tile-head { display: flex; align-items: center; gap: 0.7rem; h2 { min-width: 0; overflow-wrap: anywhere; } }
 .page-head-photo { align-self: center; }
+/* a checkbox beside the header's buttons (Show Every Team) sits level with them */
+.page-head > .check { align-self: center; }
 .team-photo-edit { display: flex; align-items: center; gap: 1rem;
   label.btn { display: inline-flex; flex-direction: row; cursor: pointer; }
   label.btn.disabled { opacity: 0.6; pointer-events: none; } }

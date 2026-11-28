@@ -132,6 +132,7 @@ export class DemoBackend {
     return {
       id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl, role: u.role,
       prefs: this.state.prefs, identities: [], hasPassword: false, guest: true, needsName: !u.name,
+      hasRejoinLink: !!this.state.rejoinCode,
     };
   }
 
@@ -509,6 +510,16 @@ export class DemoBackend {
     })],
     ['GET', /^\/api\/auth\/me$/, () => this.meDto()],
     ['POST', /^\/api\/auth\/guest$/, () => this.meDto()],
+    ['POST', /^\/api\/auth\/rejoin-link$/, () => {
+      if (!this.me.name) fail(400, 'Give yourself a name first, so the link brings back someone you recognise');
+      this.state.rejoinCode = DemoBackend.linkCode() + DemoBackend.linkCode();
+      return { code: this.state.rejoinCode };
+    }],
+    ['DELETE', /^\/api\/auth\/rejoin-link$/, () => { this.state.rejoinCode = null; return undefined; }],
+    ['POST', /^\/api\/auth\/rejoin$/, (_p, b) => {
+      if (!this.state.rejoinCode || b.code !== this.state.rejoinCode) fail(404, 'That rejoin link not found');
+      return this.meDto();
+    }],
     ['PATCH', /^\/api\/auth\/me$/, (_p, b) => {
       if (typeof b.name === 'string' && b.name.trim()) this.me.name = b.name.trim().slice(0, 100);
       if (b.avatarUrl !== undefined) this.me.avatarUrl = b.avatarUrl || null;

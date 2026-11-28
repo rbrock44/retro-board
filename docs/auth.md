@@ -46,7 +46,11 @@ The startup log line `sign-in providers` shows which providers are on and which 
   admin) makes a one-time setup code; typing it on **Claim Admin** makes that guest a site admin, who can then make
   other guests admins from the Admin page. "Who are you?" offers only people who share a team with this browser,
   and never a site admin or team admin, so picking a name can't take over a team or the site; an admin on a new
-  device is made admin again by another admin, or uses a new setup code. Upgrading from a version where every guest was an admin
+  device uses their rejoin link.
+- **Rejoin link** (Settings → Your Rejoin Link): opening it on another browser signs that browser in as the same
+  guest, so one person on a phone and a laptop is counted once and can add and edit from both. The code is in the
+  link's `#` part (never in server logs), only its hash is stored, and it's shown once; a new one retires the old
+  (browsers already signed in stay in). Upgrading from a version where every guest was an admin
   demotes them all (each team keeps its creator as admin), so claim it once after updating
 - The first time a guest adds a card or reply, they're asked for their name. The API refuses the write until they
   give one

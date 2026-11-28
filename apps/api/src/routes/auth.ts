@@ -15,6 +15,7 @@ import { acceptInvite, findValidInvite } from '../lib/invites';
 import { uploadUsage } from '../lib/storage-usage';
 import { hasAdmin, useAdminCode } from '../lib/admin-code';
 import { guessAllowed, noteWrongGuess } from '../lib/team-lock';
+import { newToken, sha256 } from '../lib/ids';
 
 const email = z.string().trim().toLowerCase().email('enter a valid email').max(200);
 const password = z.string().min(8, 'use at least 8 characters').max(200);
@@ -130,6 +131,43 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     const [updated] = await db.update(users).set({ role: 'admin' }).where(eq(users.id, user.id)).returning();
     return toMeDto(db, updated);
+  });
+
+  /**
+   * No-sign-in mode: this guest's rejoin link. Opening it on another browser (a phone, say) signs that browser in as
+   * the same person, so they're counted once and can add and edit from either. Only its hash is kept, so the code is
+   * shown once; asking again replaces it (the old link stops working, browsers already signed in stay in).
+   */
+  app.post('/api/auth/rejoin-link', async req => {
+    if (!open) throw notFound();
+    const user = requireUser(req);
+    if (!user.name) throw badRequest('Give yourself a name first, so the link brings back someone you recognise');
+    const code = newToken(24);
+    await db.update(users).set({ rejoinHash: sha256(code) }).where(eq(users.id, user.id));
+    return { code };
+  });
+
+  app.delete('/api/auth/rejoin-link', async (req, reply) => {
+    if (!open) throw notFound();
+    const user = requireUser(req);
+    await db.update(users).set({ rejoinHash: null }).where(eq(users.id, user.id));
+    return noContent(reply);
+  });
+
+  /** Opening a rejoin link: this browser becomes that person (other browsers they're on stay signed in) */
+  app.post('/api/auth/rejoin', async (req, reply) => {
+    if (!open) throw notFound();
+    const { code } = parse(z.object({ code: z.string().trim().min(16).max(100) }), req.body);
+    const guessKey = `rejoin:${req.ip}`;
+    if (!guessAllowed(guessKey)) throw new HttpError(429, 'Too many tries. Wait a minute and try again');
+    const [target] = await db.select().from(users).where(eq(users.rejoinHash, sha256(code))).limit(1);
+    if (!target || !target.guest || target.disabled) {
+      noteWrongGuess(guessKey);
+      throw notFound('That rejoin link');
+    }
+    if (req.sessionId && req.user?.id !== target.id) await deleteSession(db, req.sessionId);
+    if (req.user?.id !== target.id) await startSession(reply, target, req.headers['user-agent']);
+    return toMeDto(db, target);
   });
 
   /** No-sign-in mode: "I'm someone else". A fresh, unnamed guest for this browser. */

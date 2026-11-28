@@ -176,6 +176,39 @@ describe('no-sign-in mode (AUTH_MODE=none)', () => {
     expect(fresh.body.id).not.toBe(ana.me.id);
   });
 
+  it('lets one person be on two browsers at once by their rejoin link, counted once', async () => {
+    t = await makeApp({ env: { AUTH_MODE: 'none' } });
+    const laptop = await guest(t.app);
+    expect((await laptop.c.post('/api/auth/rejoin-link')).status).toBe(400); // a name first
+    await laptop.c.patch('/api/auth/me', { name: 'Ana' });
+    const team = (await laptop.c.post('/api/teams', { name: 'Crew' })).body;
+    const { code } = (await laptop.c.post('/api/auth/rejoin-link')).body as { code: string };
+    expect(code.length).toBeGreaterThan(20);
+    expect((await laptop.c.get('/api/auth/me')).body.hasRejoinLink).toBe(true);
+
+    // the phone opens it: same person, same team (as its admin), and the laptop stays signed in
+    const phone = await guest(t.app);
+    const me = (await phone.c.post('/api/auth/rejoin', { code })).body;
+    expect(me).toMatchObject({ id: laptop.me.id, name: 'Ana' });
+    expect((await phone.c.get(`/api/teams/${team.id}`)).body.myRole).toBe('admin');
+    expect((await laptop.c.get('/api/auth/me')).body.id).toBe(laptop.me.id);
+    // both can write, as the one person
+    const board = (await laptop.c.post(`/api/teams/${team.id}/current`)).body.boardId as string;
+    const col = (await laptop.c.get(`/api/boards/${board}`)).body.columns[0].id;
+    for (const c of [laptop.c, phone.c]) expect((await c.post(`/api/boards/${board}/cards`, { columnId: col, body: 'x' })).body.author.id).toBe(laptop.me.id);
+    // the member list has them once
+    expect(((await phone.c.get(`/api/teams/${team.id}/members`)).body as unknown[]).length).toBe(1);
+
+    // a new link retires the old one; turning it off retires both
+    const { code: next } = (await laptop.c.post('/api/auth/rejoin-link')).body as { code: string };
+    const tablet = await guest(t.app);
+    expect((await tablet.c.post('/api/auth/rejoin', { code })).status).toBe(404);
+    expect((await tablet.c.post('/api/auth/rejoin', { code: next })).body.id).toBe(laptop.me.id);
+    expect((await laptop.c.del('/api/auth/rejoin-link')).status).toBe(204);
+    expect((await (await guest(t.app)).c.post('/api/auth/rejoin', { code: next })).status).toBe(404);
+    expect((await laptop.c.get('/api/auth/me')).body.hasRejoinLink).toBe(false);
+  });
+
   it('does not offer guest identities in accounts mode', async () => {
     t = await makeApp();
     expect((await new Client(t.app).get('/api/auth/config')).body.mode).toBe('accounts');

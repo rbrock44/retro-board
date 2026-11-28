@@ -10,6 +10,8 @@ export interface DemoState {
   version: 1;
   meId: string;
   prefs: UserPrefs;
+  /** The demo's rejoin link code (the demo has one person, so it always brings back you) */
+  rejoinCode?: string | null;
   users: (UserDto & { email: string })[];
   teams: {
     id: string; name: string; description: string; settings: TeamSettings; createdAt: string; photoUrl?: string | null;

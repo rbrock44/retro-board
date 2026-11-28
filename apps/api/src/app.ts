@@ -80,7 +80,7 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
   // After anything that can take access away, check every live connection again
   const accessRoutes = new Set([
     'DELETE /api/teams/:teamId/members/:userId', 'PATCH /api/teams/:teamId/members/:userId', 'PUT /api/teams/:teamId/password',
-    'DELETE /api/teams/:teamId', 'POST /api/auth/logout', 'POST /api/auth/guest/new', 'POST /api/auth/guest/claim',
+    'DELETE /api/teams/:teamId', 'POST /api/auth/logout', 'POST /api/auth/guest/new', 'POST /api/auth/guest/claim', 'POST /api/auth/rejoin',
     'PATCH /api/admin/users/:userId', 'POST /api/admin/restore',
     // private boards: a new link or password, or no longer private
     'PUT /api/boards/:boardId/private', 'POST /api/boards/:boardId/private/new-link', 'PUT /api/boards/:boardId/password',

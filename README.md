@@ -373,12 +373,18 @@ a team, but sees only the teams they're on.
   Whoever types it on `Claim Admin` (in the menu, or `/claim-admin`) becomes a site admin. On a new device, an admin
   uses a new code
 
+**Your Rejoin Link** (Settings) makes one person the same person on their phone and their laptop: open it on the
+other device and it's signed in as them, with the same name, teams, admin rights and cards. They're counted once on
+a board, and can add and edit from both. Anyone with the link can be them, so it's theirs to keep; `New Link` retires
+the old one (browsers already signed in stay in), and it's shown only when made. This is how an admin gets back in on
+a new device.
+
 People don't have to stay tied to one browser. When someone on a new browser joins a team (by its invite link),
 they're asked **"Who are you?"** with the team's people listed ("Are you one of these?") plus anyone who has used
 this browser before. Picking a name carries on as that person; otherwise they type a new one. **Switch person** in
 the menu does the same at any time, for a shared meeting-room laptop. Only people who share a team with you are
 offered, and never a team admin or site admin, so nobody takes over a team by picking its admin's name: an admin on
-a new browser is made admin again by another admin (or, for the site, with a new setup code).
+a new browser uses their rejoin link.
 
 A team password keeps a team's boards from people who don't have it. Without sign-in, though, people are only who
 their browser says they are, so use it only on a trusted network, or behind

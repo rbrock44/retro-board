@@ -31,6 +31,7 @@ export async function toMeDto(db: Db, u: User): Promise<MeDto> {
     hasPassword: !!u.passwordHash,
     guest: u.guest,
     needsName: u.guest && !u.name,
+    ...(u.guest ? { hasRejoinLink: !!u.rejoinHash } : {}),
   };
 }
 

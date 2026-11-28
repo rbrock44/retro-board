@@ -21,8 +21,10 @@ export const users = pgTable('users', {
   /** Created by AUTH_MODE=none; name is '' until they enter one. */
   guest: boolean('guest').notNull().default(false),
   prefs: jsonb('prefs').$type<UserPrefs>().notNull().default(sql`'{}'::jsonb`),
+  /** No-sign-in mode: the hash of this guest's rejoin link, which signs any browser in as them (phone and laptop) */
+  rejoinHash: text('rejoin_hash'),
   createdAt: createdAt(),
-}, t => [uniqueIndex('users_email_idx').on(t.email)]);
+}, t => [uniqueIndex('users_email_idx').on(t.email), uniqueIndex('users_rejoin_idx').on(t.rejoinHash)]);
 
 /** One row per external login linked to a user (OIDC subject, GitHub id, …). */
 export const identities = pgTable('identities', {

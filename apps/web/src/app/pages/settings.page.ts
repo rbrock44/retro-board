@@ -46,6 +46,30 @@ import { ExportDialog } from '../shared/export-dialog';
           <p class="muted small">Off: it waits behind <strong>↩ Reply</strong> until you want it. Full screen always tucks it away.</p>
         </section>
 
+        @if (me.guest) {
+          <!-- no sign-in: being the same person on a phone and a laptop -->
+          <section class="card-surface stack">
+            <h2>Your Rejoin Link</h2>
+            <p class="muted">Open it on your phone or another computer to be you there too: the same name, teams and cards,
+              counted once, and you can add and edit from both. Anyone with it can be you, so keep it to yourself.</p>
+            @if (rejoinUrl(); as url) {
+              <div class="private-link">
+                <code class="grow">{{ url }}</code>
+                <button type="button" class="btn" (click)="copyRejoin(url)">Copy Link</button>
+              </div>
+              <p class="muted small">Shown only now. Lost it? Make a new one (the old one stops working; browsers already signed in stay in).</p>
+            }
+            <div class="row wrap">
+              <button type="button" class="btn" [class.primary]="!me.hasRejoinLink" (click)="makeRejoin()" [disabled]="rejoinBusy()">
+                {{ me.hasRejoinLink ? 'New Link' : 'Make My Rejoin Link' }}</button>
+              @if (me.hasRejoinLink) {
+                <button type="button" class="btn ghost danger" (click)="dropRejoin()" [disabled]="rejoinBusy()">Turn Off</button>
+              }
+            </div>
+            @if (me.needsName) { <p class="muted small">Give yourself a name above first.</p> }
+          </section>
+        }
+
         <section class="card-surface stack">
           <h2>Full-Screen Column</h2>
           <label class="check"><input type="checkbox" [checked]="me.prefs.focusRepliesOpen !== false" (change)="setFocusReplies($any($event.target).checked)">
@@ -113,6 +137,54 @@ export class SettingsPage {
       this.api.get<TeamDto[]>('/api/teams')
         .then(teams => this.adminSomewhere.set(teams.some(t => t.myRole === 'admin')))
         .catch(() => this.adminSomewhere.set(false));
+    }
+  }
+
+  protected rejoinUrl = signal<string | null>(null);
+  protected rejoinBusy = signal(false);
+
+  /** Built from PUBLIC_URL when you're on localhost but the site is shared at another address */
+  private shareBase() {
+    const shared = this.auth.config()?.publicUrl;
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    return local && shared && !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]?/.test(shared) ? shared : location.origin;
+  }
+
+  async makeRejoin() {
+    if (this.auth.me()?.hasRejoinLink && !confirm('Make a new link? The old one stops working (browsers already signed in with it stay in).')) return;
+    this.rejoinBusy.set(true);
+    try {
+      const { code } = await this.api.post<{ code: string }>('/api/auth/rejoin-link', {});
+      this.rejoinUrl.set(`${this.shareBase()}/rejoin#${code}`);
+      await this.auth.refresh();
+    } catch (err) {
+      this.toast.error(err);
+    } finally {
+      this.rejoinBusy.set(false);
+    }
+  }
+
+  async dropRejoin() {
+    if (!confirm('Turn off your rejoin link? It stops working; browsers already signed in with it stay in.')) return;
+    this.rejoinBusy.set(true);
+    try {
+      await this.api.delete('/api/auth/rejoin-link');
+      this.rejoinUrl.set(null);
+      await this.auth.refresh();
+      this.toast.show('Rejoin link turned off');
+    } catch (err) {
+      this.toast.error(err);
+    } finally {
+      this.rejoinBusy.set(false);
+    }
+  }
+
+  async copyRejoin(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      this.toast.show('Copied. Open it on your other device');
+    } catch {
+      prompt('Copy this link', url);
     }
   }
 

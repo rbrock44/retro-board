@@ -68,6 +68,8 @@ export interface MeDto extends UserDto {
   guest: boolean;
   /** A guest who hasn't given a name yet; asked for one before their first card or reply */
   needsName: boolean;
+  /** No-sign-in mode: this guest has a rejoin link (Settings), for being the same person on another browser */
+  hasRejoinLink?: boolean;
 }
 
 /** accounts: people sign in to see anything. none: no sign-in, anyone with the URL can do everything */

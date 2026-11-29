@@ -295,6 +295,8 @@ Pass options instead of answering questions, which suits scripts and servers:
 | `./launch.sh restore <file>` | Put a backup back |
 | `./launch.sh unlock ["<team>"]` | Remove a forgotten team password (no team: list the ones that have one) |
 | `./launch.sh admin-code` | No sign-in: a setup code that makes whoever types it on `Claim Admin` a site admin |
+| `./launch.sh isolate [off]` | Linux server: firewall the containers off this computer and the local network, so the app reaches only the internet and its database ([details](docs/deployment.md#keep-it-off-your-network)) |
+| `./launch.sh isolate-check` | Tries, from inside the app, to reach this computer, the router and the internet, and says what's open |
 | `./launch.sh logs` | Follow the app logs |
 | `./launch.sh stop` | Stop it (your data stays) |
 

@@ -9,6 +9,8 @@
 #   launch.cmd restore FILE    put a backup back
 #   launch.cmd unlock [TEAM]   remove a forgotten team password (no TEAM: list the teams that have one)
 #   launch.cmd admin-code      no sign-in: a setup code that makes whoever types it on the site an admin
+#   launch.cmd isolate [off]   Linux servers only (./launch.sh there): firewall the containers off the local network
+#   launch.cmd isolate-check   can the app reach this computer or the local network? (tries from inside it)
 #   launch.cmd stop | logs
 #
 # launch.cmd --help lists the options. Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -16,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 $usage = @'
-Usage: launch.cmd [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code] [options]
+Usage: launch.cmd [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
 
 backup --encrypt asks for a passphrase (or reads BACKUP_PASSPHRASE) and saves a .tar.gz.enc that can't be
 opened without it; restore asks for it again. Keep the passphrase somewhere other than this computer.
@@ -126,9 +128,10 @@ $cmd = 'up'
 $encrypt = $false
 $restoreFile = ''
 $unlockTeam = ''
-if ($argList.Count -gt 0 -and @('up', 'update', 'stop', 'logs', 'backup', 'restore', 'unlock', 'admin-code') -contains $argList[0]) {
+if ($argList.Count -gt 0 -and @('up', 'update', 'stop', 'logs', 'backup', 'restore', 'unlock', 'admin-code', 'isolate', 'isolate-check') -contains $argList[0]) {
   $cmd = $argList[0]
   $argList = @($argList | Select-Object -Skip 1)
+  if ($cmd -eq 'isolate' -and $argList.Count -gt 0 -and $argList[0] -eq 'off') { $argList = @($argList | Select-Object -Skip 1) }
   if ($cmd -eq 'unlock') {
     # everything after it is the team's name (or id)
     $unlockTeam = (@($argList) -join ' ').Trim()
@@ -341,6 +344,32 @@ if ($cmd -eq 'backup') {
   }
   Write-Host "Put it back any time with: launch.cmd restore $f"
   exit 0
+}
+if ($cmd -eq 'isolate') {
+  # Same as launch.sh, which does it on a Linux server; Docker Desktop keeps containers in its own virtual machine
+  Fail "isolate is for Linux servers (./launch.sh isolate there). Docker Desktop on Windows runs containers in its own virtual machine, so these rules don't apply here; see 'Keep it off your network' in docs\deployment.md."
+}
+if ($cmd -eq 'isolate-check') {
+  if (-not (Test-Path $envPath)) { Fail 'Run launch.cmd once first.' }
+  Confirm-Up
+  # this computer (as the container sees it, and at its network address) on the ports it listens on, the router,
+  # and the internet
+  $ports = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalAddress -notin @('127.0.0.1', '::1') } | Select-Object -ExpandProperty LocalPort -Unique | Sort-Object | Select-Object -First 6)
+  if (-not $ports.Count) { $ports = @(22, 80, 443) }
+  $targets = @('internet=1.1.1.1:443')
+  foreach ($p in $ports) { $targets += "this-computer=GATEWAY:$p" }
+  $net = Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1
+  if ($net) {
+    foreach ($p in $ports) { $targets += "this-computer=$($net.IPv4Address.IPAddress):$p" }
+    foreach ($p in @(53, 80, 443)) { $targets += "router=$($net.IPv4DefaultGateway.NextHop):$p" }
+  }
+  Write-Host "Trying, from inside the app's container:"
+  $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  Get-Content (Join-Path $PSScriptRoot 'scripts\isolate-check.js') -Raw | docker compose exec -T app node - @targets
+  $code = $LASTEXITCODE
+  $ErrorActionPreference = $prev
+  exit $code
 }
 if ($cmd -eq 'admin-code') {
   if (-not (Test-Path $envPath)) { Fail 'Run launch.cmd once first.' }

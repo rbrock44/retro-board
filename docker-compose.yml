@@ -58,6 +58,13 @@ services:
     volumes:
       - minio:/data
 
+networks:
+  default:
+    driver_opts:
+      # A fixed bridge name, so firewall rules can keep the containers off this computer and the local network
+      # (./launch.sh isolate on a Linux server). It must be unique on the computer: RB_BRIDGE for a second copy
+      com.docker.network.bridge.name: ${RB_BRIDGE:-br-retro-board}
+
 volumes:
   db:
   uploads:

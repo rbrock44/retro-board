@@ -10,6 +10,8 @@
 #   ./launch.sh restore FILE    put a backup back
 #   ./launch.sh unlock [TEAM]   remove a forgotten team password (no TEAM: list the teams that have one)
 #   ./launch.sh admin-code      no sign-in: a setup code that makes whoever types it on the site an admin
+#   ./launch.sh isolate [off]   Linux server: firewall the containers off this computer and the local network
+#   ./launch.sh isolate-check   can the app reach this computer or the local network? (tries from inside it)
 #   ./launch.sh stop | logs
 #
 # Run ./launch.sh --help for the options.
@@ -18,7 +20,7 @@ cd "$(dirname "$0")"
 
 usage() {
   cat <<'EOF'
-Usage: ./launch.sh [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code] [options]
+Usage: ./launch.sh [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
 
 backup --encrypt asks for a passphrase (or reads BACKUP_PASSPHRASE) and saves a .tar.gz.enc that can't be
 opened without it; restore asks for it again. Keep the passphrase somewhere other than this computer.
@@ -109,6 +111,18 @@ lan_ip() {
   case "$found" in *.*.*.*) printf '%s' "$found" ;; esac
 }
 
+# The local network's router (this computer's default gateway), or nothing.
+router_ip() {
+  found=""
+  case "$os" in
+    Linux) found=$(ip route show default 2>/dev/null | awk '{ print $3; exit }') ;;
+    Darwin) found=$(route -n get default 2>/dev/null | awk '/gateway:/ { print $2 }') ;;
+    MINGW*|MSYS*|CYGWIN*)
+      found=$(powershell.exe -NoProfile -Command "(Get-NetIPConfiguration | Where-Object { \$_.IPv4DefaultGateway -and \$_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1).IPv4DefaultGateway.NextHop" 2>/dev/null | tr -d '\r') ;;
+  esac
+  case "$found" in *.*.*.*) printf '%s' "$found" ;; esac
+}
+
 # "videos,gifs" -> ok when every name is a known feature (empty is fine)
 valid_features() {
   [ -z "$1" ] && return 0
@@ -123,11 +137,13 @@ cmd=up
 encrypt=0
 restore_file=""
 unlock_team=""
+isolate_off=0
 case "${1:-}" in
   unlock)
     # everything after it is the team's name (or id)
     cmd=unlock; shift; unlock_team="$*"; set -- ;;
-  up|update|stop|logs|backup|admin-code) cmd=$1; shift ;;
+  up|update|stop|logs|backup|admin-code|isolate-check) cmd=$1; shift ;;
+  isolate) cmd=isolate; shift; if [ "${1:-}" = off ]; then isolate_off=1; shift; fi ;;
   restore)
     cmd=restore; shift
     [ $# -ge 1 ] || { warn "Usage: ./launch.sh restore backups/<file>.tar.gz"; exit 2; }
@@ -368,6 +384,65 @@ case "$cmd" in
     fi
     say "Put it back any time with: ./launch.sh restore $f"
     exit 0 ;;
+  isolate)
+    [ -f .env ] || { warn "Run ./launch.sh once first."; exit 1; }
+    if [ "$os" != Linux ]; then
+      warn "isolate is for Linux servers. Docker Desktop (Mac, Windows) runs containers in its own virtual machine, so"
+      warn "these rules don't apply there; see \"Keep it off your network\" in docs/deployment.md."
+      exit 1
+    fi
+    as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+    unit=/etc/systemd/system/retro-board-isolate.service
+    if [ "$isolate_off" = 1 ]; then
+      as_root sh scripts/isolate.sh remove
+      if [ -f "$unit" ]; then as_root systemctl disable --now retro-board-isolate.service >/dev/null 2>&1 || true; as_root rm -f "$unit"; as_root systemctl daemon-reload; fi
+      exit 0
+    fi
+    say "This adds firewall rules (iptables, with sudo) so Retro Board's containers can't open connections to this"
+    say "computer or anything on the local network (other services, a NAS, the router). The app keeps the internet"
+    say "and its database. Worth it on a server that's reachable from the internet, or that runs other things."
+    if [ -t 0 ]; then printf 'Add them? [Y/n]: '; read -r a || a=""; case "$a" in n|N|no) say "Nothing changed."; exit 0 ;; esac; fi
+    bridge=$(get_env RB_BRIDGE); bridge=${bridge:-br-retro-board}
+    # the network takes its fixed name (docker-compose.yml) when it's next made: once, for installs from before it
+    if ! ip link show "$bridge" >/dev/null 2>&1; then
+      say "Restarting it once so its network gets the fixed name $bridge (your data stays)."
+      dc down && dc up -d || exit 1
+    fi
+    as_root env RB_BRIDGE="$bridge" sh scripts/isolate.sh apply || exit 1
+    if command -v systemctl >/dev/null 2>&1; then
+      keep=y
+      if [ -t 0 ]; then printf 'Keep them after a restart of this computer (a small systemd service)? [Y/n]: '; read -r a || a=""; case "$a" in n|N|no) keep=n ;; esac; fi
+      if [ "$keep" = y ]; then
+        printf '%s\n' "[Unit]" "Description=Keep Retro Board's containers off this computer and the local network" \
+          "After=docker.service" "Requires=docker.service" "" "[Service]" "Type=oneshot" "RemainAfterExit=yes" \
+          "Environment=RB_BRIDGE=$bridge" "ExecStart=/bin/sh $(pwd)/scripts/isolate.sh apply" "ExecStop=/bin/sh $(pwd)/scripts/isolate.sh remove" \
+          "" "[Install]" "WantedBy=multi-user.target" | as_root tee "$unit" >/dev/null
+        as_root systemctl daemon-reload && as_root systemctl enable retro-board-isolate.service >/dev/null 2>&1 \
+          && say "They come back after a restart (retro-board-isolate.service)."
+      else
+        say "They last until this computer restarts; run ./launch.sh isolate again after that."
+      fi
+    fi
+    say "Check it any time with: ./launch.sh isolate-check    Undo it with: ./launch.sh isolate off"
+    exit 0 ;;
+  isolate-check)
+    [ -f .env ] || { warn "Run ./launch.sh once first."; exit 1; }
+    ensure_up
+    # this computer (as the container sees it, and at its network address) on the ports it listens on, the router,
+    # and the internet
+    ports=""
+    [ "$os" = Linux ] && ports=$(ss -ltnH 2>/dev/null | awk '{ print $4 }' | grep -vE '^(127\.|\[::1\]|::1)' | sed 's/.*://' | sort -un | head -6 | tr '\n' ' ')
+    [ -n "$ports" ] || ports="22 80 443"
+    targets="internet=1.1.1.1:443"
+    for p in $ports; do targets="$targets this-computer=GATEWAY:$p"; done
+    ip=$(lan_ip)
+    [ -n "$ip" ] && for p in $ports; do targets="$targets this-computer=$ip:$p"; done
+    gw=$(router_ip)
+    [ -n "$gw" ] && for p in 53 80 443; do targets="$targets router=$gw:$p"; done
+    say "Trying, from inside the app's container:"
+    # shellcheck disable=SC2086 # one target per word
+    dc exec -T app node - $targets < scripts/isolate-check.js
+    exit $? ;;
   admin-code)
     [ -f .env ] || { warn "Run ./launch.sh once first."; exit 1; }
     ensure_up

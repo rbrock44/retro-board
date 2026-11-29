@@ -5,6 +5,7 @@ checks, restarts. This page covers putting it on a real server.
 
 - [On your office network](#on-your-office-network)
 - [On a server](#on-a-server)
+- [Keep it off your network](#keep-it-off-your-network)
 - [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
 - [S3 storage for uploads](#s3-storage-for-uploads)
 - [Using an existing Postgres](#using-an-existing-postgres)
@@ -36,7 +37,41 @@ git clone <this repo> retro-board && cd retro-board
 ./launch.sh --url https://retro.example.com    # or run it bare and answer the questions
 ```
 
-Then put a reverse proxy in front for HTTPS.
+Then put a reverse proxy in front for HTTPS, and on a home or shared server, [keep it off your
+network](#keep-it-off-your-network).
+
+## Keep it off your network
+
+Docker lets a container open connections to every port the computer listens on, and to everything on the local
+network. On a server that's reachable from the internet and also runs other things (Portainer, a NAS, Home
+Assistant, the router's admin page), a bug in the app, or a bad dependency, would be one step from all of them.
+On a Linux server, close that off:
+
+```bash
+./launch.sh isolate          # asks, then adds firewall rules with sudo; offers to keep them after a restart
+./launch.sh isolate-check    # tries from inside the app's container: this computer, the router, the internet
+./launch.sh isolate off      # takes them out again
+```
+
+What it does (`scripts/isolate.sh`, safe to run again; it replaces only its own rules, tagged
+`retro-board-isolate`):
+
+- `docker-compose.yml` names the containers' network bridge `br-retro-board` (`RB_BRIDGE` in `.env` for a second
+  copy on the same computer). An install from before that gets restarted once, so its network takes the name
+- `INPUT`: nothing new from that bridge to this computer itself, at any address or port. Replies to the published
+  port are established connections, so the site still works
+- `DOCKER-USER`: nothing new from it to private, link-local or carrier-grade NAT addresses (`10/8`, `172.16/12`,
+  `192.168/16`, `169.254/16`, `100.64/10`, which covers Tailscale). Traffic that stays on the bridge, the app and its
+  database, is let through first: Docker passes it through these chains too, and the database's `172.x` address
+  would otherwise be caught
+- The internet stays open: GIF search, sign-in providers and S3 need it. Docker's own DNS isn't affected
+- To survive a restart, it installs `retro-board-isolate.service` (systemd), which applies them once Docker is up
+
+`isolate-check` should then show the computer's ports and the router as `blocked` and `1.1.1.1:443` as `OPEN`, and it
+exits with an error if anything local is reachable. It runs anywhere, but `isolate` itself is Linux only: Docker
+Desktop on Mac and Windows runs containers in its own virtual machine, with `host.docker.internal` for the computer,
+so these rules don't apply there; use the computer's firewall, or a Linux box for anything internet-facing. With
+IPv6 turned on for the network, add the same rules with `ip6tables`.
 
 ## HTTPS with a reverse proxy
 

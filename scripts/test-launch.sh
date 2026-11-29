@@ -85,6 +85,51 @@ if sh launch.sh admin-code </dev/null >out.txt 2>&1; then echo "  FAIL admin-cod
 elif grep -q "Run ./launch.sh once first" out.txt; then echo "  ok   admin-code needs setup first"
 else echo "  FAIL admin-code message"; fail=1; fi
 
+echo "-- isolate (firewall rules, with a fake iptables)"
+fresh
+cp "$SRC/scripts/isolate.sh" .
+mkdir -p ipt
+cat > "$WORK/bin/iptables" <<'FAKE'
+#!/bin/sh
+# a pretend iptables: one file per chain, a rule per line, newest -I on top
+d=$IPT_STATE; op=$1; chain=$2; shift 2; rule="$*"
+case "$op" in
+  -S) [ -f "$d/$chain" ] || exit 1; sed "s/^/-A $chain /" "$d/$chain" ;;
+  -I) [ -f "$d/$chain" ] || exit 1; { echo "$rule"; cat "$d/$chain"; } > "$d/t"; mv "$d/t" "$d/$chain" ;;
+  -D) awk -v r="$rule" 'done || $0 != r { print; next } { done = 1 }' "$d/$chain" > "$d/t"; mv "$d/t" "$d/$chain" ;;
+esac
+FAKE
+chmod +x "$WORK/bin/iptables"
+IPT_STATE="$PWD/ipt"; export IPT_STATE
+: > ipt/INPUT
+if sh isolate.sh apply >/dev/null 2>&1; then echo "  FAIL applied without Docker's chain"; fail=1; else echo "  ok   needs Docker's DOCKER-USER chain"; fi
+: > ipt/DOCKER-USER
+echo "-i docker0 -j ACCEPT" > ipt/INPUT
+sh isolate.sh apply >/dev/null && sh isolate.sh apply >/dev/null
+if [ "$(grep -c retro-board-isolate ipt/DOCKER-USER)" = 6 ] && [ "$(grep -c retro-board-isolate ipt/INPUT)" = 1 ]; then echo "  ok   apply twice: one set of rules"
+else echo "  FAIL rule count"; cat ipt/INPUT ipt/DOCKER-USER; fail=1; fi
+if head -1 ipt/DOCKER-USER | grep -q -- "-i br-retro-board -o br-retro-board .* -j RETURN"; then echo "  ok   app <-> database on the bridge is let through first"
+else echo "  FAIL bridge RETURN not first"; fail=1; fi
+for n in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10; do
+  grep -q -- "-d $n -m conntrack --ctstate NEW" ipt/DOCKER-USER || { echo "  FAIL no rule for $n"; fail=1; }
+done
+if grep -q -- "-i br-retro-board -m conntrack --ctstate NEW .* -j DROP" ipt/INPUT; then echo "  ok   blocks the local network and this computer"
+else echo "  FAIL INPUT rule"; fail=1; fi
+if sh isolate.sh status >/dev/null; then echo "  ok   status lists them"; else echo "  FAIL status"; fail=1; fi
+sh isolate.sh remove >/dev/null
+if [ "$(cat ipt/INPUT ipt/DOCKER-USER)" = "-i docker0 -j ACCEPT" ]; then echo "  ok   remove takes out only its own rules"
+else echo "  FAIL remove"; cat ipt/INPUT ipt/DOCKER-USER; fail=1; fi
+RB_BRIDGE=br-other sh isolate.sh apply >/dev/null
+if grep -q -- "-i br-other" ipt/INPUT; then echo "  ok   RB_BRIDGE names another bridge"; else echo "  FAIL RB_BRIDGE"; fail=1; fi
+rm -f "$WORK/bin/iptables"
+fresh
+for c in isolate isolate-check; do
+  if sh launch.sh $c </dev/null >out.txt 2>&1; then echo "  FAIL $c ran before setup"; fail=1
+  elif grep -q "Run ./launch.sh once first" out.txt; then echo "  ok   $c needs setup first"
+  else echo "  FAIL $c message"; cat out.txt; fail=1; fi
+done
+if sh launch.sh --help | grep -q "isolate-check"; then echo "  ok   --help lists isolate"; else echo "  FAIL --help isolate"; fail=1; fi
+
 echo "-- no docker"
 nodocker=$(printf %s "$PATH" | sed "s#$WORK/bin:##")
 if PATH=$nodocker command -v docker >/dev/null 2>&1; then

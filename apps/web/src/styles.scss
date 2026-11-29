@@ -325,6 +325,8 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .board-root { background: var(--bg); color: var(--text); min-height: calc(100vh - 52px); display: flex; flex-direction: column; }
 .board-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem 0.25rem; flex-wrap: wrap; }
 .board-title { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  /* level with the heading's letters, not its line box: a title with no descenders reads lower than the box's middle */
+  > .status, > .tag { position: relative; top: 0.11rem; }
   .crumbs { width: 100%; }
   /* the team's photo with its name and History link centered beside it */
   .board-crumbs { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;

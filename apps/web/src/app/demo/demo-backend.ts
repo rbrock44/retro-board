@@ -271,6 +271,8 @@ export class DemoBackend {
 
   /** The last Check for Updates (not saved: like a server's, it's forgotten on reload) */
   private updateStatus: UpdateStatusDto | null = null;
+  /** No server, so no watcher to hand Update Now to */
+  private static readonly NO_ONE_CLICK: UpdateStatusDto['oneClick'] = { available: false, state: null, version: null, requestedAt: null, finishedAt: null, log: null };
 
   private static readonly SITE_DEFAULTS: InstanceSettings = {
     siteName: 'Retro Board', theme: null, defaultTemplateId: 'went-well',
@@ -696,11 +698,12 @@ export class DemoBackend {
     // Admin → Customize works in the demo too, saved with the rest of the demo
     ['GET', /^\/api\/admin\/settings$/, () => this.siteAdminDto()],
     // Updates: the demo is always the newest build (it's published from master), so a check finds nothing newer
-    ['GET', /^\/api\/admin\/updates$/, () => this.updateStatus ?? ({ current: APP_VERSION, latest: null, available: false, checkedAt: null, error: null } satisfies UpdateStatusDto)],
+    ['GET', /^\/api\/admin\/updates$/, () => this.updateStatus ?? ({ current: APP_VERSION, latest: null, available: false, checkedAt: null, error: null, oneClick: DemoBackend.NO_ONE_CLICK } satisfies UpdateStatusDto)],
     ['POST', /^\/api\/admin\/updates\/check$/, () => (this.updateStatus = {
-      current: APP_VERSION, available: false, checkedAt: nowIso(), error: null,
+      current: APP_VERSION, available: false, checkedAt: nowIso(), error: null, oneClick: DemoBackend.NO_ONE_CLICK,
       latest: { version: APP_VERSION, url: RELEASES_URL, notes: '', publishedAt: null },
     })],
+    ['POST', /^\/api\/admin\/updates\/install$/, () => fail(409, "The demo has no server to update: it's always the newest version")],
     ['PATCH', /^\/api\/admin\/settings$/, (_p, b) => {
       const { reset = [], ...set } = b as Partial<InstanceSettings> & { reset?: (keyof InstanceSettings)[] };
       const next: Record<string, unknown> = { ...(this.state.site ?? {}), ...set };

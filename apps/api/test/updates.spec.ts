@@ -2,7 +2,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_VERSION } from '@retro/shared';
-import { Client, makeApp, signUp, type TestApp } from './helpers';
+import { finishUpdateRequest, takeUpdateRequest } from '../src/lib/update-request';
+import { makeApp, signUp, type TestApp } from './helpers';
 
 let t: TestApp;
 let github: Server | null = null;
@@ -68,11 +69,37 @@ describe('updates (Admin > Customize > Updates)', () => {
     expect(gh.seen.requests).toBe(1);
   });
 
+  it('Update Now hands the update to the server watcher, which reports back', async () => {
+    t = await makeApp();
+    const admin = await signUp(t.app);
+    // no watcher has checked in: nothing to hand it to
+    expect((await admin.client.get('/api/admin/updates')).body.oneClick).toMatchObject({ available: false, state: null });
+    const refused = await admin.client.post('/api/admin/updates/install');
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toMatch(/update-button/);
+
+    // the watcher's first minute: nothing wanted yet, but now the button can show
+    expect(await takeUpdateRequest(t.ctx.db)).toBe(false);
+    expect((await admin.client.get('/api/admin/updates')).body.oneClick.available).toBe(true);
+
+    expect((await admin.client.post('/api/admin/updates/install')).body.oneClick.state).toBe('waiting');
+    expect((await admin.client.post('/api/admin/updates/install')).status).toBe(409);
+    expect(await takeUpdateRequest(t.ctx.db)).toBe(true);
+    expect(await takeUpdateRequest(t.ctx.db)).toBe(false); // taken once only
+    expect((await admin.client.get('/api/admin/updates')).body.oneClick.state).toBe('running');
+
+    await finishUpdateRequest(t.ctx.db, 'failed', 'Couldn\'t get the new version (offline)');
+    expect((await admin.client.get('/api/admin/updates')).body.oneClick).toMatchObject({ state: 'failed', log: expect.stringContaining('offline') });
+    // and it can be tried again
+    expect((await admin.client.post('/api/admin/updates/install')).body.oneClick.state).toBe('waiting');
+  });
+
   it('is for site admins only', async () => {
     t = await makeApp();
     await signUp(t.app);
     const someone = await signUp(t.app);
     expect((await someone.client.get('/api/admin/updates')).status).toBe(403);
     expect((await someone.client.post('/api/admin/updates/check')).status).toBe(403);
+    expect((await someone.client.post('/api/admin/updates/install')).status).toBe(403);
   });
 });

@@ -4,6 +4,7 @@ import { openDatabase } from './db';
 import { teams } from './db/schema';
 import { hasAdmin, newAdminCode } from './lib/admin-code';
 import { decryptFile, encryptFile, isEncrypted } from './lib/backup-crypto';
+import { finishUpdateRequest, takeUpdateRequest } from './lib/update-request';
 
 /**
  * Server-side tools, for whoever runs Retro Board:
@@ -16,13 +17,16 @@ import { decryptFile, encryptFile, isEncrypted } from './lib/backup-crypto';
  *   node dist/cli.js encrypted <file>   exits 0 when the file is an encrypted backup
  *   node dist/cli.js admin-code          a new setup code: typed on the site (no-sign-in mode), it makes that visitor
  *                                       a site admin. --if-no-admin: only when nobody is admin yet (for launch.sh)
+ *   node dist/cli.js update-request take          for scripts/update-watch.sh: prints "update" when an admin
+ *                                                 pressed Update Now (and marks it started)
+ *   node dist/cli.js update-request done ok|failed  its report afterwards, with the update's output on stdin
  *
  * Docker: ./launch.sh unlock <team>. With the embedded database (pglite:), stop the app first.
  */
 const [cmd, ...rest] = process.argv.slice(2);
-const usage = 'Usage: cli.js unlock [team name or id] | admin-code [--if-no-admin] | encrypt <in> <out> | decrypt <in> <out> | encrypted <file>';
+const usage = 'Usage: cli.js unlock [team name or id] | admin-code [--if-no-admin] | encrypt <in> <out> | decrypt <in> <out> | encrypted <file> | update-request take|done ok|failed';
 
-/** The passphrase, piped in so it never shows on a command line or in the process list */
+/** Everything on stdin: a passphrase (piped in so it never shows on a command line or in the process list), or a log */
 async function readPassphrase(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const c of process.stdin) chunks.push(c as Buffer);
@@ -52,6 +56,20 @@ if (cmd === 'admin-code') {
       const code = await newAdminCode(db);
       console.log(`Admin setup code: ${code}`);
       console.log('Open the site, choose "Claim Admin" (or go to /claim-admin) and type it. It works once; any earlier code stops working.');
+    }
+  } finally {
+    await close();
+  }
+  process.exit(0);
+}
+if (cmd === 'update-request' && (rest[0] === 'take' || (rest[0] === 'done' && (rest[1] === 'ok' || rest[1] === 'failed')))) {
+  const config = loadConfig();
+  const { db, close } = await openDatabase(config.databaseUrl);
+  try {
+    if (rest[0] === 'take') {
+      if (await takeUpdateRequest(db)) console.log('update');
+    } else {
+      await finishUpdateRequest(db, rest[1] as 'ok' | 'failed', await readPassphrase());
     }
   } finally {
     await close();

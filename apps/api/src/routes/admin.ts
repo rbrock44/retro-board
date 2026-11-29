@@ -17,6 +17,7 @@ import type { Ctx } from '../context';
 import { templates, users } from '../db/schema';
 import { uploadUsage } from '../lib/storage-usage';
 import { checkForUpdate, updateStatus } from '../lib/updates';
+import { requestUpdate } from '../lib/update-request';
 
 
 /** Instance-level administration. Team-level roles live in routes/teams.ts. */
@@ -132,6 +133,17 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
   /** Updates: this version and GitHub's last answer. Asks nobody */
   app.get('/api/admin/updates', async req => {
     requireAdmin(req);
+    return updateStatus(ctx);
+  });
+
+  /** Update Now: asks the server's watcher (./launch.sh update-button) to run ./launch.sh update */
+  app.post('/api/admin/updates/install', async req => {
+    const me = requireAdmin(req);
+    const now = await updateStatus(ctx);
+    if (!now.oneClick.available) {
+      throw new HttpError(409, "One-click updates aren't set up on this server. Run ./launch.sh update-button there once (Linux), or ./launch.sh update to update by hand.");
+    }
+    if (!(await requestUpdate(db, me.id, now.latest?.version ?? 'newest'))) throw new HttpError(409, 'An update is already on its way');
     return updateStatus(ctx);
   });
 

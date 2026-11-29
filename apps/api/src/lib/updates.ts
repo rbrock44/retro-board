@@ -1,11 +1,22 @@
 import { APP_VERSION, RELEASES_URL, isNewerVersion, type UpdateStatusDto } from '@retro/shared';
+import { updateRequestStatus } from './update-request';
 import type { Ctx } from '../context';
 
-const status = new WeakMap<object, UpdateStatusDto>();
+type Known = Omit<UpdateStatusDto, 'oneClick'>;
+const status = new WeakMap<object, Known>();
 
 /** What's known without asking anyone: this version, and GitHub's last answer since the server started */
-export function updateStatus(ctx: Ctx): UpdateStatusDto {
+function known(ctx: Ctx): Known {
   return status.get(ctx) ?? { current: APP_VERSION, latest: null, available: false, checkedAt: null, error: null };
+}
+
+/** When GitHub was last asked (for the daily timer) */
+export function lastChecked(ctx: Ctx): string | null {
+  return known(ctx).checkedAt;
+}
+
+export async function updateStatus(ctx: Ctx): Promise<UpdateStatusDto> {
+  return { ...known(ctx), oneClick: await updateRequestStatus(ctx.db) };
 }
 
 /**
@@ -13,9 +24,9 @@ export function updateStatus(ctx: Ctx): UpdateStatusDto {
  * Check for Updates: the request carries nothing about this install beyond what any web request does.
  */
 export async function checkForUpdate(ctx: Ctx): Promise<UpdateStatusDto> {
-  const prev = updateStatus(ctx);
+  const prev = known(ctx);
   const checkedAt = new Date().toISOString();
-  let next: UpdateStatusDto;
+  let next: Known;
   try {
     const res = await fetch(ctx.config.updateCheckUrl, {
       headers: { accept: 'application/vnd.github+json', 'user-agent': 'retro-board' },
@@ -45,5 +56,5 @@ export async function checkForUpdate(ctx: Ctx): Promise<UpdateStatusDto> {
     next = { ...prev, checkedAt, error: message };
   }
   status.set(ctx, next);
-  return next;
+  return updateStatus(ctx);
 }

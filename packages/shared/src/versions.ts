@@ -27,4 +27,20 @@ export interface UpdateStatusDto {
   checkedAt: string | null;
   /** Why the last look failed; the previous answer, if any, is kept */
   error: string | null;
+  /** Update Now, on servers where ./launch.sh update-button set it up */
+  oneClick: UpdateRequestDto;
+}
+
+/** One-click updates: is the server's watcher there, and how did the last Update Now go? */
+export interface UpdateRequestDto {
+  /** The watcher on the server checked in within the last few minutes */
+  available: boolean;
+  /** waiting: pressed, the watcher picks it up within a minute; running: updating now; then ok or failed */
+  state: 'waiting' | 'running' | 'ok' | 'failed' | null;
+  /** The version Update Now was pressed for */
+  version: string | null;
+  requestedAt: string | null;
+  finishedAt: string | null;
+  /** The end of the update's output, when it failed */
+  log: string | null;
 }

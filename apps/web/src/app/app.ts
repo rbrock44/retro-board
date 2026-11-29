@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, HostListener } from '@angular/core';
 import { NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
@@ -20,7 +20,7 @@ import { Icon } from './shared/icon';
     <a class="skip-link" href="#main">Skip to content</a>
     @if (demo.active()) { <app-demo-banner /> }
     @if (auth.me(); as me) {
-      <header class="topbar">
+      <header class="topbar" [class.tucked]="tucked() && !menuOpen()">
         <a routerLink="/" class="brand" [attr.aria-label]="auth.siteName() + ' home'">
           <span class="brand-mark"><app-icon name="columns" /></span> <span class="brand-name">{{ auth.siteName() }}</span>
         </a>
@@ -68,6 +68,17 @@ export class App {
   protected lock = inject(TeamLockService);
   private router = inject(Router);
   protected menuOpen = signal(false);
+  /** Scrolling down tucks the top bar away (phones only, in CSS); any scroll up brings it back */
+  protected tucked = signal(false);
+  private lastY = 0;
+
+  @HostListener('window:scroll')
+  onScroll() {
+    const y = window.scrollY;
+    if (Math.abs(y - this.lastY) < 8) return;
+    this.tucked.set(y > this.lastY && y > 120);
+    this.lastY = y;
+  }
 
   constructor() {
     // a team's password prompt belongs to the page that asked for it: going elsewhere clears it

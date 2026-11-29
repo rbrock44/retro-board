@@ -72,7 +72,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Every open action item from the team shows on every board until it\'s done. The A button (its badge counts the open ones) opens them as a column beside the board.',
   },
   {
-    route: '/teams/t-platform', target: '[data-tour="archive"]',
+    route: '/teams/t-platform', target: '[data-tour~="archive"]',
     title: 'Archive Board',
     body: 'When the retro is over, archive the board: it moves to the team\'s history under today\'s date, and a fresh board takes its place. Cards marked Carry Over come along.',
   },
@@ -82,7 +82,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Every saved board is kept and searchable. Open any of them to look back.',
   },
   {
-    route: '/teams/t-platform', target: '[data-tour="board-settings"]',
+    route: '/teams/t-platform', target: '[data-tour~="board-settings"]',
     title: 'Board Settings',
     body: 'Archive or delete the board, save its columns as a template, or make it a Private board (hidden): only people with its link see it, and it can have its own password.',
   },
@@ -97,7 +97,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Admins set the site name, a theme and colors for everyone, default columns, templates every team can use, which features are on, the largest upload, and how much room uploads get. Everyone can still pick their own theme.',
   },
   {
-    target: '[data-tour="share"]',
+    target: '[data-tour~="share"]',
     title: 'Share This Demo',
     body: 'Set up a demo the way you like, then Share copies a link with all of it inside. Whoever opens it gets their own copy.',
   },

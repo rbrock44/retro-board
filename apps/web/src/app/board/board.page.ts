@@ -162,9 +162,22 @@ const FOCUS_ACTIONS = '__actions__';
           </span>
           }
           @if (perm().canFacilitate && s.board.status === 'open') {
-            <button type="button" class="btn primary" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive<span class="hide-sm"> Board</span></span></button>
+            <button type="button" class="btn primary hide-sm" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive<span class="hide-sm"> Board</span></span></button>
           }
-          @if (perm().canFacilitate) { <button type="button" class="btn" data-tour="board-settings" (click)="openSettings()"><app-icon name="settings" /><span><span class="hide-sm">Board </span>Settings</span></button> }
+          @if (perm().canFacilitate) { <button type="button" class="btn hide-sm" data-tour="board-settings" (click)="openSettings()"><app-icon name="settings" /><span><span class="hide-sm">Board </span>Settings</span></button> }
+          <!-- phones: Archive and Settings fold into one menu, so the tools fit on one line -->
+          @if (perm().canFacilitate) {
+            <span class="menu-wrap show-sm board-more" (clickOutside)="moreOpen.set(false)">
+              <button type="button" class="icon-btn" data-tour="archive board-settings" (click)="moreOpen.set(!moreOpen())"
+                      [attr.aria-expanded]="moreOpen()" aria-haspopup="menu" aria-label="Board options"><app-icon name="ellipsis" /></button>
+              @if (moreOpen()) {
+                <div class="menu right" role="menu" (click)="moreOpen.set(false)">
+                  @if (s.board.status === 'open') { <button type="button" role="menuitem" (click)="openArchive()"><app-icon name="archive" /> Archive Board</button> }
+                  <button type="button" role="menuitem" (click)="openSettings()"><app-icon name="settings" /> Board Settings</button>
+                </div>
+              }
+            </span>
+          }
         </div>
 
         @if (store.arrangeMode()) {
@@ -571,6 +584,8 @@ export class BoardPage implements OnDestroy {
     return a;
   }
   protected exportOpen = signal(false);
+  /** Phones: the board's ⋯ menu (Archive, Settings) */
+  protected moreOpen = signal(false);
   /** Phones: whether Show and Sort are unfolded */
   protected filtersOpen = signal(false);
   protected editingTitle = signal(false);

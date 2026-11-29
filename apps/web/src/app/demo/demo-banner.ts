@@ -6,16 +6,18 @@ import { RelativeTimePipe } from '../shared/relative-time.pipe';
 import { DemoService, LOCK_SHOWCASE } from './demo.service';
 import { TourService } from './tour.service';
 import { Icon } from '../shared/icon';
+import { ClickOutside } from '../shared/click-outside';
 
 /** The strip across the top in demo mode, and the "Your Demos" panel behind it. */
 @Component({
   selector: 'app-demo-banner',
-  imports: [Icon, FormsModule, Modal, RelativeTimePipe],
+  imports: [Icon, ClickOutside, FormsModule, Modal, RelativeTimePipe],
   template: `
     <div class="demo-banner" role="status">
       <span class="demo-tag">Demo</span>
       <span class="demo-text">
         <strong>{{ demo.currentName() }}</strong>
+        <span class="demo-reason">
         @switch (demo.reason()) {
           @case ('no-server') { · Sample data. Change anything; it's saved in this browser only. }
           @case ('shared') { · Someone shared this demo with you. Your changes stay in this browser. }
@@ -24,19 +26,35 @@ import { Icon } from '../shared/icon';
           @default { · Sample data. Your changes are saved in this browser only. }
         }
         @if (offerTour()) { New here? A one-minute tour shows you around. }
+        </span>
         @if (demo.saveFailed()) { <span class="error"> Couldn't save (browser storage is full or blocked).</span> }
       </span>
       <span class="demo-actions">
         <!-- first visit: the tour offer lives here rather than in a second strip -->
         @if (offerTour()) {
           <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start(); offerTour.set(false)">Take the Tour</button>
-          <button type="button" class="btn small ghost" (click)="tour.markSeen(); offerTour.set(false)">No Thanks</button>
+          <button type="button" class="btn small ghost hide-sm" (click)="tour.markSeen(); offerTour.set(false)">No Thanks</button>
         } @else {
-          <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start()"><app-icon name="compass" /> Tour</button>
+          <button type="button" class="btn small primary hide-sm" data-tour="tour" (click)="tour.start()"><app-icon name="compass" /> Tour</button>
         }
-        <button type="button" class="btn small" data-tour="share" (click)="share()" [disabled]="sharing()"><app-icon name="link" /> Share</button>
-        <button type="button" class="btn small ghost" (click)="panelOpen.set(true)">Demos</button>
-        <button type="button" class="btn small ghost" (click)="reset()">Reset</button>
+        <button type="button" class="btn small hide-sm" data-tour="share" (click)="share()" [disabled]="sharing()"><app-icon name="link" /> Share</button>
+        <button type="button" class="btn small ghost hide-sm" (click)="panelOpen.set(true)">Demos</button>
+        <button type="button" class="btn small ghost hide-sm" (click)="reset()">Reset</button>
+        <!-- phones: the rest behind ⋯, so the banner stays one line -->
+        <span class="menu-wrap show-sm" (clickOutside)="moreOpen.set(false)">
+          <button type="button" class="icon-btn" data-tour="share" (click)="moreOpen.set(!moreOpen())" [attr.aria-expanded]="moreOpen()"
+                  aria-haspopup="menu" aria-label="Demo options"><app-icon name="ellipsis" /></button>
+          @if (moreOpen()) {
+            <div class="menu right" role="menu" (click)="moreOpen.set(false)">
+              <p class="menu-note">{{ reasonText() }}</p>
+              @if (offerTour()) { <button type="button" role="menuitem" (click)="tour.markSeen(); offerTour.set(false)">No Thanks to the Tour</button> }
+              @else { <button type="button" role="menuitem" (click)="tour.start()"><app-icon name="compass" /> Tour</button> }
+              <button type="button" role="menuitem" (click)="share()" [disabled]="sharing()"><app-icon name="link" /> Share</button>
+              <button type="button" role="menuitem" (click)="panelOpen.set(true)">Demos</button>
+              <button type="button" role="menuitem" (click)="reset()">Reset</button>
+            </div>
+          }
+        </span>
       </span>
     </div>
 
@@ -78,6 +96,17 @@ export class DemoBanner {
   protected lockPassword = LOCK_SHOWCASE.password;
   private toast = inject(ToastService);
   protected panelOpen = signal(false);
+  /** Phones: the banner's ⋯ menu */
+  protected moreOpen = signal(false);
+  /** What this demo is, for the phone menu (the banner itself only has room for the name) */
+  protected reasonText(): string {
+    switch (this.demo.reason()) {
+      case 'no-server': return "Sample data. Change anything; it's saved in this browser only.";
+      case 'shared': return 'Someone shared this demo with you. Your changes stay in this browser.';
+      case 'lock': return this.lockTeam + ' has a password, ' + this.lockPassword + ', set in "another browser".';
+      default: return 'Sample data. Your changes are saved in this browser only.';
+    }
+  }
   protected sharing = signal(false);
   protected link = signal('');
   protected newName = '';

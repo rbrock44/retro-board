@@ -158,7 +158,7 @@ section.card-surface.stack > p { margin: 0; }
 /* a hint under a checkbox belongs to it */
 section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 .tag {
-  display: inline-block; font-size: 0.72rem; padding: 0.05rem 0.5rem; border-radius: 999px;
+  display: inline-block; font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px;
   background: var(--surface-2); color: var(--muted); white-space: nowrap;
   &.danger { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); color: var(--danger); }
 }
@@ -255,7 +255,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 tr.is-me td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 tr.is-me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .me-tag { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent); color: var(--accent-text);
-  font-size: 0.72rem; font-weight: 700; vertical-align: 0.1em; }
+  font-size: 0.75rem; font-weight: 700; vertical-align: 0.1em; }
 .invite-list code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .help summary { cursor: pointer; color: var(--muted); }
 
@@ -372,7 +372,9 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .banner { margin: 0 1rem 0.5rem; padding: 0.5rem 0.8rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-size: 0.9rem; }
 
 .board-body { display: flex; flex: 1; min-height: 0; }
-.columns { display: flex; gap: 1rem; padding: 0.5rem 1rem 2rem; overflow-x: auto; align-items: flex-start; flex: 1; }
+.columns { display: flex; gap: 1rem; padding: 0.5rem 1rem 2rem; overflow-x: auto;
+  /* a sideways swipe stops at the last column instead of becoming the browser's back gesture */
+  overscroll-behavior-x: contain; align-items: flex-start; flex: 1; }
 .column {
   --col: var(--accent);
   /* Columns share the board's width (so wide screens have no empty space) but never get narrower than
@@ -395,8 +397,8 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   .add-column::after { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); } }
 .actions-btn { font-size: 1.05rem; font-weight: 700;
   &.on { border-style: solid; border-color: var(--accent); color: var(--accent); }
-  .badge { position: absolute; top: -7px; right: -8px; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
-    display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font-size: 0.68rem; font-weight: 700;
+  .badge { position: absolute; top: -7px; right: -8px; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; border-radius: 999px;
+    display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font-size: 0.75rem; font-weight: 700;
     line-height: 1; box-shadow: 0 0 0 2px var(--bg); } }
 .add-column { flex: 0 0 auto; width: 40px; height: 40px; position: relative; display: grid; place-items: center;
   border: 2px dashed var(--border); border-radius: var(--radius-sm); background: none; color: var(--muted);
@@ -417,7 +419,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   &.drag-over { border-style: dashed; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
   textarea { border: 0 !important; box-shadow: none !important; padding: 0.25rem !important; resize: none; background: transparent !important; } }
 /* Shown only while typing, so it teaches the keys without cluttering every column */
-.composer-hint { display: none; margin: 0.15rem 0.25rem 0; font-size: 0.72rem; color: var(--muted);
+.composer-hint { display: none; margin: 0.15rem 0.25rem 0; font-size: 0.75rem; color: var(--muted);
   kbd { font: inherit; font-weight: 600; padding: 0 0.25rem; border: 1px solid var(--border); border-bottom-width: 2px;
     border-radius: 4px; background: var(--surface-2); } }
 .composer:focus-within .composer-hint { display: block; }
@@ -435,11 +437,11 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   /* Angular drops the space between the name and its description */
   strong + .muted { margin-left: 0.4rem; } }
 .composer-bar { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
-.gif-btn { font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border); }
+.gif-btn { font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border); }
 .composer-media { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.25rem 0; }
 .thumb { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; background: var(--surface-2);
   img, video { width: 100%; height: 100%; object-fit: cover; }
-  &.uploading .progress { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 0.7rem; text-align: center; padding: 2px; }
+  &.uploading .progress { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 0.75rem; text-align: center; padding: 2px; }
   &.failed .progress { background: color-mix(in srgb, var(--danger) 80%, transparent); } }
 .thumb-x { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgb(0 0 0 / 0.6); color: #fff; cursor: pointer; font-size: 0.65rem; line-height: 1; }
 
@@ -510,7 +512,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
     border-radius: var(--radius-sm); &:hover, &:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); } }
   .presenter-ask { font-size: 1.1rem; } }
 .person-details { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; }
-.status-badge { font-size: 0.7rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--surface-2);
+.status-badge { font-size: 0.75rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--surface-2);
   &[data-status='discussed'] { background: color-mix(in srgb, var(--info) 18%, var(--surface)); }
   &[data-status='resolved'] { background: color-mix(in srgb, var(--success) 18%, var(--surface)); }
   &[data-status='carry_over'] { background: color-mix(in srgb, var(--carry) 18%, var(--surface)); } }
@@ -707,7 +709,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .board-tools > .board-more { flex: 0 0 auto; }
 
   /* Sticks under the top bar, so switching columns never means scrolling back up */
-  .col-jump { display: flex; gap: 0.4rem; position: sticky; top: 52px; z-index: 15; overflow-x: auto; scrollbar-width: none;
+  .col-jump { display: flex; gap: 0.4rem; position: sticky; top: 52px; z-index: 15; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     padding: 0.5rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border);
     &::-webkit-scrollbar { display: none; }
     button { --col: var(--accent); flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem;

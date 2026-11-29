@@ -4,9 +4,17 @@
   <meta charset="utf-8">
   <title>Retro Board</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- the browser bar takes the page's surface color; ThemeService keeps it in step with the theme -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#20232a" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Self-hosted team retrospectives">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Add to Home Screen: an icon, and it opens without the browser toolbar -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <script>
     // Paint the saved theme before Angular boots so there is no flash of the wrong colors.
     (function () {
@@ -18,6 +26,9 @@
           border: '--border', accent: '--accent', accentText: '--accent-text', danger: '--danger',
           success: '--success', info: '--info', carry: '--carry' };
         for (var k in map) if (/^#[0-9a-f]{6}$/i.test(t.tokens[k])) document.documentElement.style.setProperty(map[k], t.tokens[k]);
+        if (/^#[0-9a-f]{6}$/i.test(t.tokens.surface)) document.querySelectorAll('meta[name=theme-color]').forEach(function (m) {
+          m.setAttribute('content', t.tokens.surface); m.removeAttribute('media');
+        });
       } catch (e) {}
     })();
   </script>

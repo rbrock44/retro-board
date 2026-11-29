@@ -122,6 +122,11 @@ export class ThemeService {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     for (const [k, v] of Object.entries(themeStyle(pref.tokens))) root.style.setProperty(k, v);
+    // phones color their browser bar to match; one tag for whichever theme is on, not one per light/dark
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      m.setAttribute('content', pref.tokens.surface);
+      m.removeAttribute('media');
+    });
   }
 
   private stored(): ThemePreference | null {

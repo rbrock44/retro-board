@@ -26,6 +26,8 @@
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
   --column-width: 280px;
+  /* the top bar, plus the notch or status bar above it once the page reaches the screen's edges (viewport-fit=cover) */
+  --topbar-h: calc(52px + env(safe-area-inset-top, 0px));
   color-scheme: light;
 }
 
@@ -44,6 +46,8 @@ html, body { height: 100%; }
 
 body {
   margin: 0;
+  /* phones turned sideways: keep clear of the notch and rounded corners */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   background: var(--bg);
   color: var(--text);
   font: 15px/1.5 var(--font);
@@ -187,7 +191,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 /* ---------- top bar ---------- */
 
 .topbar {
-  display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; height: 52px;
+  display: flex; align-items: center; gap: 1rem; padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem; height: var(--topbar-h);
   background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
 }
 .brand { white-space: nowrap; font-weight: 700; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
@@ -211,7 +215,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
   &.right { right: 0; }
 }
 
-.toasts { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 0.5rem; z-index: 200; }
+.toasts { position: fixed; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 0.5rem; z-index: 200; }
 .toast { background: var(--text); color: var(--bg); padding: 0.6rem 1rem; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); cursor: pointer; max-width: 90vw;
   &.error { background: var(--danger); color: var(--danger-text); } }
 
@@ -219,7 +223,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 
 .modal {
   border: 1px solid var(--border); border-radius: var(--radius); padding: 0; width: min(520px, calc(100vw - 2rem));
-  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); max-height: calc(100vh - 2rem);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); max-height: calc(100dvh - 2rem);
   &.wide { width: min(820px, calc(100vw - 2rem)); }
   &::backdrop { background: rgb(0 0 0 / 0.45); }
 }
@@ -228,7 +232,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 
 /* ---------- auth & lists ---------- */
 
-.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.auth-page { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
 .auth-card { width: min(420px, 100%); padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
   .tabs { margin: 0; } }
 .divider { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.85rem;
@@ -336,7 +340,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 
 /* ---------- board ---------- */
 
-.board-root { background: var(--bg); color: var(--text); min-height: calc(100vh - 52px); display: flex; flex-direction: column; }
+.board-root { background: var(--bg); color: var(--text); min-height: calc(100dvh - var(--topbar-h)); display: flex; flex-direction: column; }
 .board-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem 0.25rem; flex-wrap: wrap; }
 .board-title { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
   /* level with the heading's letters, not its line box: a title with no descenders reads lower than the box's middle */
@@ -410,7 +414,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
     font-size: 0.8rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 5; }
   &:hover::after, &:focus-visible::after { opacity: 1; } }
 
-.sidebar { width: 360px; flex-shrink: 0; margin: 0.5rem 1rem 2rem 0; padding: 1rem; align-self: flex-start; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow-y: auto; }
+.sidebar { width: 360px; flex-shrink: 0; margin: 0.5rem 1rem 2rem 0; padding: 1rem; align-self: flex-start; position: sticky; top: calc(var(--topbar-h) + 8px); max-height: calc(100dvh - var(--topbar-h) - 28px); overflow-y: auto; }
 .sidebar-inner { width: calc(360px - 2rem - 2px); }
 
 /* composer */
@@ -558,7 +562,7 @@ button.likes { cursor: pointer;
 
 /* The full emoji picker (emoji-picker-element), dressed in the theme's colors. Outside styles beat the
    picker's own light/dark defaults, so it follows whatever theme is on. */
-.emoji-panel { position: fixed; z-index: 450; width: min(352px, calc(100vw - 16px)); height: min(420px, calc(100vh - 16px));
+.emoji-panel { position: fixed; z-index: 450; width: min(352px, calc(100vw - 16px)); height: min(420px, calc(100dvh - 16px));
   display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
 .emoji-host { flex: 1; min-height: 0; display: flex; }
@@ -572,7 +576,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   --skintone-border-radius: var(--radius-sm); --num-columns: 8; --emoji-size: 1.45rem; }
 @media (max-width: 720px) {
   /* phones: a sheet along the bottom, big enough to scroll and thumb through */
-  .emoji-panel { top: auto !important; left: 0 !important; right: 0; bottom: 0; width: 100%; height: min(60vh, 460px);
+  .emoji-panel { top: auto !important; left: 0 !important; right: 0; bottom: 0; width: 100%; height: min(60dvh, 460px); padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: var(--radius) var(--radius) 0 0; }
   emoji-picker { --num-columns: 7; --emoji-size: 1.7rem; }
 }
@@ -646,7 +650,8 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .add-column { align-self: flex-start; }
   .columns { scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; padding-top: 0.75rem; .column { scroll-snap-align: start; } }
   /* Action Items: a full-screen sheet over the board */
-  .sidebar { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; border: 0; border-radius: 0; z-index: 30; max-height: none; }
+  .sidebar { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; border: 0; border-radius: 0; z-index: 30; max-height: none;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
   .sidebar-inner { width: auto; }
   body:has(.sidebar) { overflow: hidden; }
 
@@ -699,7 +704,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 
   /* scrolling down tucks the top bar away; the column tabs take its place */
   .topbar.tucked { transform: translateY(-100%); }
-  :root:has(.topbar.tucked) .col-jump { top: 0; }
+  :root:has(.topbar.tucked) .col-jump { top: env(safe-area-inset-top, 0px); }
   .col-jump { transition: top 0.2s ease; }
   /* Board header: faces beside the team name rather than on a line of their own */
   .board-bar { position: relative; }
@@ -709,7 +714,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .board-tools > .board-more { flex: 0 0 auto; }
 
   /* Sticks under the top bar, so switching columns never means scrolling back up */
-  .col-jump { display: flex; gap: 0.4rem; position: sticky; top: 52px; z-index: 15; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  .col-jump { display: flex; gap: 0.4rem; position: sticky; top: var(--topbar-h); z-index: 15; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     padding: 0.5rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border);
     &::-webkit-scrollbar { display: none; }
     button { --col: var(--accent); flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem;

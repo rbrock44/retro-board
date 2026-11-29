@@ -319,7 +319,8 @@ Pass options instead of answering questions, which suits scripts and servers:
 
 **Everything stays on the computer running Retro Board.** There's no cloud service, no account with us, and no
 tracking. The only things that ever leave the machine are ones you turn on: GIF searches (sent to Giphy or Tenor, if
-you add a key) and sign-ins through a provider you set up (Google, Microsoft, …).
+you add a key), sign-ins through a provider you set up (Google, Microsoft, …), and looking for new versions (a request
+to GitHub, once a day if an admin turns it on in Customize → Updates, or when they press Check for Updates).
 
 Where it lives is your choice at setup:
 

@@ -62,6 +62,8 @@ is saved in the database and wins over these, and **Reset** goes back to these.
 | `DEFAULT_TEMPLATE` | `went-well` | Columns for new boards: `went-well`, `start-stop-continue`, `mad-sad-glad`, `4ls`, `sailboat`, `blank`. Teams can set their own |
 | `DISABLED_FEATURES` | | Features switched off for everyone, comma separated: `images`, `gifs`, `videos`, `anonymous`, `replies`, `reactions`, `likes`, `groups`, `actions`, `carryOver`, `export`, `presence`, `personShades`. Admins can change them in Customize → Features |
 | `DEFAULT_ANONYMOUS` | `true` | Whether new boards allow anonymous cards |
+| `UPDATE_CHECK` | `off` | `on` looks for new versions once a day, asking GitHub for the newest release (nothing about this install is sent). Admins can change it in Customize → Updates, or press Check for Updates there |
+| `UPDATE_CHECK_URL` | GitHub's latest-release API for this repo | Where that check asks; for tests, or a fork that publishes its own releases |
 
 There are no vote settings: everyone can like every card, once. Vote settings left in an older `.env` are ignored.
 

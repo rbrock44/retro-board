@@ -70,6 +70,8 @@ Look and defaults (admins can change these later in the app: Admin > Customize)
 Other
   --giphy-key KEY           turns on GIF search (searches go to Giphy; used over Tenor if both are set)
   --tenor-key KEY           turns on GIF search (searches go to Tenor)
+  --update-check on|off     look for new versions once a day (asks GitHub; off unless you turn it on.
+                            Admins can change it in Admin > Customize > Updates)
   -y, --yes                 don't ask anything
   -h, --help                this help
 '@
@@ -206,7 +208,7 @@ $optionKeys = [ordered]@{
   '--port' = 'PORT'; '--bind' = 'BIND'; '--url' = 'PUBLIC_URL'; '--giphy-key' = 'GIPHY_API_KEY'; '--tenor-key' = 'TENOR_API_KEY'
   '--auth' = 'AUTH_MODE'; '--signup' = 'LOCAL_SIGNUP'; '--access' = 'ACCESS'
   '--data' = 'DATA_STORAGE'; '--site-name' = 'SITE_NAME'; '--theme' = 'DEFAULT_THEME'; '--accent' = 'DEFAULT_ACCENT'
-  '--columns' = 'DEFAULT_TEMPLATE'; '--disable' = 'DISABLED_FEATURES'
+  '--columns' = 'DEFAULT_TEMPLATE'; '--disable' = 'DISABLED_FEATURES'; '--update-check' = 'UPDATE_CHECK'
 }
 $choices = @{
   '--auth' = @('accounts', 'none'); '--signup' = @('open', 'invite', 'closed'); '--access' = @('local', 'network', 'domain')
@@ -214,6 +216,7 @@ $choices = @{
   '--data' = @('folder', 'volumes')
   '--theme' = @('auto', 'light', 'dark', 'midnight', 'forest', 'sunset', 'grape', 'high-contrast')
   '--columns' = @('went-well', 'start-stop-continue', 'mad-sad-glad', '4ls', 'sailboat', 'blank')
+  '--update-check' = @('on', 'off')
 }
 $sets = [ordered]@{}
 

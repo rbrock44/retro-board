@@ -72,6 +72,8 @@ Look and defaults (admins can change these later in the app: Admin > Customize)
 Other
   --giphy-key KEY           turns on GIF search (searches go to Giphy; used over Tenor if both are set)
   --tenor-key KEY           turns on GIF search (searches go to Tenor)
+  --update-check on|off     look for new versions once a day (asks GitHub; off unless you turn it on.
+                            Admins can change it in Admin > Customize > Updates)
   -y, --yes                 don't ask anything
   -h, --help                this help
 EOF
@@ -213,7 +215,7 @@ while [ $# -gt 0 ]; do
     --network) add_set ACCESS network; shift; continue ;;
     --encrypt) encrypt=1; shift; continue ;;
     --access|--auth|--signup|--admin-emails|--google-*|--github-*|--ms-*|--okta-*|--port|--bind|--url|--giphy-key|--tenor-key) ;;
-    --data|--site-name|--theme|--accent|--columns|--disable) ;;
+    --data|--site-name|--theme|--accent|--columns|--disable|--update-check) ;;
     *) warn "Unknown option $opt (see ./launch.sh --help)"; exit 2 ;;
   esac
   [ $# -ge 2 ] || { warn "$opt needs a value (see ./launch.sh --help)"; exit 2; }
@@ -248,6 +250,9 @@ while [ $# -gt 0 ]; do
       add_set ACCESS "$val" ;;
     --giphy-key) add_set GIPHY_API_KEY "$val" ;;
     --tenor-key) add_set TENOR_API_KEY "$val" ;;
+    --update-check)
+      case "$val" in on|off) ;; *) warn "--update-check is on or off"; exit 2 ;; esac
+      add_set UPDATE_CHECK "$val" ;;
     --data)
       case "$val" in folder|volumes) ;; *) warn "--data is folder or volumes"; exit 2 ;; esac
       add_set DATA_STORAGE "$val" ;;

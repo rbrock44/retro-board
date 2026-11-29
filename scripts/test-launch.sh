@@ -138,6 +138,12 @@ if PATH=$(printf %s "$PATH" | sed "s#$WORK/bin:##") sh launch.sh check </dev/nul
   && grep -q "wasn't installed with git" out.txt && grep -q "You're running v[0-9]" out.txt; then echo "  ok   check outside git"
 else echo "  FAIL check outside git"; cat out.txt; fail=1; fi
 if sh launch.sh --help | grep -q "check|update"; then echo "  ok   --help lists check"; else echo "  FAIL --help check"; fail=1; fi
+fresh
+sh launch.sh --update-check on </dev/null >out.txt 2>&1 || { echo "  FAIL --update-check exit $?"; cat out.txt; fail=1; }
+check UPDATE_CHECK on
+if sh launch.sh --update-check daily </dev/null >out.txt 2>&1; then echo "  FAIL --update-check daily was accepted"; fail=1
+elif grep -q "is on or off" out.txt; then echo "  ok   --update-check only takes on or off"
+else echo "  FAIL --update-check message"; cat out.txt; fail=1; fi
 
 echo "-- no docker"
 nodocker=$(printf %s "$PATH" | sed "s#$WORK/bin:##")

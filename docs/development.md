@@ -97,3 +97,16 @@ readable text contrast (7:1 body text, 3:1 button text), so they'll tell you if 
 ## Adding a board template
 
 Add to `BUILT_IN_TEMPLATES` in `packages/shared/src/templates.ts`. Teams can also save their own from any board.
+
+## Releasing
+
+Versions are the same across the root and every workspace `package.json`, and `CHANGELOG.md` says what each one
+brings in plain words (it's what people read before upgrading, and what `./launch.sh check` prints).
+
+1. Add a `## vX.Y.Z - YYYY-MM-DD` section to the top of `CHANGELOG.md`
+2. Set the version everywhere: `npm version X.Y.Z --workspaces --include-workspace-root --no-git-tag-version`
+3. Commit both, then tag and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
+
+`.github/workflows/release.yml` checks the tag matches `package.json`, runs the tests and build, then publishes a
+GitHub Release with the changelog section as its notes (`node scripts/release-notes.js vX.Y.Z` prints them). The
+app's update check and `./launch.sh check` both compare against the latest release.

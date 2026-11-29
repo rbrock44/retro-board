@@ -224,14 +224,14 @@ errors and live updates reconnect as usual, rather than quietly swapping in samp
 - `Angular 22` - Standalone components, signals, zoneless change detection, Angular CDK drag and drop
 - `emoji-picker-element` - The full emoji picker; its emoji list is served by the app itself
 - `Node 24 + Fastify 5` - The API, which also serves the built web app
-- `Socket.IO` - Live board updates and presence
+- `Socket.IO 4` - Live board updates and presence
 - `PostgreSQL 17 + Drizzle ORM` - Data and SQL migrations, applied on startup.
   [PGlite](https://pglite.dev) (Postgres compiled to WebAssembly) runs local development and the tests with no
   database server
-- `openid-client` - Any OpenID Connect provider; GitHub has its own OAuth driver
+- `openid-client 6` - Any OpenID Connect provider; GitHub has its own OAuth driver
 - `sharp` - Image checks, EXIF stripping and thumbnails
 - `Docker Compose` - One image for the app, plus Postgres (and optional MinIO for S3 storage)
-- `Vitest` - Tests for the shared rules, the API (against a real in-memory Postgres) and the web app
+- `Vitest 5` - Tests for the shared rules, the API (against a real in-memory Postgres) and the web app
 
 ---
 

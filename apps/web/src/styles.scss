@@ -346,6 +346,10 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
     &:hover, &:focus-visible { z-index: 1; transform: translateY(-2px); } }
   .more { font-size: 0.8rem; color: var(--muted); margin-left: 0.3rem; align-self: center; } }
 .board-tools { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 1rem 0.5rem; flex-wrap: wrap;
+  .filter-toggle { display: none; position: relative;
+    &[aria-expanded='true'] { background: var(--surface-2); color: var(--text); }
+    svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; } }
+  .filter-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .reply-all { display: inline-flex; align-items: center; gap: 0.1rem;
     svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } }
   .pick-presenter { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0;
@@ -631,6 +635,10 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
     > .btn, > .menu-wrap { flex: 1 1 auto; }
     .btn { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
     > .menu-wrap .btn { width: 100%; } }
+  /* Show and Sort behind one button; unfolded, they take their own line under the buttons */
+  .board-tools .filter-toggle { display: inline-grid; order: -1; }
+  .board-tools:not(.filters-open) > .filter-field { display: none; }
+  .board-tools.filters-open > .filter-field { order: 1; }
   .arrange-strip, .banner { margin-inline: 1rem; }
 
   /* Sticks under the top bar, so switching columns never means scrolling back up */
@@ -744,8 +752,6 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .self-hosted { text-align: center; margin: 1rem 0 0; }
 
 /* ---- demo tour ---- */
-.tour-offer { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.45rem 1rem; font-size: 0.9rem;
-  background: var(--surface); border-bottom: 1px solid var(--border); }
 .tour-layer { position: fixed; inset: 0; z-index: 300; }
 .tour-dim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.55); }
 /* The spotlight: a clear box with everything around it dimmed, and a ring that pulses to draw the eye */
@@ -767,7 +773,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   span { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
   span.on { background: var(--accent); } }
 .tour-actions { display: flex; align-items: center; gap: 0.4rem; }
-@media print { .tour-layer, .tour-offer { display: none !important; } }
+@media print { .tour-layer { display: none !important; } }
 
 /* ---- Arrange Mode: the only time cards drag ---- */
 .arrange-toggle { color: var(--muted);

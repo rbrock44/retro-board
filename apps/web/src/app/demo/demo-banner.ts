@@ -16,28 +16,28 @@ import { TourService } from './tour.service';
       <span class="demo-text">
         <strong>{{ demo.currentName() }}</strong>
         @switch (demo.reason()) {
-          @case ('no-server') { · No server here, so this is sample data. Add and change anything; it's saved in this browser only. }
+          @case ('no-server') { · Sample data. Change anything; it's saved in this browser only. }
           @case ('shared') { · Someone shared this demo with you. Your changes stay in this browser. }
           @case ('lock') { · {{ lockTeam }} has a password, <strong>{{ lockPassword }}</strong>, set in "another browser". Open it to see what
             your team would. Then set your own on Corn Belt Platform (History → Settings → Password): this browser can always change it, even without the old one. }
           @default { · Sample data. Your changes are saved in this browser only. }
         }
+        @if (offerTour()) { New here? A one-minute tour shows you around. }
         @if (demo.saveFailed()) { <span class="error"> Couldn't save (browser storage is full or blocked).</span> }
       </span>
       <span class="demo-actions">
-        <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start()">🧭 Tour</button>
+        <!-- first visit: the tour offer lives here rather than in a second strip -->
+        @if (offerTour()) {
+          <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start(); offerTour.set(false)">Take the Tour</button>
+          <button type="button" class="btn small ghost" (click)="tour.markSeen(); offerTour.set(false)">No Thanks</button>
+        } @else {
+          <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start()">🧭 Tour</button>
+        }
         <button type="button" class="btn small" data-tour="share" (click)="share()" [disabled]="sharing()">🔗 Share</button>
         <button type="button" class="btn small ghost" (click)="panelOpen.set(true)">Demos</button>
         <button type="button" class="btn small ghost" (click)="reset()">Reset</button>
       </span>
     </div>
-    @if (offerTour()) {
-      <div class="tour-offer" role="status">
-        <span>👋 New here? A one-minute tour shows you around.</span>
-        <button type="button" class="btn small primary" (click)="tour.start(); offerTour.set(false)">Take the Tour</button>
-        <button type="button" class="btn small ghost" (click)="tour.markSeen(); offerTour.set(false)">No Thanks</button>
-      </div>
-    }
 
     @if (panelOpen()) {
       <app-modal heading="Your Demos" [wide]="true" (closed)="panelOpen.set(false)">

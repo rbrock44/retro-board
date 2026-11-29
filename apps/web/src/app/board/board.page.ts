@@ -87,14 +87,21 @@ const FOCUS_ACTIONS = '__actions__';
           </div>
         }
 
-        <div class="board-tools no-print">
-          <label>Show
+        <div class="board-tools no-print" [class.filters-open]="filtersOpen()">
+          <!-- phones: Show and Sort fold behind this, with a dot while either is changed -->
+          @let filtered = store.statusFilter() !== 'all' || store.sortChoice() !== 'position';
+          <button type="button" class="icon-btn filter-toggle" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()"
+                  [attr.aria-label]="filtered ? 'Show and sort (changed)' : 'Show and sort'" title="Show and sort">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            @if (filtered) { <span class="filter-dot" aria-hidden="true"></span> }
+          </button>
+          <label class="filter-field">Show
             <select [ngModel]="store.statusFilter()" (ngModelChange)="store.statusFilter.set($event)">
               <option value="all">All Cards</option>
               @for (st of statuses; track st) { @if (st !== 'carry_over' || auth.on('carryOver')) { <option [value]="st">{{ labels[st] }}</option> } }
             </select>
           </label>
-          <label>Sort
+          <label class="filter-field">Sort
             <select [ngModel]="store.sortChoice()" (ngModelChange)="store.setSort($event)">
               <!-- the board's own order, named for what it is; Custom once anyone rearranges cards -->
               <option value="position">{{ arrangementLabel() }}</option>
@@ -553,6 +560,8 @@ export class BoardPage implements OnDestroy {
     return a;
   }
   protected exportOpen = signal(false);
+  /** Phones: whether Show and Sort are unfolded */
+  protected filtersOpen = signal(false);
   protected editingTitle = signal(false);
   protected settingsOpen = signal(false);
   /** The column most in view, for the phone column tabs (null: the first) */

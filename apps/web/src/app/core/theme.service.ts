@@ -17,6 +17,9 @@ const CSS_VARS: Record<keyof ThemeTokens, string> = {
   accent: '--accent',
   accentText: '--accent-text',
   danger: '--danger',
+  success: '--success',
+  info: '--info',
+  carry: '--carry',
 };
 
 /** CSS custom properties for a token set; also used to scope a board's own theme to the board. */

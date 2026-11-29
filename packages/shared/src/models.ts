@@ -26,6 +26,12 @@ export interface ThemeTokens {
   accent: string;
   accentText: string;
   danger: string;
+  /** Resolved cards and open boards */
+  success: string;
+  /** Discussed cards */
+  info: string;
+  /** Cards carried over from an earlier retro */
+  carry: string;
 }
 
 export interface ThemePreference {

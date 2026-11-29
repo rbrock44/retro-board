@@ -44,6 +44,13 @@ describe('themes', () => {
     expect(t.bg).toBe('#abcdef');
     expect(t.text).toBe(THEME_PRESETS[0].tokens.text);
   });
+  it('gives a theme saved before status colors the light or dark ones to match it', () => {
+    const dark = THEME_PRESETS.find(p => p.id === 'dark')!.tokens;
+    const { success, info, carry, ...old } = dark;
+    const t = sanitizeTokens(old);
+    expect([t.success, t.info, t.carry]).toEqual([success, info, carry]);
+    expect(sanitizeTokens({ ...old, info: '#123456' }).info).toBe('#123456');
+  });
   it('picks readable text colors', () => {
     expect(readableTextOn('#ffff00')).toBe('#000000');
     expect(readableTextOn('#1e1e1e')).toBe('#ffffff');

@@ -24,7 +24,8 @@ describe('ThemeService', () => {
 
   it('builds scoped styles with readable danger text', () => {
     const style = themeStyle({ bg: '#000000', surface: '#111111', surface2: '#222222', text: '#ffffff', muted: '#aaaaaa',
-      border: '#333333', accent: '#ffff00', accentText: '#000000', danger: '#ffeeee' });
+      border: '#333333', accent: '#ffff00', accentText: '#000000', danger: '#ffeeee',
+      success: '#51cf66', info: '#4dabf7', carry: '#cc5de8' });
     expect(style['--danger-text']).toBe('#000000');
     expect(style['color-scheme']).toBe('dark');
   });

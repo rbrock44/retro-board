@@ -15,7 +15,8 @@
         var t = JSON.parse(localStorage.getItem('retro-board-theme') || localStorage.getItem('retro-board-site-theme') || 'null');
         if (!t || !t.tokens) return;
         var map = { bg: '--bg', surface: '--surface', surface2: '--surface-2', text: '--text', muted: '--muted',
-          border: '--border', accent: '--accent', accentText: '--accent-text', danger: '--danger' };
+          border: '--border', accent: '--accent', accentText: '--accent-text', danger: '--danger',
+          success: '--success', info: '--info', carry: '--carry' };
         for (var k in map) if (/^#[0-9a-f]{6}$/i.test(t.tokens[k])) document.documentElement.style.setProperty(map[k], t.tokens[k]);
       } catch (e) {}
     })();

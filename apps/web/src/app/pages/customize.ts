@@ -36,8 +36,10 @@ type Key = keyof InstanceSettings;
         <section class="card-surface stack">
           <h2>Look</h2>
           <p class="muted">The colors everyone sees until they pick their own in Profile &amp; theme.</p>
-          <label class="check"><input type="radio" name="themeMode" [checked]="!form.theme" (change)="form.theme = null"> Light or dark, following each person's device</label>
-          <label class="check"><input type="radio" name="themeMode" [checked]="!!form.theme" (change)="useSiteTheme()"> One look for the whole site</label>
+          <div class="radio-group" role="radiogroup" aria-label="Site look">
+            <label class="check"><input type="radio" name="themeMode" [checked]="!form.theme" (change)="form.theme = null"> Light or dark, following each person's device</label>
+            <label class="check"><input type="radio" name="themeMode" [checked]="!!form.theme" (change)="useSiteTheme()"> One look for the whole site</label>
+          </div>
           @if (form.theme) {
             <app-theme-editor [value]="form.theme" (valueChange)="form.theme = $event" />
           }

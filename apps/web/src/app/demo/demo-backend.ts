@@ -1,6 +1,6 @@
 import {
   BUILT_IN_TEMPLATES, CARD_STATUS_LABELS, CARRIED_OVER_COLUMN, CURRENT_BOARD_TITLE, OLD_CURRENT_BOARD_TITLE, RENAMED_COLUMN_TITLES, isCarriedOverColumn, sameColumnTitle, DEFAULT_BOARD_SETTINGS, REACTION_EMOJI, byPosition, isEmoji,
-  COMPOSER_STYLES, canFacilitate, canVoteBoard, canWriteBoard, positionAfter, sanitizeTokens,
+  COMPOSER_STYLES, canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, positionAfter, sanitizeTokens,
   type ActionItemDto, type AttachmentDto, type AuthConfigDto, type BoardAccess, type BoardDto, type BoardEvent,
   type BoardSettings, type BoardStateDto, type BoardSummaryDto, type CardDto, type InviteDto, type MeDto, type ReactionSummary,
   ALL_FEATURES_ON, TEAM_BOARD_SETTING_KEYS, exportSlug, formatExport, withFeatureDefaults, type ExportBoard, type ExportFormat, type InstanceSettings, type InstanceSettingsAdminDto, type ReplyDto, type SearchResultDto, type TeamDto, type TeamMemberDto, type TeamSettings, type TeamRole, type TemplateDto, type UserDto,
@@ -109,13 +109,14 @@ export class DemoBackend {
     const board = this.board(boardId);
     const role = this.role(board.teamId) ?? notFound('Board');
     const a: BoardAccess = { role, isCreator: board.createdBy === this.state.meId, status: board.status, locked: board.settings.locked };
-    return { board, role, a, canWrite: canWriteBoard(a), canVote: canVoteBoard(a), canFacilitate: canFacilitate(a) };
+    return { board, role, a, canWrite: canWriteBoard(a), canVote: canVoteBoard(a), canFacilitate: canFacilitate(a), canArrange: canArrangeBoard(a), canMark: canMarkBoard(a) };
   }
 
-  private requireBoard(boardId: string, need: 'read' | 'write' | 'vote' | 'facilitate' | 'admin') {
+  private requireBoard(boardId: string, need: 'read' | 'write' | 'vote' | 'arrange' | 'mark' | 'facilitate' | 'admin') {
     const ctx = this.access(boardId);
     this.requireOpen(this.team(ctx.board.teamId));
     const ok = need === 'read' || (need === 'write' && ctx.canWrite) || (need === 'vote' && ctx.canVote) ||
+      (need === 'arrange' && ctx.canArrange) || (need === 'mark' && ctx.canMark) ||
       (need === 'facilitate' && ctx.canFacilitate) || (need === 'admin' && ctx.role === 'admin');
     if (!ok) {
       if (ctx.board.status !== 'open') fail(403, 'This board is archived');
@@ -304,7 +305,7 @@ export class DemoBackend {
     const set = this.listeners.get(boardId) ?? new Set();
     set.add(listener);
     this.listeners.set(boardId, set);
-    queueMicrotask(() => this.emit(boardId, { type: 'presence', users: this.presence(boardId), watching: this.watching(boardId) }));
+    queueMicrotask(() => this.emit(boardId, { type: 'presence', users: this.presence(boardId) }));
     this.startBot();
     return () => {
       set.delete(listener);
@@ -761,7 +762,7 @@ export class DemoBackend {
         actions: ctx.board.private ? this.state.actions.filter(a => a.boardId === id).map(a => this.actionDto(a)) : this.teamActions(team.id),
         members: this.state.members.filter(m => m.teamId === team.id).map(m => this.user(m.userId)!).sort((a, b) => a.name.localeCompare(b.name)),
         viewerIds: this.state.members.filter(m => m.teamId === team.id && m.role === 'viewer').map(m => m.userId),
-        permissions: { role: ctx.role, canWrite: ctx.canWrite, canVote: ctx.canVote, canFacilitate: ctx.canFacilitate },
+        permissions: { role: ctx.role, canWrite: ctx.canWrite, canVote: ctx.canVote, canFacilitate: ctx.canFacilitate, canArrange: ctx.canArrange, canMark: ctx.canMark },
         privateLink: ctx.board.private && ctx.canFacilitate ? ctx.board.shareToken ?? null : null,
       };
     }],
@@ -884,7 +885,7 @@ export class DemoBackend {
     ['PATCH', /^\/api\/cards\/([^/]+)$/, ([id], b) => {
       const c = this.card(id);
       const content = b.body !== undefined || b.anonymous !== undefined || b.attachmentIds?.length || b.removeAttachmentIds?.length;
-      const ctx = this.requireBoard(c.boardId, content ? 'write' : 'vote');
+      const ctx = this.requireBoard(c.boardId, content ? 'write' : 'mark');
       if (content && !ctx.canFacilitate && c.authorId !== this.state.meId) fail(403, 'Only the author can edit this card');
       if (b.body !== undefined) { c.body = String(b.body).trim(); c.editedAt = nowIso(); }
       if (c.anonymous && b.anonymous === false) fail(400, 'An anonymous card stays anonymous');
@@ -898,7 +899,7 @@ export class DemoBackend {
     }],
     ['POST', /^\/api\/cards\/([^/]+)\/move$/, ([id], b) => {
       const c = this.card(id);
-      this.requireBoard(c.boardId, 'write');
+      this.requireBoard(c.boardId, 'arrange');
       const col = this.state.columns.find(x => x.id === b.columnId && x.boardId === c.boardId) ?? notFound('Column');
       const left = b.alone ? this.detachAlone(c) : [];
       c.columnId = col.id; c.position = b.position; c.parentId = null;
@@ -910,7 +911,7 @@ export class DemoBackend {
     ['POST', /^\/api\/cards\/([^/]+)\/arrange$/, ([id], b) => {
       // Same as the server: the group in this order, the first card leading it; other cards listed join.
       const c = this.card(id);
-      this.requireBoard(c.boardId, 'write');
+      this.requireBoard(c.boardId, 'arrange');
       const order: string[] = b.order ?? [];
       if (!order.length || new Set(order).size !== order.length) fail(400, 'A card is listed twice');
       const headId = c.parentId ?? c.id;
@@ -938,7 +939,7 @@ export class DemoBackend {
     }],
     ['POST', /^\/api\/cards\/([^/]+)\/group$/, ([id], b) => {
       const c = this.card(id);
-      this.requireBoard(c.boardId, 'write');
+      this.requireBoard(c.boardId, 'arrange');
       const target = this.card(b.targetId);
       if (target.boardId !== c.boardId) fail(400, 'Cards are on different boards');
       const head = target.parentId ? this.card(target.parentId) : target;
@@ -950,7 +951,7 @@ export class DemoBackend {
     }],
     ['POST', /^\/api\/cards\/([^/]+)\/ungroup$/, ([id]) => {
       const c = this.card(id);
-      this.requireBoard(c.boardId, 'write');
+      this.requireBoard(c.boardId, 'arrange');
       if (c.parentId) {
         const old = c.parentId;
         const last = this.state.cards.filter(x => x.columnId === c.columnId && !x.parentId).sort(byPosition).at(-1);

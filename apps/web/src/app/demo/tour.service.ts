@@ -64,7 +64,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     route: '/teams/t-platform', target: '.presence',
     title: 'Live, Together',
-    body: 'See who\'s on the board right now, with a count underneath; 👁 marks viewers, who can only watch. Click a face for that person\'s details. In this demo a few pretend teammates are here: watch them like and add cards.',
+    body: 'See who\'s on the board right now, with a count underneath; 👁 marks who\'s only watching (no cards here yet). Click a face for that person\'s details. In this demo a few pretend teammates are here: watch them like and add cards.',
   },
   {
     route: '/teams/t-platform', target: '.actions-btn',

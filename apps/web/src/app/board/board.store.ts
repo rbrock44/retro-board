@@ -81,8 +81,6 @@ export class BoardStore {
 
   readonly state = signal<BoardStateDto | null>(null);
   readonly presence = signal<UserDto[]>([]);
-  /** Who in `presence` can only watch (the viewer role) */
-  readonly watching = signal<ReadonlySet<string>>(new Set());
   readonly typing = signal<Record<string, { name: string; at: number }>>({});
   readonly connected = signal(false);
   readonly error = signal<string | null>(null);
@@ -140,6 +138,22 @@ export class BoardStore {
   readonly cards = computed(() => this.state()?.cards ?? []);
   readonly actions = computed(() => this.state()?.actions ?? []);
   readonly members = computed(() => this.state()?.members ?? []);
+  /**
+   * Who has added a named card to this board, in the order they first did: the people who can be picked to present.
+   * Anonymous cards don't count, so being picked never hints at who wrote one.
+   */
+  readonly contributors = computed(() => {
+    const out = new Map<string, UserDto>();
+    for (const c of [...this.cards()].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+      if (!c.anonymous && c.author && !out.has(c.author.id)) out.set(c.author.id, c.author);
+    }
+    return [...out.values()];
+  });
+  /** Who's here but only watching: no named card on this board (yet). A viewer always is; anyone else stops at their first card */
+  readonly watching = computed<ReadonlySet<string>>(() => {
+    const added = new Set(this.contributors().map(u => u.id));
+    return new Set(this.presence().filter(u => !added.has(u.id)).map(u => u.id));
+  });
   readonly permissions = computed(() => this.state()?.permissions ?? null);
   readonly openActions = computed(() => this.actions().filter(a => a.status === 'open'));
   readonly boardActions = computed(() => {
@@ -290,7 +304,6 @@ export class BoardStore {
     }
     if (e.type === 'presence') {
       this.presence.set(e.users);
-      this.watching.set(new Set(e.watching ?? []));
       return;
     }
     if (e.type === 'board.next') {

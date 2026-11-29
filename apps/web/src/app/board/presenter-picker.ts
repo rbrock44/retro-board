@@ -36,7 +36,8 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
         </div>
       } @else {
         <div class="presenter-pick">
-          <p>{{ members().length ? 'Everyone left to ask said not right now.' : 'Nobody is on this team to pick.' }}</p>
+          <p>{{ members().length ? 'Everyone left to ask said not right now.'
+            : 'Nobody has added a named card to this board yet. Whoever adds one can be picked; people only watching never are.' }}</p>
           @if (skipped().length) {
             <p class="muted small skipped">Not right now:
               @for (m of skipped(); track m.id) {
@@ -61,12 +62,8 @@ export class PresenterPicker {
   /** Who said yes, for the column header */
   readonly picked = output<UserDto>();
 
-  /** Who can be asked: everyone, or (the team's settings) everyone but viewers, who can only watch */
-  protected members = computed(() => {
-    if (this.store.state()?.team.pickerSkipsViewers !== true) return this.store.members();
-    const viewers = new Set(this.store.state()?.viewerIds ?? []);
-    return this.store.members().filter(m => !viewers.has(m.id));
-  });
+  /** Who can be asked: the people who added a named card to this board. Watchers (no cards here) never are */
+  protected members = computed(() => this.store.contributors());
   private memberIds = computed(() => this.members().map(m => m.id));
   private teamId = computed(() => this.store.board()?.teamId ?? '');
   private rotation = signal<Rotation>({ done: [], passed: [] });

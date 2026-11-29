@@ -177,7 +177,7 @@ export function seedDemo(now = Date.now()): DemoState {
 
   const idea1 = card(live.id, lIdeas, 'u-alex', 'Quarantine flaky tests automatically and file a ticket');
   card(live.id, lIdeas, 'u-priya', 'Demo something small every Friday');
-  card(live.id, lIdeas, 'u-glenn', 'Summer offsite at the Iowa State Fair 🌽 (butter cow optional)');
+  card(live.id, lIdeas, 'u-sam', 'Summer offsite at the Iowa State Fair 🌽 (butter cow optional)');
 
   // ---- Research kickoff (another team) ----
   card(kickoff.id, kMad, 'u-glenn', 'Recruiting farmers for interviews before harvest takes weeks', {}, 70);

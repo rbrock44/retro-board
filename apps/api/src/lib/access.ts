@@ -1,6 +1,6 @@
 import { and, eq, isNull, notInArray, or, sql } from 'drizzle-orm';
 import {
-  canFacilitate, canVoteBoard, canWriteBoard, type BoardAccess, type BoardPermissions, type TeamRole,
+  canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, type BoardAccess, type BoardPermissions, type TeamRole,
 } from '@retro/shared';
 import type { Db } from '../db';
 import { actionItems, boardAccess, boards, cards, columns, replies, teamMembers, teams, type Board, type Team, type User } from '../db/schema';
@@ -68,11 +68,13 @@ export function boardPermissions(board: Board, role: TeamRole, userId: string): 
       canWrite: canWriteBoard(access),
       canVote: canVoteBoard(access),
       canFacilitate: canFacilitate(access),
+      canArrange: canArrangeBoard(access),
+      canMark: canMarkBoard(access),
     },
   };
 }
 
-export type BoardNeed = 'read' | 'write' | 'vote' | 'facilitate' | 'admin';
+export type BoardNeed = 'read' | 'write' | 'vote' | 'arrange' | 'mark' | 'facilitate' | 'admin';
 
 /**
  * Is this person in a private board: its creator, or someone who opened its current link? Only they see it in
@@ -131,6 +133,8 @@ export async function requireBoard(db: Db, user: User, boardId: string, need: Bo
     need === 'read' ||
     (need === 'write' && permissions.canWrite) ||
     (need === 'vote' && permissions.canVote) ||
+    (need === 'arrange' && permissions.canArrange) ||
+    (need === 'mark' && permissions.canMark) ||
     (need === 'facilitate' && permissions.canFacilitate) ||
     (need === 'admin' && role === 'admin');
   if (!ok) {

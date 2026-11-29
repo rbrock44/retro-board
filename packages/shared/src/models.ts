@@ -331,6 +331,10 @@ export interface BoardPermissions {
   canWrite: boolean;
   canVote: boolean;
   canFacilitate: boolean;
+  /** Arrange Mode: move, reorder and group cards (viewers too) */
+  canArrange: boolean;
+  /** Mark cards and name groups (viewers too) */
+  canMark: boolean;
 }
 
 export interface BoardStateDto {

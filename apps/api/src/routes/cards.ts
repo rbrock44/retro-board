@@ -71,9 +71,10 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
       removeAttachmentIds: z.array(zId).max(20).optional(),
     }), req.body);
 
-    // Marking and naming groups is facilitation-ish but every member may do it; text edits are author-only.
+    // Marking and naming groups is facilitation-ish but everyone on the board may do it (viewers too, for a scrum
+    // master who doesn't add cards); text edits are author-only.
     const editsContent = body.body !== undefined || body.anonymous !== undefined || body.attachmentIds?.length || body.removeAttachmentIds?.length;
-    const bctx = await requireBoard(db, user, card.boardId, editsContent ? 'write' : 'vote');
+    const bctx = await requireBoard(db, user, card.boardId, editsContent ? 'write' : 'mark');
     if (editsContent && !canEditOwn(bctx, card.authorId, user.id)) throw forbidden('Only the author can edit this card');
     // Once anonymous, always: showing the name later would give away who wrote it
     if (card.anonymous && body.anonymous === false) throw badRequest('An anonymous card stays anonymous');
@@ -103,7 +104,7 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
   app.post('/api/cards/:cardId/move', async req => {
     const user = requireUser(req);
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'write');
+    await requireBoard(db, user, card.boardId, 'arrange');
     const body = parse(z.object({ columnId: zId, position: zPosition, alone: z.boolean().optional() }), req.body);
     const [col] = await db.select().from(columns).where(and(eq(columns.id, body.columnId), eq(columns.boardId, card.boardId)));
     if (!col) throw notFound('Column');
@@ -120,7 +121,7 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'groups');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'write');
+    await requireBoard(db, user, card.boardId, 'arrange');
     const { targetId } = parse(z.object({ targetId: zId }), req.body);
     const target = await loadCard(db, targetId);
     if (target.boardId !== card.boardId) throw badRequest('Cards are on different boards');
@@ -141,7 +142,7 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'groups');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'write');
+    await requireBoard(db, user, card.boardId, 'arrange');
     const { order } = parse(z.object({ order: z.array(zId).min(1).max(500) }), req.body);
     if (new Set(order).size !== order.length) throw badRequest('A card is listed twice');
     const headId = card.parentId ?? card.id;
@@ -187,7 +188,7 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
   app.post('/api/cards/:cardId/ungroup', async req => {
     const user = requireUser(req);
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'write');
+    await requireBoard(db, user, card.boardId, 'arrange');
     if (card.parentId) {
       await db.update(cards).set({ parentId: null, position: positionAfter(await lastPosition(card.columnId)) }).where(eq(cards.id, card.id));
       await emit(card.boardId, [card.id, card.parentId]);

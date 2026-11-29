@@ -44,7 +44,7 @@ import { AuthService } from '../core/auth.service';
              [cdkDropListEnterPredicate]="fromAGroup" [cdkDropListConnectedTo]="store.dropListIds()"
              (cdkDropListDropped)="dropInGroup($event)">
           @for (m of members(); track m.id) {
-            <div cdkDrag [cdkDragData]="m" [cdkDragDisabled]="!canWrite() || !store.arrangeMode()" class="group-member"
+            <div cdkDrag [cdkDragData]="m" [cdkDragDisabled]="!canArrange() || !store.arrangeMode()" class="group-member"
                  (cdkDragMoved)="memberMoved($event)" (cdkDragEnded)="store.dragPointer = null; store.dropSpot.set(null)">
               <app-card [card]="m" [boardId]="boardId()" [nested]="true" [compactReply]="compactReply()" />
               <div *cdkDragPlaceholder class="drag-placeholder"></div>
@@ -120,11 +120,12 @@ import { AuthService } from '../core/auth.service';
                     </button>
                   }
                   <hr>
-                  @if (auth.on('actions')) {
+                  <!-- action items belong to the team's members, so not viewers -->
+                  @if (auth.on('actions') && canVote()) {
                     <button type="button" role="menuitem" (click)="makeAction()">Create Action Item</button>
                   }
                 }
-                @if (canWrite()) {
+                @if (canArrange()) {
                   @if (auth.on('groups')) {
                     <button type="button" role="menuitem" (click)="store.pickingGroupFor.set(card().id)">{{ inGroup() ? 'Add to Group' : 'Create Group' }}</button>
                   }
@@ -249,7 +250,8 @@ export class Card {
   protected likesLabel = computed(() => `${this.card().likes} ${this.card().likes === 1 ? 'like' : 'likes'}`);
   protected canWrite = computed(() => !!this.store.permissions()?.canWrite);
   protected canVote = computed(() => !!this.store.permissions()?.canVote);
-  protected canMark = computed(() => !!this.store.permissions()?.canVote);
+  protected canMark = computed(() => !!this.store.permissions()?.canMark);
+  protected canArrange = computed(() => !!this.store.permissions()?.canArrange);
   protected canEdit = computed(() => this.canWrite() && (this.card().mine || !!this.store.permissions()?.canFacilitate));
   protected allowAnonymous = computed(() => !!this.store.board()?.settings.allowAnonymous);
   protected picking = computed(() => !!this.store.pickingGroupFor());

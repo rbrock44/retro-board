@@ -57,7 +57,9 @@ plain email and password).
   - `admin` - Manages members, invites, templates and team defaults; closes, archives and deletes boards
   - `member` - Starts retros, adds cards, replies and media, likes cards, reacts, manages action items. Facilitates
     the boards they start
-  - `viewer` - Read-only, for stakeholders who want to follow along
+  - `viewer` - Doesn't add cards, likes or replies, but can arrange cards (Arrange Mode), mark them Discussed /
+    Resolved / Carry over, and present (full screen, who presents next): for stakeholders following along, or a
+    scrum master who runs the board
 - `Team password` - A team admin can put a password on a team (History → Settings → Password). Everyone then types
   it once per browser to open the team's boards, and again after it changes. The browser that set it never has to,
   and can set a new one without the old one, so a forgotten password isn't a dead end. Other admins need the old
@@ -116,7 +118,9 @@ its default template), so people always land in the right place.
 - `People` - Click someone's face or name on a card or reply for their details: email (shown to team admins), team
   role, when they joined, their named cards and likes on this board, and whether they're here now
 - `Who's Here` - Faces at the top right of a board show everyone with it open, with a count underneath (`5 here · 1 watching`).
-  👁 marks viewers, who can only watch, so you know who's following along without posting
+  👁 marks who's only watching: anyone with no named card on this board yet (viewers always). Adding a named card
+  ends that, and puts them among the people who can be picked to present; anonymous cards don't count, so being
+  picked never hints at who wrote one
 - `🎨 Color by Person` - Each person's cards get their own light shade (the same on every board), so you can see
   who wrote what at a glance. Their avatar on the board gets a matching ring. Anonymous cards stay neutral, so the
   shade never gives them away. An admin turns it on or off for everyone in **Admin → Customize → Features**
@@ -143,7 +147,7 @@ its default template), so people always land in the right place.
   says yes. Everyone gets a turn, in random order, before anyone goes twice (remembered per team in your browser)
 - `Who presents next` - The person button after `Sort` picks someone the same way, without the full-screen view;
   whoever says yes shows beside it until cleared with ✕. `↶` beside a name under `Not right now` asks them again.
-  A team setting (History → Settings) can leave viewers out of the picking (off by default)
+  Only people who added a named card to the board are picked; watchers never are
 - `Sort` - The board's own order comes first. It reads `Oldest First` until someone rearranges cards in Arrange Mode
   (including across columns), then `Custom`. `Oldest First`, `Newest First` and `Most Liked` show other views without
   changing it. Turning Arrange Mode on goes back to the board's own order
@@ -335,7 +339,7 @@ Almost everything can be changed, at three levels:
 |---|---|---|
 | The person setting it up | `./launch.sh` questions or options | Site name, theme, accent color, default columns, sign-in, providers |
 | Instance admins | **Admin → Customize** | The same look and defaults, plus templates every team can use, who can sign up, and **Features**: switch off image, GIF or video uploads, anonymous cards, replies, reactions, likes, groups, action items, carry over, export, who's here, or Color by Person for everyone (each has an ⓘ explaining it). Off means hidden in the app and refused by the server, and media of a switched-off kind isn't served. Also the **largest image and video** (MB each), and under **Your Data** how much uploads use and an optional limit for all of them together (GB; once full, attaching is off until there's room). Starts from the launch settings (`--disable videos,gifs`, `MAX_UPLOAD_MB`); **Reset** goes back to them |
-| Team admins | Team **History → Settings** | For all the team's boards: default columns, anonymous cards, lock, the team's colors, and whether viewers are left out of who presents next; plus saved column templates, the team password and its skip-the-password link |
+| Team admins | Team **History → Settings** | For all the team's boards: default columns, anonymous cards, lock, and the team's colors; plus saved column templates, the team password and its skip-the-password link |
 | Facilitators | On a board | Columns (add, rename, recolor, reorder), and **⚙ Board Settings**: archive, delete, save columns as a template, and **Private board (hidden)** with its link, a new link and an optional password |
 | Everyone | **Settings** | Their own theme (7 presets or any colors, with a readability check), the add-card box (compact, header button or full), whether reply boxes open right away, full-screen replies, and with no sign-in **Your Rejoin Link** (with a QR code) to be the same person on a phone |
 

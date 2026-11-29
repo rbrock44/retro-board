@@ -124,7 +124,7 @@ import { PasswordReveal } from '../shared/password-reveal';
                 <ul>
                   <li><strong>admin</strong>: everything, including members, invites, templates, closing and deleting boards</li>
                   <li><strong>member</strong>: start retros, add cards, replies and media, like cards, react, manage action items. Facilitates boards they start</li>
-                  <li><strong>viewer</strong>: read-only access to boards and history</li>
+                  <li><strong>viewer</strong>: doesn't add cards, likes or replies, but can arrange cards, mark them and present (for a scrum master who runs the board)</li>
                 </ul>
               </details>
 
@@ -198,7 +198,6 @@ import { PasswordReveal } from '../shared/password-reveal';
                 <label class="check"><input type="checkbox" [(ngModel)]="edit.allowAnonymous"> Allow anonymous cards</label>
               }
               <label class="check"><input type="checkbox" [(ngModel)]="edit.locked"> Lock boards: no new or edited cards (likes and reactions still work)</label>
-              <label class="check"><input type="checkbox" [(ngModel)]="edit.pickerSkipsViewers"> Leave viewers out when picking who presents next (they can only watch)</label>
               <fieldset class="stack">
                 <legend>Colors</legend>
                 <label class="check"><input type="checkbox" [(ngModel)]="edit.themed"> Give this team's boards their own colors (everyone sees them)</label>
@@ -364,7 +363,7 @@ export class TeamPage {
   protected inviteRole: TeamRole = 'member';
   protected existingEmail = '';
   protected edit = {
-    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, pickerSkipsViewers: false,
+    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false,
     themed: false, theme: { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } } as ThemePreference,
   };
   protected tplName = '';
@@ -417,7 +416,6 @@ export class TeamPage {
         defaultTemplateId: team.settings.defaultTemplateId ?? 'went-well',
         allowAnonymous: team.settings.allowAnonymous ?? true,
         locked: !!team.settings.locked,
-        pickerSkipsViewers: team.settings.pickerSkipsViewers === true,
         themed: !!team.settings.theme,
         theme: team.settings.theme ? { preset: 'custom', tokens: team.settings.theme } : { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } },
       };
@@ -602,7 +600,6 @@ export class TeamPage {
           defaultTemplateId: this.edit.defaultTemplateId,
           ...(this.auth.on('anonymous') ? { allowAnonymous: this.edit.allowAnonymous } : {}),
           locked: this.edit.locked,
-          pickerSkipsViewers: this.edit.pickerSkipsViewers,
           theme: this.edit.themed ? this.edit.theme.tokens : null,
         },
       }));

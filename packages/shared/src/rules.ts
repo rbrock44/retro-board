@@ -35,6 +35,19 @@ export function canWriteBoard(a: BoardAccess): boolean {
   return !a.locked || canFacilitate(a);
 }
 
+/**
+ * Moving, reordering and grouping cards (Arrange Mode). Viewers may too, so a scrum master who doesn't add cards
+ * can still run the board; on a locked board only facilitators arrange.
+ */
+export function canArrangeBoard(a: BoardAccess): boolean {
+  return canWriteBoard(a) || (a.status === 'open' && a.role === 'viewer' && !a.locked);
+}
+
+/** Marking cards Discussed / Resolved / Carry over and naming groups, while going over them; viewers included. */
+export function canMarkBoard(a: BoardAccess): boolean {
+  return canVoteBoard(a) || (a.status === 'open' && a.role === 'viewer');
+}
+
 /** Likes and reactions still work on a locked board, so a team can lock writing and then like cards. */
 export function canVoteBoard(a: BoardAccess): boolean {
   return a.status === 'open' && (a.role === 'admin' || a.role === 'member');

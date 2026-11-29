@@ -68,7 +68,7 @@ const FOCUS_ACTIONS = '__actions__';
                 @for (u of store.presence().slice(0, 8); track u.id) {
                   <button type="button" class="person-btn" [class.watching]="store.watching().has(u.id)" (click)="store.personOpen.set(u)"
                         [attr.aria-label]="'About ' + u.name + (store.watching().has(u.id) ? ', watching' : '')"
-                        [title]="u.name + (store.watching().has(u.id) ? ' (viewer, watching)' : '')"><app-avatar [user]="u" [size]="26" /></button>
+                        [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" /></button>
                 }
                 @if (store.presence().length > 8) { <span class="more">+{{ store.presence().length - 8 }}</span> }
               </div>
@@ -105,7 +105,7 @@ const FOCUS_ACTIONS = '__actions__';
           </label>
           <!-- pick who presents next, for teams that go over the board without the full-screen view -->
           <span class="pick-presenter">
-            <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!s.members.length"
+            <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!store.contributors().length"
                     aria-label="Pick who presents next" title="Pick someone at random to present next">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
@@ -195,7 +195,7 @@ const FOCUS_ACTIONS = '__actions__';
                   <h2>{{ col.title }}</h2>
                   <span class="count">{{ (store.columnCards().get(col.id) ?? []).length }}</span>
                   <div class="spacer"></div>
-                  @if (perm().canWrite) {
+                  @if (perm().canArrange) {
                     <button type="button" class="icon-btn small no-print arrange-toggle" [class.on]="store.arrangeMode()"
                             [attr.aria-pressed]="store.arrangeMode()" aria-label="Arrange Mode" (click)="store.arrangeMode.set(!store.arrangeMode())"
                             [title]="store.arrangeMode() ? 'Arrange Mode is on. Click to lock the cards again (A)' : 'Arrange Mode: drag cards to move' + (auth.on('groups') ? ' or group' : '') + ' them (A)'">✥</button>
@@ -232,7 +232,7 @@ const FOCUS_ACTIONS = '__actions__';
                 <div class="card-list" cdkDropList [cdkDropListData]="col.id" [id]="'col-' + col.id" [cdkDropListEnterPredicate]="columnTakes"
                      [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
                   @for (card of store.columnCards().get(col.id) ?? []; track card.id) {
-                    <div cdkDrag [cdkDragData]="card" [cdkDragDisabled]="!perm().canWrite || !store.arrangeMode()" class="drag-wrap"
+                    <div cdkDrag [cdkDragData]="card" [cdkDragDisabled]="!perm().canArrange || !store.arrangeMode()" class="drag-wrap"
                          [attr.data-wrap-id]="card.id" [class.drop-before]="spotAt(card.id, 'before')" [class.drop-after]="spotAt(card.id, 'after')"
                          (cdkDragMoved)="dragMoved($event)" (cdkDragEnded)="store.dropSpot.set(null)">
                       <app-card [card]="card" [boardId]="s.board.id" />
@@ -299,7 +299,7 @@ const FOCUS_ACTIONS = '__actions__';
                     }
                   </button>
                 }
-                <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!s.members.length"
+                <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!store.contributors().length"
                         aria-label="Pick someone to go over this column" title="Pick someone at random to go over this column">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                     <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
@@ -316,7 +316,7 @@ const FOCUS_ACTIONS = '__actions__';
                   @for (u of store.presence().slice(0, 6); track u.id) {
                     <button type="button" class="person-btn" [class.watching]="store.watching().has(u.id)" (click)="store.personOpen.set(u)"
                         [attr.aria-label]="'About ' + u.name + (store.watching().has(u.id) ? ', watching' : '')"
-                        [title]="u.name + (store.watching().has(u.id) ? ' (viewer, watching)' : '')"><app-avatar [user]="u" [size]="26" /></button>
+                        [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" /></button>
                   }
                   @if (store.presence().length > 6) { <span class="more">+{{ store.presence().length - 6 }}</span> }
                 </div>
@@ -565,7 +565,7 @@ export class BoardPage implements OnDestroy {
   /** The Sort menu's name for the board's own order */
   protected arrangementLabel = computed(() =>
     ({ oldest: 'Oldest First', newest: 'Newest First', custom: 'Custom' } as const)[this.store.arrangement()]);
-  protected perm = computed(() => this.store.permissions() ?? { role: 'viewer', canWrite: false, canVote: false, canFacilitate: false });
+  protected perm = computed(() => this.store.permissions() ?? { role: 'viewer', canWrite: false, canVote: false, canFacilitate: false, canArrange: false, canMark: false });
   protected boardStyle = computed(() => {
     const t = this.store.board()?.settings.theme;
     return t ? themeStyle(t) : {};
@@ -740,7 +740,7 @@ export class BoardPage implements OnDestroy {
       const id = this.activeColumn() ?? cols[0]?.id;
       if (id) { e.preventDefault(); this.composing.set(id); }
     }
-    if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey && this.perm().canWrite) this.store.arrangeMode.update(v => !v);
+    if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey && this.perm().canArrange) this.store.arrangeMode.update(v => !v);
   }
 
   /** How the add-card box shows (Settings > Board); compact unless changed */

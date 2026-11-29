@@ -35,6 +35,29 @@ describe('teams and roles', () => {
     expect((await owner.client.get(`/api/teams/${team.id}`)).body.settings.pickerSkipsViewers).toBe(true);
   });
 
+  it('lets a viewer arrange and mark cards (a scrum master who runs the board), but not add, like or edit them', async () => {
+    const { owner, team, board, state } = await teamWithBoard(t.app);
+    const viewer = await addMember(t.app, owner.client, team.id, 'viewer');
+    const col = state.columns[0].id, other = state.columns[1].id;
+    const a = (await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: col, body: 'first' })).body as CardDto;
+    const b = (await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: col, body: 'second' })).body as CardDto;
+
+    const perms = ((await viewer.client.get(`/api/boards/${board.id}`)).body as BoardStateDto).permissions;
+    expect(perms).toMatchObject({ role: 'viewer', canWrite: false, canVote: false, canArrange: true, canMark: true });
+
+    expect((await viewer.client.post(`/api/cards/${b.id}/move`, { columnId: other, position: positionAfter(null) })).status).toBe(200);
+    expect((await viewer.client.post(`/api/cards/${a.id}/group`, { targetId: b.id })).status).toBe(200);
+    expect((await viewer.client.patch(`/api/cards/${a.id}`, { status: 'discussed' })).status).toBe(200);
+    // but not their words, likes or new cards
+    expect((await viewer.client.patch(`/api/cards/${a.id}`, { body: 'changed' })).status).toBe(403);
+    expect((await viewer.client.post(`/api/cards/${a.id}/vote`)).status).toBe(403);
+    expect((await viewer.client.post(`/api/boards/${board.id}/cards`, { columnId: col, body: 'mine' })).status).toBe(403);
+
+    // a locked board: only facilitators arrange
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { locked: true } });
+    expect((await viewer.client.post(`/api/cards/${b.id}/move`, { columnId: col, position: positionAfter(null) })).status).toBe(403);
+  });
+
   it('keeps at least one team admin', async () => {
     const { owner, team } = await teamWithBoard(t.app);
     const r = await owner.client.patch(`/api/teams/${team.id}/members/${owner.user.id}`, { role: 'member' });

@@ -15,7 +15,7 @@ const state = (): BoardStateDto => ({
   cards: [card('x')],
   actions: [],
   members: [],
-  permissions: { role: 'member', canWrite: true, canVote: true, canFacilitate: false },
+  permissions: { role: 'member', canWrite: true, canVote: true, canFacilitate: false, canArrange: true, canMark: true },
 });
 
 describe('applyEvent', () => {

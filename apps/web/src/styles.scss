@@ -709,19 +709,31 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 @media (pointer: coarse) {
   /* iOS zooms the page into any field under 16px; this keeps it still */
   input:not([type='checkbox']):not([type='radio']):not([type='color']), textarea, select { font-size: max(16px, 1em) !important; }
-  .icon-btn { min-width: 2.5rem; height: 2.5rem;
-    &.small { min-width: 2.25rem; height: 2.25rem; } }
-  .btn.small { padding: 0.4rem 0.75rem; }
-  .reaction, .likes { line-height: 2; padding-inline: 0.6rem; }
-  .react-pop button { width: 40px; height: 40px; }
-  .replies-toggle { min-height: 34px; }
-  .thumb-x { width: 26px; height: 26px; }
-  .info-btn { width: 36px; height: 36px; }
-  .feature-row { grid-template-columns: 1.75rem 2.5rem 1fr; }
-  input[type='checkbox'], input[type='radio'] { width: 1.2rem; height: 1.2rem; }
-  .menu > a, .menu > button { padding-block: 0.65rem; }
-  .chip { padding: 0.4rem 0.85rem; }
-  .tabs button { padding-block: 0.75rem; }
+  /* 44px targets (Apple's minimum; Material asks 48dp), with smaller visuals kept where a row would get too tall */
+  .icon-btn { min-width: 2.75rem; height: 2.75rem;
+    &.small { min-width: 2.75rem; height: 2.75rem; } }
+  .btn.small { padding: 0.5rem 0.8rem; }
+  .btn { min-height: 2.75rem; }
+  .card-menu-btn, .card-edit-btn { min-width: 44px; height: 44px; }
+  .reaction, .likes { display: inline-flex; align-items: center; min-height: 36px; line-height: 1.6; padding-inline: 0.65rem; }
+  .reaction.add { height: 36px; }
+  .react-pop button { width: 44px; height: 44px; }
+  .replies-toggle { min-height: 44px; }
+  /* the ✕ on a thumbnail stays small to look at; its tap area reaches past it */
+  .thumb-x { width: 28px; height: 28px;
+    &::after { content: ''; position: absolute; inset: -8px; } }
+  .chip-x, .undo-skip { min-width: 2.25rem; min-height: 2.25rem; }
+  .info-btn { width: 44px; height: 44px; }
+  .feature-row { grid-template-columns: 1.75rem 2.75rem 1fr; }
+  input[type='checkbox'], input[type='radio'] { width: 1.5rem; height: 1.5rem; }
+  .action-list li { > input[type='checkbox'] { margin-top: 0.5rem; }
+    select, input[type='date'] { height: 2.75rem; padding: 0 0.5rem; } }
+  .link-btn { padding-block: 0.6rem; }
+  .crumbs a { display: inline-block; padding-block: 0.6rem; }
+  .menu > a, .menu > button { min-height: 48px; padding-block: 0.65rem; }
+  .chip { padding: 0.55rem 0.9rem; }
+  .tabs button { padding-block: 0.8rem; }
+  .col-jump button { min-height: 2.75rem; }
 }
 
 /* ---------- print: a clean, stacked summary ---------- */
@@ -1004,3 +1016,6 @@ body:has(.column-focus-backdrop) { overflow: hidden; }
 .customize > section.stack { gap: 0.6rem;
   > p, > ul { margin: 0; }
   > h2 + p { margin-top: -0.25rem; } }
+
+/* Touch: the full-screen column view's buttons get the same 44px targets */
+@media (pointer: coarse) { .column-focus .focus-head .icon-btn { width: 2.75rem; height: 2.75rem; } }

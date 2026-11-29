@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   COLOR_PRESETS, FEATURES, MAX_STORAGE_GB_LIMIT, MAX_UPLOAD_MB_LIMIT, THEME_PRESETS, type FeatureKey, type Features,
@@ -205,19 +205,56 @@ type Key = keyof InstanceSettings;
             @if (u?.checkedAt) { <span class="muted small">Last checked {{ u!.checkedAt | ago }}</span> }
           </div>
           @if (u?.error) { <p class="error" role="alert">{{ u!.error }}</p> }
-          @if (u?.available && u?.latest) {
+
+          <!-- Update Now (a server set up with ./launch.sh update-button): progress while it runs, and how it went -->
+          @if (restarting()) {
+            <p class="update-progress" role="status"><span class="spinner" aria-hidden="true"></span>
+              Restarting with the new version. This page reloads when it's back, usually within a minute.</p>
+          } @else if (u?.oneClick?.state === 'waiting') {
+            <p class="update-progress" role="status"><span class="spinner" aria-hidden="true"></span>
+              Update Now was pressed. The server starts it within a minute…</p>
+          } @else if (u?.oneClick?.state === 'running') {
+            <p class="update-progress" role="status"><span class="spinner" aria-hidden="true"></span>
+              Updating{{ u!.oneClick.version ? ' to version ' + u!.oneClick.version : '' }}: saving a backup, getting the new version, then restarting…</p>
+          } @else if (u?.oneClick?.state === 'failed') {
+            <div class="update-failed stack-tight" role="alert">
+              <strong>The last update didn't finish.</strong>
+              <p class="small">Retro Board keeps running the version it had. The server's <code>update.log</code> has the whole story.</p>
+              @if (u!.oneClick.log) { <details><summary>What the update said</summary><pre class="update-log">{{ u!.oneClick.log }}</pre></details> }
+            </div>
+          }
+
+          @if (u?.available && u?.latest && !busy()) {
             <div class="update-available stack-tight" role="status">
               <strong>Version {{ u!.latest!.version }} is out.</strong>
               @if (u!.latest!.notes) { <div class="md update-notes" [innerHTML]="u!.latest!.notes | markdown"></div> }
-              <p class="small">To upgrade, run this where Retro Board is installed (Windows: <code>launch.cmd update</code>). It saves a
-                backup first, then gets the new version and restarts.</p>
-              <div class="row wrap">
-                <code class="update-command">./launch.sh update</code>
-                <button type="button" class="btn small" (click)="copyCommand()">Copy</button>
-                <a class="btn small ghost" [href]="u!.latest!.url" target="_blank" rel="noopener">Release Notes on GitHub</a>
-              </div>
+              @if (u!.oneClick.available) {
+                  @if (confirmUpdate()) {
+                    <p class="small">This saves a backup, installs version {{ u!.latest!.version }} and restarts Retro Board. Everyone
+                      on it is disconnected for a minute or two, then picks up where they were.</p>
+                    <div class="row wrap">
+                      <button type="button" class="btn primary small" (click)="installUpdate()">Update Now</button>
+                      <button type="button" class="btn ghost small" (click)="confirmUpdate.set(false)">Cancel</button>
+                    </div>
+                  } @else {
+                    <div class="row wrap">
+                      <button type="button" class="btn primary small" (click)="confirmUpdate.set(true)">Update to {{ u!.latest!.version }}…</button>
+                      <a class="btn small ghost" [href]="u!.latest!.url" target="_blank" rel="noopener">Release Notes on GitHub</a>
+                    </div>
+                  }
+              } @else {
+                <p class="small">To upgrade, run this where Retro Board is installed (Windows: <code>launch.cmd update</code>). It saves a
+                  backup first, then gets the new version and restarts.</p>
+                <div class="row wrap">
+                  <code class="update-command">./launch.sh update</code>
+                  <button type="button" class="btn small" (click)="copyCommand()">Copy</button>
+                  <a class="btn small ghost" [href]="u!.latest!.url" target="_blank" rel="noopener">Release Notes on GitHub</a>
+                </div>
+                <p class="muted small">On a Linux server, run <code>./launch.sh update-button</code> there once and you can update from
+                  this page with one click.</p>
+              }
             </div>
-          } @else if (u?.latest && !u?.error) {
+          } @else if (u?.latest && !u?.error && !busy()) {
             <p class="small" role="status">You're up to date.</p>
           }
         </section>
@@ -291,7 +328,12 @@ Every team, board and person here now is removed and the backup's take their pla
   constructor() {
     void this.load();
     this.resetDraft();
-    void this.api.get<UpdateStatusDto>('/api/admin/updates').then(u => this.updates.set(u), () => {});
+    void this.api.get<UpdateStatusDto>('/api/admin/updates').then(u => {
+      this.updates.set(u);
+      // an update already on its way (pressed in another tab, or before a reload): follow it too
+      if (u.oneClick.state === 'waiting' || u.oneClick.state === 'running') { this.startedOn = u.current; this.follow(); }
+    }, () => {});
+    inject(DestroyRef).onDestroy(() => { if (this.pollTimer) clearTimeout(this.pollTimer); });
   }
 
   async load(dto?: InstanceSettingsAdminDto) {
@@ -368,6 +410,49 @@ Every team, board and person here now is removed and the backup's take their pla
   /** Admin → Customize → Updates: GitHub's last answer (fetching this asks nobody) */
   protected updates = signal<UpdateStatusDto | null>(null);
   protected checking = signal(false);
+
+  /** Update Now: pressed once, then confirmed */
+  protected confirmUpdate = signal(false);
+  /** The server went away mid-update: it's restarting with the new version */
+  protected restarting = signal(false);
+  protected busy = computed(() => this.restarting() || ['waiting', 'running'].includes(this.updates()?.oneClick?.state ?? ''));
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The version this page was loaded with: once the server reports another, the update is done */
+  private startedOn: string | null = null;
+
+  /** Update Now: the server's watcher picks it up within a minute; this page follows along until it's done */
+  async installUpdate() {
+    this.confirmUpdate.set(false);
+    try {
+      const u = await this.api.post<UpdateStatusDto>('/api/admin/updates/install', {});
+      this.startedOn = u.current;
+      this.updates.set(u);
+      this.follow();
+    } catch (err) {
+      this.toast.error(err);
+    }
+  }
+
+  /** Asks every few seconds how it's going. While the server restarts the asking fails; that's expected */
+  private follow() {
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    this.pollTimer = setTimeout(async () => {
+      try {
+        const u = await this.api.get<UpdateStatusDto>('/api/admin/updates');
+        this.restarting.set(false);
+        this.updates.set(u);
+        if (this.startedOn && u.current !== this.startedOn) {
+          this.toast.show(`Updated to version ${u.current}. Reloading…`);
+          setTimeout(() => location.reload(), 1500);
+          return;
+        }
+        if (u.oneClick.state === 'waiting' || u.oneClick.state === 'running') this.follow();
+      } catch {
+        this.restarting.set(true);
+        this.follow();
+      }
+    }, 4000);
+  }
 
   /** Check for Updates: asks GitHub now */
   async checkForUpdates() {

@@ -14,6 +14,8 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
   backup, pulls the new version and rebuilds in one go
 - Admins can have the app look for new versions (Admin → Customize → Updates), or check by hand with one click.
   It's off until an admin turns it on
+- On a Linux server, `./launch.sh update-button` adds **Update Now** to that page: one press backs up, installs the
+  new version and restarts, and the page follows along and reloads when it's done
 
 ### On phones
 

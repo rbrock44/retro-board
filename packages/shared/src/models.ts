@@ -106,6 +106,8 @@ export interface InstanceSettings {
   maxVideoMb: number;
   /** All uploads together may use at most this much, in GB; null for no limit */
   maxStorageGb: number | null;
+  /** Look for a newer version once a day. It asks GitHub, so it's off until an admin turns it on */
+  updateCheck: boolean;
 }
 
 /** The most an admin can set the total upload limit to, in GB */

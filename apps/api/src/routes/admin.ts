@@ -16,6 +16,7 @@ import { toUserDto } from '../auth/users';
 import type { Ctx } from '../context';
 import { templates, users } from '../db/schema';
 import { uploadUsage } from '../lib/storage-usage';
+import { checkForUpdate, updateStatus } from '../lib/updates';
 
 
 /** Instance-level administration. Team-level roles live in routes/teams.ts. */
@@ -111,8 +112,9 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
       maxImageMb: z.number().int().min(1, 'At least 1 MB').max(MAX_UPLOAD_MB_LIMIT, `At most ${MAX_UPLOAD_MB_LIMIT} MB`).optional(),
       maxVideoMb: z.number().int().min(1, 'At least 1 MB').max(MAX_UPLOAD_MB_LIMIT, `At most ${MAX_UPLOAD_MB_LIMIT} MB`).optional(),
       maxStorageGb: z.number().positive('More than 0 GB').max(MAX_STORAGE_GB_LIMIT).nullable().optional(),
+      updateCheck: z.boolean().optional(),
       /** Settings to put back to their launch default */
-      reset: z.array(z.enum(['siteName', 'theme', 'defaultTemplateId', 'features', 'allowAnonymous', 'signup', 'maxImageMb', 'maxVideoMb', 'maxStorageGb'])).default([]),
+      reset: z.array(z.enum(['siteName', 'theme', 'defaultTemplateId', 'features', 'allowAnonymous', 'signup', 'maxImageMb', 'maxVideoMb', 'maxStorageGb', 'updateCheck'])).default([]),
     }), req.body);
     const { reset, ...set } = body;
     if (set.defaultTemplateId && !(await adminDto()).templates.some(t => t.id === set.defaultTemplateId)) {
@@ -120,8 +122,23 @@ export async function adminRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     const clean = Object.fromEntries(Object.entries(set).filter(([, v]) => v !== undefined)) as Partial<InstanceSettings>;
     if (clean.features) clean.features = withFeatureDefaults({ ...(await getSettings(ctx)).features, ...clean.features });
+    const wasChecking = (await getSettings(ctx)).updateCheck;
     await saveOverrides(ctx, clean, reset);
+    // just turned on: the first look now, rather than whenever the daily timer next comes round
+    if (!wasChecking && (await getSettings(ctx)).updateCheck) void checkForUpdate(ctx);
     return adminDto();
+  });
+
+  /** Updates: this version and GitHub's last answer. Asks nobody */
+  app.get('/api/admin/updates', async req => {
+    requireAdmin(req);
+    return updateStatus(ctx);
+  });
+
+  /** Check for Updates: asks GitHub for the newest release now */
+  app.post('/api/admin/updates/check', async req => {
+    requireAdmin(req);
+    return checkForUpdate(ctx);
   });
 
   /** Templates every team can pick from, alongside the built-in ones and their own. */

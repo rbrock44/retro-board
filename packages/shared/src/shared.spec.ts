@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   THEME_PRESETS, canVoteBoard, canWriteBoard, contrastRatio, personHue, positionAfter, positionBetween,
-  readableTextOn, sanitizeTokens,
+  isNewerVersion, readableTextOn, sanitizeTokens,
 } from './index';
 
 describe('positions', () => {
@@ -35,6 +35,19 @@ describe('board access', () => {
   });
   it('makes closed boards read-only for everyone', () => {
     expect(canWriteBoard({ ...base, role: 'admin', status: 'archived' })).toBe(false);
+  });
+});
+
+describe('isNewerVersion', () => {
+  it('compares each part as a number', () => {
+    expect(isNewerVersion('0.10.0', '0.9.9')).toBe(true);
+    expect(isNewerVersion('v1.0.0', '0.99.0')).toBe(true);
+    expect(isNewerVersion('0.2.0', '0.2.0')).toBe(false);
+    expect(isNewerVersion('0.1.9', '0.2.0')).toBe(false);
+  });
+  it("never calls something that isn't a version newer", () => {
+    expect(isNewerVersion('latest', '0.1.0')).toBe(false);
+    expect(isNewerVersion('1.0.0', '')).toBe(false);
   });
 });
 

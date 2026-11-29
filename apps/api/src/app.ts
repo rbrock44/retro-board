@@ -15,7 +15,8 @@ import { users } from './db/schema';
 import { HttpError } from './lib/http';
 import { attachTeamKeys } from './lib/team-lock';
 import { securityHeaders } from './lib/security';
-import { featureOn } from './lib/instance';
+import { featureOn, getSettings } from './lib/instance';
+import { checkForUpdate, updateStatus } from './lib/updates';
 import { createStorage, type Storage } from './lib/storage';
 import { sweepFiles } from './lib/file-cleanup';
 import { createHub, noopHub, type Hub } from './realtime';
@@ -139,11 +140,22 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
   const sweeper = setInterval(sweep, 24 * 3600_000);
   firstSweep.unref();
   sweeper.unref();
+  // new versions: only while an admin has the daily check on (Admin > Customize > Updates); never otherwise
+  const lookForUpdates = () => void getSettings(ctx).then(async s => {
+    const last = updateStatus(ctx).checkedAt;
+    if (s.updateCheck && (!last || Date.now() - Date.parse(last) > 20 * 3600_000)) await checkForUpdate(ctx);
+  }).catch(() => {});
+  const firstUpdateCheck = setTimeout(lookForUpdates, 60_000);
+  const updateChecker = setInterval(lookForUpdates, 6 * 3600_000);
+  firstUpdateCheck.unref();
+  updateChecker.unref();
 
   app.addHook('onClose', async () => {
     clearInterval(prune);
     clearTimeout(firstSweep);
     clearInterval(sweeper);
+    clearTimeout(firstUpdateCheck);
+    clearInterval(updateChecker);
     await hubRef.current.close().catch(() => {});
     await database.close();
   });

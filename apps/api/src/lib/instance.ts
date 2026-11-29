@@ -26,6 +26,7 @@ export function launchDefaults(ctx: Pick<Ctx, 'config' | 'auth'>): InstanceSetti
     maxImageMb: Math.round(ctx.config.maxUploadBytes / 1048576),
     maxVideoMb: Math.round(ctx.config.maxUploadBytes / 1048576),
     maxStorageGb: null,
+    updateCheck: env.updateCheck,
   };
 }
 
@@ -90,6 +91,7 @@ function cleanOverrides(raw: Record<string, unknown>): Partial<InstanceSettings>
   }
   const cap = raw['maxStorageGb'];
   if (cap === null || (typeof cap === 'number' && cap > 0 && cap <= MAX_STORAGE_GB_LIMIT)) out.maxStorageGb = cap;
+  if (typeof raw['updateCheck'] === 'boolean') out.updateCheck = raw['updateCheck'];
   return out;
 }
 

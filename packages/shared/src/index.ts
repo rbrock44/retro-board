@@ -5,3 +5,4 @@ export * from './themes';
 export * from './rules';
 export * from './export';
 export * from './features';
+export * from './versions';

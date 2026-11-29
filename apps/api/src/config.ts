@@ -28,6 +28,8 @@ export interface AppConfig {
     templateId: string;
     allowAnonymous: boolean;
     disabledFeatures: string;
+    /** UPDATE_CHECK=on: look for new versions daily from the start (admins can change it later) */
+    updateCheck: boolean;
   };
   adminEmails: string[];
   storage: StorageConfig;
@@ -37,6 +39,8 @@ export interface AppConfig {
   giphyApiKey: string | null;
   webDist: string | null;
   logLevel: string;
+  /** Where to ask for the newest release (UPDATE_CHECK_URL; tests point it at a local server) */
+  updateCheckUrl: string;
 }
 
 export type StorageConfig =
@@ -125,6 +129,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       allowAnonymous: (env.DEFAULT_ANONYMOUS ?? 'true') !== 'false',
       /** DISABLED_FEATURES=videos,gifs switches those off from the start (admins can change it later) */
       disabledFeatures: env.DISABLED_FEATURES ?? '',
+      updateCheck: (env.UPDATE_CHECK ?? '').trim().toLowerCase() === 'on',
     },
     adminEmails: list(env.ADMIN_EMAILS),
     storage,
@@ -133,5 +138,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     giphyApiKey: env.GIPHY_API_KEY || null,
     webDist: env.WEB_DIST ?? defaultWebDist(),
     logLevel: env.LOG_LEVEL ?? 'info',
+    updateCheckUrl: env.UPDATE_CHECK_URL || 'https://api.github.com/repos/rbrock44/retro-board/releases/latest',
   };
 }

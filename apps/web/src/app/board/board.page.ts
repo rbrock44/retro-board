@@ -432,7 +432,7 @@ const FOCUS_ACTIONS = '__actions__';
             <!-- A column with cards: keep them by moving them, or delete them with it -->
             <form class="stack" (ngSubmit)="confirmDeleteColumn()">
               <p class="delete-col-ask">This column has {{ cd.count }} {{ cd.count === 1 ? 'card' : 'cards' }}. What should happen to {{ cd.count === 1 ? 'it' : 'them' }}?</p>
-              <fieldset class="delete-col-choice">
+              <fieldset class="radio-group delete-col-choice">
                 <legend class="sr-only">Cards in this column</legend>
                 @if (cd.others.length) {
                   <label class="check"><input type="radio" name="fate" value="move" [(ngModel)]="cd.fate"> Move them to

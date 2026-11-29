@@ -36,7 +36,7 @@ import { PasswordReveal } from '../shared/password-reveal';
 
         <section class="card-surface stack">
           <h2>Board</h2>
-          <fieldset class="stack composer-style">
+          <fieldset class="radio-group composer-style">
             <legend>Add-card box at the top of each column</legend>
             @for (o of composerOptions; track o.value) {
               <label class="check"><input type="radio" name="composerStyle" [value]="o.value" [checked]="(me.prefs.composerStyle ?? 'compact') === o.value"

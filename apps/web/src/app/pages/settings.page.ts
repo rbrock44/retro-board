@@ -9,10 +9,11 @@ import { Avatar } from '../shared/avatar';
 import { ThemeEditor } from '../shared/theme-editor';
 import { ExportDialog } from '../shared/export-dialog';
 import { QrCode } from '../shared/qr-code';
+import { PasswordReveal } from '../shared/password-reveal';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule, Avatar, ThemeEditor, ExportDialog, QrCode],
+  imports: [PasswordReveal, FormsModule, Avatar, ThemeEditor, ExportDialog, QrCode],
   template: `
     @if (auth.me(); as me) {
       <div class="page narrow stack">

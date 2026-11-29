@@ -20,9 +20,10 @@ type Tab = 'boards' | 'actions' | 'members' | 'settings';
 
 import { TeamPhoto } from '../shared/team-photo';
 import { unlockLink } from '../core/unlock-link';
+import { PasswordReveal } from '../shared/password-reveal';
 @Component({
   selector: 'app-team-page',
-  imports: [FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto],
+  imports: [PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto],
   template: `
     @if (team(); as t) {
       <div class="page">

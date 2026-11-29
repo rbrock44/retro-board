@@ -4,6 +4,7 @@ import type { BoardDto } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
+import { PasswordReveal } from '../shared/password-reveal';
 
 /**
  * Board Settings > Private board (hidden): kept out of the team's lists and opened by its link (plus by its
@@ -12,7 +13,7 @@ import { ToastService } from '../core/toast.service';
  */
 @Component({
   selector: 'app-private-settings',
-  imports: [FormsModule],
+  imports: [PasswordReveal, FormsModule],
   template: `
     <section class="private-settings stack">
       <label class="check stacked"><input type="checkbox" [checked]="board().private" [disabled]="busy()" (change)="setPrivate($any($event.target).checked)">

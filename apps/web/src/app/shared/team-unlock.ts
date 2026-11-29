@@ -6,11 +6,12 @@ import type { LockedTeam } from '../core/team-lock.service';
 import { TeamPhoto } from './team-photo';
 import { DemoService } from '../demo/demo.service';
 import { takeUnlockKey } from '../core/unlock-link';
+import { PasswordReveal } from './password-reveal';
 
 /** Shown in place of a page whose team has a password this browser hasn't typed yet. */
 @Component({
   selector: 'app-team-unlock',
-  imports: [FormsModule, RouterLink, TeamPhoto],
+  imports: [PasswordReveal, FormsModule, RouterLink, TeamPhoto],
   template: `
     <div class="unlock-page">
       @if (viaLink()) {

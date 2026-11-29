@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
+import { PasswordReveal } from '../shared/password-reveal';
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormsModule],
+  imports: [PasswordReveal, FormsModule],
   template: `
     <div class="auth-page">
       <div class="auth-card card-surface">

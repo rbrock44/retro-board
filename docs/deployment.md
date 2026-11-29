@@ -222,6 +222,23 @@ how to go back: `git reset --hard <the commit you had>`, then `./launch.sh resto
 Not installed with git (a downloaded zip)? Download the newest release over the folder, then run
 `./launch.sh update` to back up and rebuild.
 
+### Update Now (Linux servers)
+
+```bash
+./launch.sh update-button        # once; ./launch.sh update-button off removes it
+```
+
+Admins then get an **Update Now** button in Admin → Customize → Updates whenever a new version is out. Pressing it
+only leaves a request in the database. A systemd timer added by the command above runs `scripts/update-watch.sh`
+once a minute as the folder's owner (who must be in the `docker` group). The script asks the app, through
+`docker compose exec`, whether an update is wanted, and if so runs `./launch.sh update`: a backup, the new version,
+rebuilt and restarted. It then reports back, and Admin shows the result, with the end of the output if it failed.
+Each run is written to `update.log`.
+
+The app never gets a way to run anything on the server; there's no Docker socket in the container. A request
+nobody picks up within 30 minutes lapses, so a backup restored later can't start an update. Docker Desktop on Mac
+and Windows has no systemd: update there with `./launch.sh update`.
+
 ## Running without Docker
 
 Node 24 and a Postgres server:

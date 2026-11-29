@@ -13,6 +13,7 @@
 #   ./launch.sh admin-code      no sign-in: a setup code that makes whoever types it on the site an admin
 #   ./launch.sh isolate [off]   Linux server: firewall the containers off this computer and the local network
 #   ./launch.sh isolate-check   can the app reach this computer or the local network? (tries from inside it)
+#   ./launch.sh update-button [off]  Linux server: let admins press Update Now in the app (a small systemd timer)
 #   ./launch.sh stop | logs
 #
 # Run ./launch.sh --help for the options.
@@ -21,7 +22,7 @@ cd "$(dirname "$0")"
 
 usage() {
   cat <<'EOF'
-Usage: ./launch.sh [up|check|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
+Usage: ./launch.sh [up|check|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check|update-button [off]] [options]
 
 backup --encrypt asks for a passphrase (or reads BACKUP_PASSPHRASE) and saves a .tar.gz.enc that can't be
 opened without it; restore asks for it again. Keep the passphrase somewhere other than this computer.
@@ -141,12 +142,14 @@ encrypt=0
 restore_file=""
 unlock_team=""
 isolate_off=0
+button_off=0
 case "${1:-}" in
   unlock)
     # everything after it is the team's name (or id)
     cmd=unlock; shift; unlock_team="$*"; set -- ;;
   up|check|update|stop|logs|backup|admin-code|isolate-check) cmd=$1; shift ;;
   isolate) cmd=isolate; shift; if [ "${1:-}" = off ]; then isolate_off=1; shift; fi ;;
+  update-button) cmd=update-button; shift; if [ "${1:-}" = off ]; then button_off=1; shift; fi ;;
   restore)
     cmd=restore; shift
     [ $# -ge 1 ] || { warn "Usage: ./launch.sh restore backups/<file>.tar.gz"; exit 2; }
@@ -440,6 +443,47 @@ update_failed() {
 
 case "$cmd" in
   stop) dc down; exit 0 ;;
+  update-button)
+    # Update Now in the app only leaves a request; this timer's script (scripts/update-watch.sh) picks it up and runs
+    # ./launch.sh update here, as the person who owns this folder. The app never gets a way to run anything itself.
+    as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+    svc=/etc/systemd/system/retro-board-update.service
+    tmr=/etc/systemd/system/retro-board-update.timer
+    if [ "$button_off" = 1 ]; then
+      if [ -f "$tmr" ]; then as_root systemctl disable --now retro-board-update.timer >/dev/null 2>&1 || true; fi
+      as_root rm -f "$svc" "$tmr"
+      command -v systemctl >/dev/null 2>&1 && as_root systemctl daemon-reload
+      say "Update Now is off. Update here with ./launch.sh update; Admin still shows when a new version is out."
+      exit 0
+    fi
+    [ -f .env ] || { warn "Run ./launch.sh once first."; exit 1; }
+    if [ "$os" != Linux ] || ! command -v systemctl >/dev/null 2>&1; then
+      warn "update-button is for Linux servers with systemd. Here, update with ./launch.sh update"
+      warn "(./launch.sh check, or Admin > Customize > Updates, says when a new version is out)."
+      exit 1
+    fi
+    from_git || { warn "Update Now gets the new version with git, and this copy wasn't installed with git (git clone)."; exit 1; }
+    owner=$(stat -c %U .)
+    if [ "$owner" != root ] && ! id -nG "$owner" 2>/dev/null | tr ' ' '\n' | grep -qx docker; then
+      warn "The update runs as $owner (who owns this folder), and $owner can't use Docker without sudo."
+      warn "Add them to the docker group first: sudo usermod -aG docker $owner"
+      exit 1
+    fi
+    say "This adds a small systemd timer that checks once a minute whether an admin pressed Update Now"
+    say "(Admin > Customize > Updates). When one has, it runs ./launch.sh update here as $owner: a backup first, then"
+    say "the new version, rebuilt and restarted. The app itself can only ask; it never runs anything on this computer."
+    if [ -t 0 ]; then printf 'Add it? [Y/n]: '; read -r a || a=""; case "$a" in n|N|no) say "Nothing changed."; exit 0 ;; esac; fi
+    printf '%s\n' "[Unit]" "Description=Retro Board: run Update Now when an admin presses it" "After=docker.service" "" \
+      "[Service]" "Type=oneshot" "User=$owner" "WorkingDirectory=$(pwd)" "ExecStart=/bin/sh $(pwd)/scripts/update-watch.sh" \
+      | as_root tee "$svc" >/dev/null
+    printf '%s\n' "[Unit]" "Description=Retro Board: look for Update Now once a minute" "" \
+      "[Timer]" "OnBootSec=1min" "OnUnitActiveSec=1min" "AccuracySec=10s" "" "[Install]" "WantedBy=timers.target" \
+      | as_root tee "$tmr" >/dev/null
+    as_root systemctl daemon-reload && as_root systemctl enable --now retro-board-update.timer >/dev/null 2>&1 \
+      || { warn "Couldn't start the timer: see systemctl status retro-board-update.timer"; exit 1; }
+    say "Done. Within a minute admins see Update Now in Admin > Customize > Updates whenever a new version is out."
+    say "Each run is written to update.log here. Turn it off with: ./launch.sh update-button off"
+    exit 0 ;;
   logs) dc logs -f app; exit 0 ;;
   backup)
     [ -f .env ] || { warn "Nothing to back up yet: run ./launch.sh first."; exit 1; }

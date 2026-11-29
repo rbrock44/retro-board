@@ -302,6 +302,7 @@ Pass options instead of answering questions, which suits scripts and servers:
 | `./launch.sh [options]` / `-y` | Build and start without asking |
 | `./launch.sh check` | Is a newer version out, and what's new in it? |
 | `./launch.sh update` | Back up, get the newest version and rebuild ([details](docs/deployment.md#upgrades)) |
+| `./launch.sh update-button [off]` | Linux server: admins can press **Update Now** in the app ([how it works](docs/deployment.md#update-now-linux-servers)) |
 | `./launch.sh backup` | Save everything to one file in `backups/` |
 | `./launch.sh backup --encrypt` | The same, locked with a passphrase (for copies kept elsewhere) |
 | `./launch.sh restore <file>` | Put a backup back |

@@ -145,6 +145,37 @@ if sh launch.sh --update-check daily </dev/null >out.txt 2>&1; then echo "  FAIL
 elif grep -q "is on or off" out.txt; then echo "  ok   --update-check only takes on or off"
 else echo "  FAIL --update-check message"; cat out.txt; fail=1; fi
 
+echo "-- update-watch (Update Now's server side, with a fake app and launcher)"
+rm -rf "$WORK/u"; mkdir -p "$WORK/u/scripts" "$WORK/u/bin"; cd "$WORK/u"
+cp "$SRC/scripts/update-watch.sh" scripts/
+printf '%s\n' '#!/bin/sh' 'echo "launch $*" >> calls; [ -f launch-fails ] && exit 1; exit 0' > launch.sh
+# the app: "take" prints what's in ./want; "done" records the result and the log it was sent
+cat > bin/docker <<'EOF'
+#!/bin/sh
+case "$*" in
+  *"update-request take") cat want 2>/dev/null ;;
+  *"update-request done "*) for a; do last=$a; done; echo "done $last" >> calls; cat >> calls ;;
+esac
+EOF
+chmod +x bin/docker
+watch() { PATH="$WORK/u/bin:$PATH" sh scripts/update-watch.sh; }
+: > calls; watch
+if [ ! -s calls ]; then echo "  ok   nothing wanted: nothing runs"; else echo "  FAIL ran without a request"; cat calls; fail=1; fi
+echo update > want; : > calls; watch
+if grep -q "^launch update" calls && grep -q "^done ok" calls && [ ! -f .update-result ]; then echo "  ok   Update Now runs launch.sh update and reports ok"
+else echo "  FAIL update run"; cat calls; fail=1; fi
+touch launch-fails; : > calls; watch
+if grep -q "^done failed" calls && grep -q "Update Now," calls; then echo "  ok   a failed update reports failed, with its log"
+else echo "  FAIL failed run"; cat calls; fail=1; fi
+cd "$WORK"
+if [ "$(uname -s)" != Linux ]; then
+  fresh; sh launch.sh -y </dev/null >/dev/null 2>&1
+  if sh launch.sh update-button </dev/null >out.txt 2>&1; then echo "  FAIL update-button ran off Linux"; fail=1
+  elif grep -q "for Linux servers" out.txt; then echo "  ok   update-button explains it's for Linux servers"
+  else echo "  FAIL update-button message"; cat out.txt; fail=1; fi
+fi
+if sh "$SRC/launch.sh" --help | grep -q "update-button"; then echo "  ok   --help lists update-button"; else echo "  FAIL --help update-button"; fail=1; fi
+
 echo "-- no docker"
 nodocker=$(printf %s "$PATH" | sed "s#$WORK/bin:##")
 if PATH=$nodocker command -v docker >/dev/null 2>&1; then

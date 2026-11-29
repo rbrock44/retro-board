@@ -11,5 +11,8 @@ config/auth.yaml
 .DS_Store
 Thumbs.db
 backups/
+# one-click updates (scripts/update-watch.sh): the last run, and a report still to send
+update.log
+.update-result
 # copied from node_modules before each build (scripts/copy-emoji-data.mjs)
 apps/web/public/emoji/

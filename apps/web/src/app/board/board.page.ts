@@ -49,7 +49,8 @@ const FOCUS_ACTIONS = '__actions__';
       <div class="board-root" [style]="boardStyle()">
         <header class="board-bar">
           <div class="board-title">
-            <p class="crumbs board-crumbs"><app-team-photo [team]="s.team" [size]="32" /><span>{{ s.team.name }} · <a [routerLink]="['/teams', s.team.id, 'history']">History</a></span></p>
+            <p class="crumbs board-crumbs"><app-team-photo [team]="s.team" [size]="32" /><span><a class="team-link" [routerLink]="['/teams', s.team.id, 'history']" [queryParams]="s.permissions.role === 'admin' ? { tab: 'settings' } : null"
+              [title]="s.permissions.role === 'admin' ? 'Team settings' : 'The team'">{{ s.team.name }}</a> · <a [routerLink]="['/teams', s.team.id, 'history']">History</a></span></p>
             @if (editingTitle()) {
               <input class="title-edit" [value]="s.board.title" (change)="rename($event)" (blur)="editingTitle.set(false)"
                      (keydown.enter)="$any($event.target).blur()" autofocus aria-label="Board title">

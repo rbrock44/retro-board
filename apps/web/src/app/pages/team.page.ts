@@ -28,12 +28,12 @@ import { Icon } from '../shared/icon';
   template: `
     @if (team(); as t) {
       <div class="page">
-        <div class="page-head">
+        <div class="page-head team-head">
           <app-team-photo class="page-head-photo" [team]="t" [size]="56" />
-          <div>
-            <p class="crumbs"><a routerLink="/">Teams</a> / {{ t.name }}</p>
-            <h1>History</h1>
-            @if (t.description) { <p class="muted">{{ t.description }}</p> }
+          <!-- the team's name as the title, with the way back to all teams in front of it; its description right under -->
+          <div class="team-head-text">
+            <h1 class="team-crumbs"><a routerLink="/">Teams</a> <span class="sep" aria-hidden="true">/</span> {{ t.name }}</h1>
+            @if (t.description) { <p class="muted team-desc">{{ t.description }}</p> }
           </div>
           <div class="spacer"></div>
           <a class="btn primary" [routerLink]="['/teams', t.id]">Current Board</a>

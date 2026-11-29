@@ -302,6 +302,23 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .crumbs app-team-photo { vertical-align: -0.3em; margin-right: 0.15rem; }
 .team-tile-head { display: flex; align-items: center; gap: 0.7rem; h2 { min-width: 0; overflow-wrap: anywhere; } }
 .page-head-photo { align-self: center; }
+/* A team's page: photo, then its name and description as one block centered beside it; the buttons level with them */
+.team-head { align-items: center; }
+.team-head-text { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+/* phones: name and photo stay side by side (a smaller title, wrapping if it must); the buttons go underneath */
+@media (max-width: 720px) {
+  .team-head-text { flex: 1 1 0; }
+  .team-head .team-crumbs { font-size: 1.35rem; }
+  .team-head > .spacer { flex-basis: 100%; height: 0; }
+}
+.team-crumbs { overflow-wrap: anywhere;
+  a { color: var(--muted); text-decoration: none; font-weight: 600;
+    &:hover, &:focus-visible { color: var(--text); text-decoration: underline; } }
+  /* its own spacing: Angular drops the space before it (the one after stays) */
+  .sep { color: var(--muted); font-weight: 400; margin-left: 0.3em; } }
+.team-desc { margin: 0; }
+/* the team's name on a board: plain text until hovered, like the rest of the crumbs */
+.board-crumbs .team-link { text-decoration: none; &:hover, &:focus-visible { text-decoration: underline; } }
 /* a checkbox beside the header's buttons (Show Every Team) sits level with them */
 .page-head > .check { align-self: center; }
 .team-photo-edit { display: flex; align-items: center; gap: 1rem;

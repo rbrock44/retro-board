@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   COLOR_PRESETS, FEATURES, MAX_STORAGE_GB_LIMIT, MAX_UPLOAD_MB_LIMIT, THEME_PRESETS, type FeatureKey, type Features,
-  type ColumnSpec, type InstanceSettings, type InstanceSettingsAdminDto, type TemplateDto, type ThemePreference,
+  type ColumnSpec, type InstanceSettings, type InstanceSettingsAdminDto, type TemplateDto, type ThemePreference, type UpdateStatusDto,
 } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -11,6 +11,8 @@ import { DemoService } from '../demo/demo.service';
 import { ColorPicker } from '../shared/color-picker';
 import { ThemeEditor } from '../shared/theme-editor';
 import { Icon } from '../shared/icon';
+import { MarkdownPipe } from '../core/markdown.pipe';
+import { RelativeTimePipe } from '../shared/relative-time.pipe';
 
 type Key = keyof InstanceSettings;
 
@@ -20,7 +22,7 @@ type Key = keyof InstanceSettings;
  */
 @Component({
   selector: 'app-customize',
-  imports: [Icon, FormsModule, ThemeEditor, ColorPicker],
+  imports: [Icon, FormsModule, ThemeEditor, ColorPicker, MarkdownPipe, RelativeTimePipe],
   template: `
     @if (data(); as d) {
       <div class="stack customize">
@@ -190,6 +192,36 @@ type Key = keyof InstanceSettings;
           }
         </section>
 
+        <section class="card-surface stack" id="updates">
+          <h2>Updates</h2>
+          @let u = updates();
+          <p class="muted">This is version {{ u?.current ?? '…' }}. New versions come out on GitHub, each with notes on what's new.</p>
+          <label class="check"><input type="checkbox" [(ngModel)]="form.updateCheck"> Look for new versions once a day</label>
+          <p class="muted small">It asks GitHub for the newest release, so it's off until you turn it on; nothing else is sent.
+            {{ hint('updateCheck') }}
+            @if (overridden('updateCheck')) { <button type="button" class="link-btn" (click)="reset('updateCheck')">Reset</button> }</p>
+          <div class="row wrap">
+            <button type="button" class="btn" (click)="checkForUpdates()" [disabled]="checking()">{{ checking() ? 'Checking…' : 'Check for Updates' }}</button>
+            @if (u?.checkedAt) { <span class="muted small">Last checked {{ u!.checkedAt | ago }}</span> }
+          </div>
+          @if (u?.error) { <p class="error" role="alert">{{ u!.error }}</p> }
+          @if (u?.available && u?.latest) {
+            <div class="update-available stack-tight" role="status">
+              <strong>Version {{ u!.latest!.version }} is out.</strong>
+              @if (u!.latest!.notes) { <div class="md update-notes" [innerHTML]="u!.latest!.notes | markdown"></div> }
+              <p class="small">To upgrade, run this where Retro Board is installed (Windows: <code>launch.cmd update</code>). It saves a
+                backup first, then gets the new version and restarts.</p>
+              <div class="row wrap">
+                <code class="update-command">./launch.sh update</code>
+                <button type="button" class="btn small" (click)="copyCommand()">Copy</button>
+                <a class="btn small ghost" [href]="u!.latest!.url" target="_blank" rel="noopener">Release Notes on GitHub</a>
+              </div>
+            </div>
+          } @else if (u?.latest && !u?.error) {
+            <p class="small" role="status">You're up to date.</p>
+          }
+        </section>
+
         <div class="row end sticky-save">
           <button type="button" class="btn primary" (click)="save()" [disabled]="saving() || !dirty()">Save Changes</button>
         </div>
@@ -259,6 +291,7 @@ Every team, board and person here now is removed and the backup's take their pla
   constructor() {
     void this.load();
     this.resetDraft();
+    void this.api.get<UpdateStatusDto>('/api/admin/updates').then(u => this.updates.set(u), () => {});
   }
 
   async load(dto?: InstanceSettingsAdminDto) {
@@ -288,7 +321,8 @@ Every team, board and person here now is removed and the backup's take their pla
       key === 'defaultTemplateId' ? this.data()!.templates.find(t => t.id === v)?.name ?? v :
       key === 'allowAnonymous' ? `anonymous ${v ? 'on' : 'off'}` :
       key === 'maxImageMb' || key === 'maxVideoMb' ? `${v} MB` :
-      key === 'maxStorageGb' ? (v === null ? 'no limit' : `${v} GB`) : v;
+      key === 'maxStorageGb' ? (v === null ? 'no limit' : `${v} GB`) :
+      key === 'updateCheck' ? (v ? 'on' : 'off') : v;
     return `${this.overridden(key) ? 'Changed here. ' : ''}Launch setting: ${shown}.`;
   }
 
@@ -328,6 +362,31 @@ Every team, board and person here now is removed and the backup's take their pla
       this.toast.error(err);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Admin → Customize → Updates: GitHub's last answer (fetching this asks nobody) */
+  protected updates = signal<UpdateStatusDto | null>(null);
+  protected checking = signal(false);
+
+  /** Check for Updates: asks GitHub now */
+  async checkForUpdates() {
+    this.checking.set(true);
+    try {
+      this.updates.set(await this.api.post<UpdateStatusDto>('/api/admin/updates/check', {}));
+    } catch (err) {
+      this.toast.error(err);
+    } finally {
+      this.checking.set(false);
+    }
+  }
+
+  protected async copyCommand() {
+    try {
+      await navigator.clipboard.writeText('./launch.sh update');
+      this.toast.show('Copied. Run it where Retro Board is installed.');
+    } catch {
+      this.toast.show('Copy this: ./launch.sh update');
     }
   }
 

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { UserDto } from '@retro/shared';
+import type { UpdateStatusDto, UserDto } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
@@ -14,6 +14,11 @@ import { Customize } from './customize';
   template: `
     <div class="page stack">
       <h1>Instance Admin</h1>
+      <!-- only once someone has checked (the daily check, or Check for Updates): this page never asks GitHub itself -->
+      @if (newVersion()?.available) {
+        <p class="notice" role="status">Version {{ newVersion()!.latest!.version }} is out (this is {{ newVersion()!.current }}).
+          <button type="button" class="link-btn" (click)="showUpdates()">See what's new and how to upgrade</button></p>
+      }
       <div class="tabs" role="tablist">
         <button role="tab" type="button" [class.active]="tab() === 'customize'" [attr.aria-selected]="tab() === 'customize'" (click)="tab.set('customize')">Customize</button>
         <button role="tab" type="button" [class.active]="tab() === 'users'" [attr.aria-selected]="tab() === 'users'" (click)="tab.set('users')">People ({{ users().length }})</button>
@@ -67,7 +72,15 @@ export class AdminPage {
     return this.users().filter(u => !f || u.name.toLowerCase().includes(f) || (u.email ?? '').includes(f));
   });
 
+  protected newVersion = signal<UpdateStatusDto | null>(null);
+
+  protected showUpdates() {
+    this.tab.set('customize');
+    setTimeout(() => document.getElementById('updates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
   constructor() {
+    void this.api.get<UpdateStatusDto>('/api/admin/updates').then(u => this.newVersion.set(u), () => {});
     void this.load();
   }
 

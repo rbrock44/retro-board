@@ -3,7 +3,7 @@ import {
   COMPOSER_STYLES, canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, positionAfter, sanitizeTokens,
   type ActionItemDto, type AttachmentDto, type AuthConfigDto, type BoardAccess, type BoardDto, type BoardEvent,
   type BoardSettings, type BoardStateDto, type BoardSummaryDto, type CardDto, type InviteDto, type MeDto, type ReactionSummary,
-  ALL_FEATURES_ON, TEAM_BOARD_SETTING_KEYS, exportSlug, formatExport, withFeatureDefaults, type ExportBoard, type ExportFormat, type InstanceSettings, type InstanceSettingsAdminDto, type ReplyDto, type SearchResultDto, type TeamDto, type TeamMemberDto, type TeamSettings, type TeamRole, type TemplateDto, type UserDto,
+  ALL_FEATURES_ON, APP_VERSION, RELEASES_URL, TEAM_BOARD_SETTING_KEYS, exportSlug, formatExport, withFeatureDefaults, type ExportBoard, type ExportFormat, type InstanceSettings, type InstanceSettingsAdminDto, type ReplyDto, type SearchResultDto, type TeamDto, type TeamMemberDto, type TeamSettings, type TeamRole, type TemplateDto, type UpdateStatusDto, type UserDto,
 } from '@retro/shared';
 import { ApiError } from '../core/api.service';
 import { DEMO_ME, newId, seedDemo, type DemoCard, type DemoState } from './demo-data';
@@ -269,9 +269,13 @@ export class DemoBackend {
     return this.state.templates.filter(t => t.teamId === '*').map(({ teamId: _t, ...t }) => ({ ...t, instance: true }));
   }
 
+  /** The last Check for Updates (not saved: like a server's, it's forgotten on reload) */
+  private updateStatus: UpdateStatusDto | null = null;
+
   private static readonly SITE_DEFAULTS: InstanceSettings = {
     siteName: 'Retro Board', theme: null, defaultTemplateId: 'went-well',
     allowAnonymous: true, signup: 'open', features: ALL_FEATURES_ON, maxImageMb: 25, maxVideoMb: 25, maxStorageGb: null,
+    updateCheck: false,
   };
 
   private site(): InstanceSettings {
@@ -691,6 +695,12 @@ export class DemoBackend {
     ['DELETE', /^\/api\/templates\/([^/]+)$/, ([id]) => { this.state.templates = this.state.templates.filter(t => t.id !== id); return undefined; }],
     // Admin → Customize works in the demo too, saved with the rest of the demo
     ['GET', /^\/api\/admin\/settings$/, () => this.siteAdminDto()],
+    // Updates: the demo is always the newest build (it's published from master), so a check finds nothing newer
+    ['GET', /^\/api\/admin\/updates$/, () => this.updateStatus ?? ({ current: APP_VERSION, latest: null, available: false, checkedAt: null, error: null } satisfies UpdateStatusDto)],
+    ['POST', /^\/api\/admin\/updates\/check$/, () => (this.updateStatus = {
+      current: APP_VERSION, available: false, checkedAt: nowIso(), error: null,
+      latest: { version: APP_VERSION, url: RELEASES_URL, notes: '', publishedAt: null },
+    })],
     ['PATCH', /^\/api\/admin\/settings$/, (_p, b) => {
       const { reset = [], ...set } = b as Partial<InstanceSettings> & { reset?: (keyof InstanceSettings)[] };
       const next: Record<string, unknown> = { ...(this.state.site ?? {}), ...set };

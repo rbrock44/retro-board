@@ -3,7 +3,8 @@
 #   launch.cmd                 asks how to set it up (current values are the defaults), then builds and starts
 #   launch.cmd [options]       sets what you pass, no questions, then builds and starts
 #   launch.cmd -y              starts with the current settings, no questions
-#   launch.cmd update          rebuild after pulling new code (no questions)
+#   launch.cmd check           is a newer version out, and what's new in it?
+#   launch.cmd update          back up, get the newest version and rebuild (no questions)
 #   launch.cmd backup          save everything (database + uploads) to one file in backups\
 #   launch.cmd backup --encrypt   the same, locked with a passphrase (for copies kept off this computer)
 #   launch.cmd restore FILE    put a backup back
@@ -18,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 $usage = @'
-Usage: launch.cmd [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
+Usage: launch.cmd [up|check|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
 
 backup --encrypt asks for a passphrase (or reads BACKUP_PASSPHRASE) and saves a .tar.gz.enc that can't be
 opened without it; restore asks for it again. Keep the passphrase somewhere other than this computer.
@@ -128,7 +129,7 @@ $cmd = 'up'
 $encrypt = $false
 $restoreFile = ''
 $unlockTeam = ''
-if ($argList.Count -gt 0 -and @('up', 'update', 'stop', 'logs', 'backup', 'restore', 'unlock', 'admin-code', 'isolate', 'isolate-check') -contains $argList[0]) {
+if ($argList.Count -gt 0 -and @('up', 'check', 'update', 'stop', 'logs', 'backup', 'restore', 'unlock', 'admin-code', 'isolate', 'isolate-check') -contains $argList[0]) {
   $cmd = $argList[0]
   $argList = @($argList | Select-Object -Skip 1)
   if ($cmd -eq 'isolate' -and $argList.Count -gt 0 -and $argList[0] -eq 'off') { $argList = @($argList | Select-Object -Skip 1) }
@@ -143,6 +144,57 @@ if ($argList.Count -gt 0 -and @('up', 'update', 'stop', 'logs', 'backup', 'resto
     $argList = @($argList | Select-Object -Skip 1)
   }
 }
+# ---- new versions ------------------------------------------------------------
+# check: is a newer release out, and what does it bring? update: pull the new code first, then run again as the
+# new launcher, so the rest of the update is the new version's own steps.
+
+$repoUrl = 'https://github.com/rbrock44/retro-board'
+function Get-ThisVersion { ([IO.File]::ReadAllText((Join-Path $PWD 'package.json')) | ConvertFrom-Json).version }
+function Test-Newer([string]$a, [string]$b) { try { ([version]$a) -gt ([version]$b) } catch { $false } }
+function Test-FromGit { (Test-Path (Join-Path $PWD '.git')) -and [bool](Get-Command git -ErrorAction SilentlyContinue) }
+# git's output as text, without PowerShell turning its stderr into errors
+function Invoke-Git { $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { & git @args 2>$null } finally { $ErrorActionPreference = $prev } }
+
+if ($cmd -eq 'check') {
+  $current = Get-ThisVersion
+  if (-not (Test-FromGit)) {
+    Write-Host "You're running v$current. This copy wasn't installed with git, so it can't look for new versions itself:"
+    Write-Host "see $repoUrl/releases, download the newest over this folder, then run launch.cmd update"
+    exit 0
+  }
+  if ((Invoke-Quiet { git fetch --quiet --tags --force origin }) -ne 0) { Fail "Couldn't reach GitHub to look for new versions. Try again when you're online." }
+  $latest = (@(Invoke-Git tag -l 'v*' --sort=-v:refname) | Select-Object -First 1)
+  $latest = if ($latest) { ([string]$latest).TrimStart('v') } else { '' }
+  if (-not $latest -or -not (Test-Newer $latest $current)) {
+    Write-Host "You're up to date: v$current is the newest version."
+    exit 0
+  }
+  Write-Host "v$latest is out (you're running v$current). What's new:"
+  Write-Host ''
+  $show = $false
+  foreach ($line in @(Invoke-Git show "v${latest}:CHANGELOG.md")) {
+    if ($line -match '^## v(\S+)') { $show = Test-Newer $Matches[1] $current }
+    if ($show) { Write-Host $(if ($line) { "  $line" } else { "" }) }
+  }
+  Write-Host ''
+  Write-Host 'Upgrade with: launch.cmd update   (it saves a backup first)'
+  exit 0
+}
+
+if ($cmd -eq 'update' -and -not $env:RB_PULLED -and (Test-FromGit)) {
+  if (@(Invoke-Git status --porcelain --untracked-files=no).Count -gt 0) {
+    Fail "Some files here were changed by hand (see: git status), so the new version could clash with them.`nSet them aside with: git stash   then run launch.cmd update again."
+  }
+  $was = [string](Invoke-Git rev-parse HEAD)
+  Write-Host 'Getting the newest version...'
+  if ((Invoke-Quiet { git pull --ff-only --quiet }) -ne 0) { Fail "Couldn't get the new version (offline, or this copy has commits of its own). Nothing changed." }
+  if ([string](Invoke-Git rev-parse HEAD) -eq $was) { Write-Host 'Already the newest code; rebuilding anyway.' }
+  $env:RB_PULLED = '1'; $env:RB_WAS = $was
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PWD 'launch.ps1') update @argList
+  exit $LASTEXITCODE
+}
+
 $ask = $cmd -eq 'up'
 
 $optionKeys = [ordered]@{
@@ -324,6 +376,22 @@ function Invoke-Crypt([string]$mode, [string]$in, [string]$out, [string]$pass) {
   if ($ok) { Invoke-Quiet { docker compose cp "app:/tmp/$n.out" $out } | Out-Null }
   Invoke-Quiet { docker compose exec -T -u root app rm -f "/tmp/$n.in" "/tmp/$n.out" } | Out-Null
   return $ok -and (Test-Path $out) -and (Get-Item $out).Length -gt 0
+}
+
+# update: a backup of everything first, so there's always a way back
+$updateBackup = ''
+if ($cmd -eq 'update' -and (Test-Path $envPath) -and (Test-Running 'db') -and (Test-Running 'app')) {
+  Write-Host 'Saving a backup first...'
+  $updateBackup = Save-Backup ''
+  Write-Host "  $updateBackup"
+}
+# what to do if the new version won't start
+function Show-UpdateFailed {
+  if ($cmd -ne 'update') { return }
+  Write-Host ''
+  Write-Host "The new version didn't start. To go back to the one you had:"
+  if ($env:RB_WAS) { Write-Host "  git reset --hard $env:RB_WAS; launch.cmd -y" }
+  if ($updateBackup) { Write-Host "  then, if your data looks wrong: launch.cmd restore $updateBackup" }
 }
 
 if ($cmd -eq 'stop') { docker compose down; exit $LASTEXITCODE }
@@ -643,6 +711,7 @@ while ($true) {
     }
     Write-Host "Run it on another port with: launch.cmd --port $([int]$port + 1)"
   }
+  Show-UpdateFailed
   exit 1
 }
 
@@ -652,6 +721,7 @@ while ((Invoke-Quiet { docker compose exec -T app node -e "fetch('http://localho
   if (++$tries -gt 120) {
     Write-Host ''; Write-Host 'It did not come up. Recent logs:'
     docker compose logs --tail 40 app
+    Show-UpdateFailed
     exit 1
   }
   Write-Host -NoNewline '.'
@@ -665,6 +735,7 @@ if ($moving) {
 }
 
 Write-Host ''
+if ($cmd -eq 'update') { Write-Host "Updated: this is v$(Get-ThisVersion). What changed: CHANGELOG.md" }
 Write-Host "Retro Board is running at $url"
 Write-Host ''
 if ($storage -eq 'folder') { Write-Host "Your data stays on this computer, in $PWD\data" }

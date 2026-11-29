@@ -130,6 +130,15 @@ for c in isolate isolate-check; do
 done
 if sh launch.sh --help | grep -q "isolate-check"; then echo "  ok   --help lists isolate"; else echo "  FAIL --help isolate"; fail=1; fi
 
+echo "-- check and update"
+fresh
+cp "$SRC/package.json" .
+# a copy that isn't a git checkout: says where to get new versions, and doesn't need Docker to say it
+if PATH=$(printf %s "$PATH" | sed "s#$WORK/bin:##") sh launch.sh check </dev/null >out.txt 2>&1 \
+  && grep -q "wasn't installed with git" out.txt && grep -q "You're running v[0-9]" out.txt; then echo "  ok   check outside git"
+else echo "  FAIL check outside git"; cat out.txt; fail=1; fi
+if sh launch.sh --help | grep -q "check|update"; then echo "  ok   --help lists check"; else echo "  FAIL --help check"; fail=1; fi
+
 echo "-- no docker"
 nodocker=$(printf %s "$PATH" | sed "s#$WORK/bin:##")
 if PATH=$nodocker command -v docker >/dev/null 2>&1; then

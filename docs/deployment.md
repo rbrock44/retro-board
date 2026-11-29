@@ -201,12 +201,26 @@ docker compose exec -T app tar czf - -C /data uploads > uploads.tgz
 
 ## Upgrades
 
+New versions come out as [GitHub Releases](https://github.com/rbrock44/retro-board/releases), each with notes on
+what's new (the same text as `CHANGELOG.md`). Three ways to hear about one:
+
+- `./launch.sh check` (Windows: `launch.cmd check`) says whether a newer version is out and prints what it brings
+- Admins can turn on **Admin → Customize → Updates**, and the app shows a notice when one is out; or press
+  **Check for Updates** there. Nothing is sent to GitHub until an admin does one of those
+- Watch the repository on GitHub for **Releases only**
+
+To upgrade:
+
 ```bash
-git pull
 ./launch.sh update
 ```
 
-Database migrations run at startup. Take a backup first when upgrading across many versions.
+It stops if files here were changed by hand, saves a backup to `backups/`, pulls the new version (`git pull
+--ff-only`), rebuilds and restarts. Database migrations run at startup. If the new version doesn't start, it prints
+how to go back: `git reset --hard <the commit you had>`, then `./launch.sh restore <that backup>` if needed.
+
+Not installed with git (a downloaded zip)? Download the newest release over the folder, then run
+`./launch.sh update` to back up and rebuild.
 
 ## Running without Docker
 

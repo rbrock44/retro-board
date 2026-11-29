@@ -4,7 +4,8 @@
 #   ./launch.sh                 asks how to set it up (current values are the defaults), then builds and starts
 #   ./launch.sh [options]       sets what you pass, no questions, then builds and starts
 #   ./launch.sh -y              starts with the current settings, no questions
-#   ./launch.sh update          rebuild after pulling new code (no questions)
+#   ./launch.sh check           is a newer version out, and what's new in it?
+#   ./launch.sh update          back up, get the newest version and rebuild (no questions)
 #   ./launch.sh backup          save everything (database + uploads) to one file in backups/
 #   ./launch.sh backup --encrypt   the same, locked with a passphrase (for copies kept off this computer)
 #   ./launch.sh restore FILE    put a backup back
@@ -20,7 +21,7 @@ cd "$(dirname "$0")"
 
 usage() {
   cat <<'EOF'
-Usage: ./launch.sh [up|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
+Usage: ./launch.sh [up|check|update|stop|logs|backup [--encrypt]|restore FILE|unlock [TEAM]|admin-code|isolate [off]|isolate-check] [options]
 
 backup --encrypt asks for a passphrase (or reads BACKUP_PASSPHRASE) and saves a .tar.gz.enc that can't be
 opened without it; restore asks for it again. Keep the passphrase somewhere other than this computer.
@@ -142,13 +143,61 @@ case "${1:-}" in
   unlock)
     # everything after it is the team's name (or id)
     cmd=unlock; shift; unlock_team="$*"; set -- ;;
-  up|update|stop|logs|backup|admin-code|isolate-check) cmd=$1; shift ;;
+  up|check|update|stop|logs|backup|admin-code|isolate-check) cmd=$1; shift ;;
   isolate) cmd=isolate; shift; if [ "${1:-}" = off ]; then isolate_off=1; shift; fi ;;
   restore)
     cmd=restore; shift
     [ $# -ge 1 ] || { warn "Usage: ./launch.sh restore backups/<file>.tar.gz"; exit 2; }
     restore_file=$1; shift ;;
 esac
+
+# ---- new versions ------------------------------------------------------------
+# check: is a newer release out, and what does it bring? update: pull the new code first, then run again as the
+# new launcher (sh reads a script as it goes, so this one must not carry on once git has rewritten it).
+
+REPO_URL=https://github.com/rbrock44/retro-board
+this_version() { sed -n 's/^  "version": "\([^"]*\)".*/\1/p' package.json | head -1; }
+# newer A B: is version A (1.2.3) newer than B?
+newer() { awk -v a="$1" -v b="$2" 'BEGIN { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i] + 0 > y[i] + 0) exit 0; if (x[i] + 0 < y[i] + 0) exit 1 } exit 1 }'; }
+from_git() { [ -d .git ] && command -v git >/dev/null 2>&1; }
+
+if [ "$cmd" = check ]; then
+  current=$(this_version)
+  if ! from_git; then
+    say "You're running v$current. This copy wasn't installed with git, so it can't look for new versions itself:"
+    say "see $REPO_URL/releases, download the newest over this folder, then run ./launch.sh update"
+    exit 0
+  fi
+  git fetch --quiet --tags --force origin 2>/dev/null || { warn "Couldn't reach GitHub to look for new versions. Try again when you're online."; exit 1; }
+  latest=$(git tag -l 'v*' --sort=-v:refname | head -1)
+  latest=${latest#v}
+  if [ -z "$latest" ] || ! newer "$latest" "$current"; then
+    say "You're up to date: v$current is the newest version."
+    exit 0
+  fi
+  say "v$latest is out (you're running v$current). What's new:"
+  say ""
+  git show "v$latest:CHANGELOG.md" 2>/dev/null | awk -v cur="$current" '
+    function newer(a, b,   x, y, i) { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i] + 0 > y[i] + 0) return 1; if (x[i] + 0 < y[i] + 0) return 0 } return 0 }
+    /^## v/ { v = $2; sub(/^v/, "", v); show = newer(v, cur) }
+    show { print ($0 == "" ? "" : "  " $0) }'
+  say ""
+  say "Upgrade with: ./launch.sh update   (it saves a backup first)"
+  exit 0
+fi
+
+if [ "$cmd" = update ] && [ -z "${RB_PULLED:-}" ] && from_git; then
+  if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+    warn "Some files here were changed by hand (see: git status), so the new version could clash with them."
+    warn "Set them aside with: git stash   then run ./launch.sh update again."
+    exit 1
+  fi
+  was=$(git rev-parse HEAD)
+  say "Getting the newest version..."
+  git pull --ff-only --quiet || { warn "Couldn't get the new version (offline, or this copy has commits of its own). Nothing changed."; exit 1; }
+  [ "$(git rev-parse HEAD)" != "$was" ] || say "Already the newest code; rebuilding anyway."
+  RB_PULLED=1 RB_WAS=$was exec sh ./launch.sh update "$@"
+fi
 
 ask=1
 [ "$cmd" = up ] || ask=0
@@ -365,6 +414,23 @@ crypt_file() { # crypt_file encrypt|decrypt IN OUT
   else ok=1; fi
   dc exec -T -u root app rm -f "/tmp/$n.in" "/tmp/$n.out" >/dev/null 2>&1 || true
   [ "$ok" = 0 ] && [ -s "$3" ]
+}
+
+# update: a backup of everything first, so there's always a way back
+update_backup=""
+if [ "$cmd" = update ] && [ -f .env ] && running db && running app; then
+  say "Saving a backup first..."
+  update_backup=$(do_backup) || { warn "Couldn't save a backup, so the update stopped before rebuilding: the running version is untouched."; warn "Once the problem above is fixed, run ./launch.sh update again."; exit 1; }
+  say "  $update_backup"
+fi
+# what to do if the new version won't start
+update_failed() {
+  [ "$cmd" = update ] || return 0
+  warn ""
+  warn "The new version didn't start. To go back to the one you had:"
+  [ -n "${RB_WAS:-}" ] && warn "  git reset --hard $RB_WAS && ./launch.sh -y"
+  [ -n "$update_backup" ] && warn "  then, if your data looks wrong: ./launch.sh restore $update_backup"
+  return 0
 }
 
 case "$cmd" in
@@ -706,6 +772,7 @@ while :; do
     warn "Run it on another port with: ./launch.sh --port $((port + 1))"
   fi
   rm -f "$log"
+  update_failed
   exit 1
 done
 rm -f "$log"
@@ -717,6 +784,7 @@ until dc exec -T app node -e "fetch('http://localhost:8080/api/health').then(r=>
   if [ "$i" -gt 120 ]; then
     echo; warn "It did not come up. Recent logs:"
     dc logs --tail 40 app >&2
+    update_failed
     exit 1
   fi
   printf "."; sleep 2
@@ -729,6 +797,7 @@ if [ -n "$moving" ]; then
 fi
 
 say ""
+[ "$cmd" = update ] && say "Updated: this is v$(this_version). What changed: CHANGELOG.md"
 say "Retro Board is running at $url"
 say ""
 if [ "$storage" = folder ]; then

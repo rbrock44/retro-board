@@ -300,7 +300,8 @@ Pass options instead of answering questions, which suits scripts and servers:
 |---|---|
 | `./launch.sh` | Ask, then build and start (safe to re-run; your answers become the defaults) |
 | `./launch.sh [options]` / `-y` | Build and start without asking |
-| `./launch.sh update` | Rebuild after pulling or downloading new code |
+| `./launch.sh check` | Is a newer version out, and what's new in it? |
+| `./launch.sh update` | Back up, get the newest version and rebuild ([details](docs/deployment.md#upgrades)) |
 | `./launch.sh backup` | Save everything to one file in `backups/` |
 | `./launch.sh backup --encrypt` | The same, locked with a passphrase (for copies kept elsewhere) |
 | `./launch.sh restore <file>` | Put a backup back |

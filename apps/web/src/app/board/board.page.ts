@@ -7,7 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
   CARD_STATUSES, CARD_STATUS_LABELS, COLOR_PRESETS, type CardDto, type CardStatus, type ColumnDto,
-  type BoardDto, type TemplateDto, type UserDto, isCarriedOverColumn,
+  type BoardDto, type TemplateDto, type UserDto, isCarriedOverColumn, isHexColor, readableTextOn,
 } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { themeStyle } from '../core/theme.service';
@@ -283,6 +283,15 @@ const FOCUS_ACTIONS = '__actions__';
             </aside>
           }
         </div>
+
+        <!-- phones: add a card to the column in view, from where the thumb already is -->
+        @if (perm().canWrite && s.board.status === 'open' && !sidebar()) {
+          @let fabCol = fabColumn();
+          @if (fabCol && composing() !== fabCol.id) {
+            <button type="button" class="fab no-print" (click)="addFromFab(fabCol.id)" [style.--col]="fabCol.color" [style.--fab-ink]="ink(fabCol.color)"
+                    [attr.aria-label]="'Add a card to ' + fabCol.title"><app-icon name="plus" /></button>
+          }
+        }
       </div>
 
       @if (focused() || focusOnActions()) {
@@ -758,6 +767,28 @@ export class BoardPage implements OnDestroy {
   protected composerStyle = computed(() => this.auth.me()?.prefs.composerStyle ?? 'compact');
   /** The column whose add-card box is open when it isn't always open; it stays open for adding several */
   protected composing = signal<string | null>(null);
+
+  /** The column the ＋ button adds to: the one in view */
+  protected fabColumn = computed(() => {
+    const cols = this.store.columns();
+    return cols.find(c => c.id === this.activeColumn()) ?? cols[0] ?? null;
+  });
+
+  protected ink(hex: string) { return isHexColor(hex) ? readableTextOn(hex) : null; }
+
+  /** Opens the column's add-card box, brings it under the tabs and puts the cursor in it */
+  addFromFab(columnId: string) {
+    if (this.composerStyle() !== 'full') this.composing.set(columnId);
+    requestAnimationFrame(() => {
+      const col = this.columnsEl()?.nativeElement.querySelector<HTMLElement>(`[data-col-id="${columnId}"]`);
+      if (!col) return;
+      const tabs = this.colJump()?.nativeElement;
+      const top = col.getBoundingClientRect().top - (tabs ? tabs.getBoundingClientRect().bottom : 0) - 8;
+      const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (top < 0) window.scrollBy({ top, behavior });
+      col.querySelector<HTMLTextAreaElement>('form.composer textarea')?.focus({ preventScroll: true });
+    });
+  }
 
   toggleComposer(columnId: string) {
     this.composing.update(c => c === columnId ? null : columnId);

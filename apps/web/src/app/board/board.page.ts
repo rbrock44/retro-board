@@ -57,6 +57,7 @@ const FOCUS_ACTIONS = '__actions__';
               <h1 (dblclick)="editingTitle.set(perm().canFacilitate)">{{ s.board.title }}</h1>
             }
             <span class="status" [attr.data-status]="s.board.status">{{ s.board.status }}</span>
+            @if (s.board.status === 'open') { <span class="board-since">Started {{ s.board.createdAt | date: 'MMM d' }}</span> }
             @if (s.board.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> private</span> }
             @if (s.board.settings.locked) { <span class="tag" title="Only facilitators can add or edit cards; voting still works"><app-icon name="lock" /> locked</span> }
             @if (!store.connected()) { <span class="tag danger" title="Reconnecting for live updates">offline</span> }

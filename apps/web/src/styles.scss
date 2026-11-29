@@ -52,9 +52,11 @@ body {
 
 a { color: var(--accent); }
 a:hover { text-decoration-thickness: 2px; }
+/* Type scale: 15 body, 17 section, 21 board title, 28 page title; weight steps with size */
 h1, h2, h3 { line-height: 1.25; margin: 0; }
-h1 { font-size: 1.6rem; }
-h2 { font-size: 1.1rem; }
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: 1.0625rem; font-weight: 650; }
+h3 { font-size: 0.9375rem; font-weight: 600; }
 code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 0.5rem 0; width: 100%; }
 img, video { max-width: 100%; }
@@ -162,7 +164,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 }
 .pill { font-size: 0.75rem; background: var(--surface-2); padding: 0.1rem 0.5rem; border-radius: 4px; margin-right: 0.4rem; }
 .status {
-  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;
+  font-size: 0.75rem; text-transform: capitalize; font-weight: 600;
   padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--surface-2); color: var(--muted);
   &[data-status='open'] { background: color-mix(in srgb, var(--success) 20%, var(--surface)); color: color-mix(in srgb, var(--success) 70%, var(--text)); }
 }
@@ -205,7 +207,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
   > a, > button { text-align: left; padding: 0.45rem 0.7rem; border: 0; background: none; border-radius: var(--radius-sm); cursor: pointer;
     color: var(--text); text-decoration: none; font-size: 0.9rem;
     &:hover { background: var(--surface-2); } &.danger { color: var(--danger); } }
-  .menu-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); padding: 0.3rem 0.7rem 0.1rem; }
+  .menu-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); padding: 0.3rem 0.7rem 0.1rem; }
   &.right { right: 0; }
 }
 
@@ -253,7 +255,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 tr.is-me td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 tr.is-me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .me-tag { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--accent); color: var(--accent-text);
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: 0.1em; }
+  font-size: 0.72rem; font-weight: 700; vertical-align: 0.1em; }
 .invite-list code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .help summary { cursor: pointer; color: var(--muted); }
 
@@ -341,7 +343,8 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   /* the team's photo with its name and History link centered beside it */
   .board-crumbs { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;
     app-team-photo { margin: 0; } }
-  h1 { font-size: 1.35rem; cursor: default; } }
+  h1 { font-size: 1.3125rem; letter-spacing: -0.01em; cursor: default; }
+  .board-since { font-size: 0.85rem; color: var(--muted); position: relative; top: 0.11rem; } }
 .title-edit { font-size: 1.2rem; font-weight: 600; }
 .presence { display: flex; .avatar { margin-left: -6px; border: 2px solid var(--bg); }
   /* each face is a button: overlapping, lifted on hover so the one you'd open is clear */
@@ -714,7 +717,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--text);
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   .demo-tag { background: var(--accent); color: var(--accent-text); font-weight: 700; font-size: 0.75rem;
-    text-transform: uppercase; letter-spacing: 0.05em; padding: 0.15rem 0.5rem; border-radius: 999px; }
+    padding: 0.15rem 0.5rem; border-radius: 999px; }
   .demo-text { flex: 1 1 18rem; min-width: 0; }
   .demo-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 }
@@ -772,7 +775,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   &.centered { top: 50% !important; left: 50% !important; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 24px)); }
   h2 { margin: 0.15rem 0 0.4rem; font-size: 1.1rem; }
   p { margin: 0 0 0.75rem; line-height: 1.45; } }
-.tour-step { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.tour-step { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 .tour-dots { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0.75rem;
   span { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
   span.on { background: var(--accent); } }

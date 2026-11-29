@@ -702,9 +702,16 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
       &.active { color: var(--text); font-weight: 600; border-color: var(--col);
         background: color-mix(in srgb, var(--col) 16%, var(--surface)); } } }
 
-  .modal { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem);
-    &.wide { width: calc(100vw - 1rem); } }
-  .modal-body { padding: 0.9rem 1rem 1rem; }
+  /* Dialogs open as a sheet from the bottom: the title and ✕ stay at the top while it scrolls, and the
+     buttons that finish it stay at the bottom, where the thumb is */
+  .modal, .modal.wide { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92dvh;
+    border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; animation: sheet-up 0.2s ease-out; }
+  .modal-body { padding: 0 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  .modal-head { position: sticky; top: 0; z-index: 2; margin: 0 -1rem 0.75rem; padding: 1rem 0.75rem 0.4rem 1rem; background: var(--surface);
+    &::before { content: ''; position: absolute; top: 6px; left: 50%; width: 2.5rem; height: 4px; margin-left: -1.25rem;
+      border-radius: 2px; background: var(--border); } }
+  .modal .row.end:last-child { position: sticky; bottom: -1px; z-index: 2; margin-inline: -1rem;
+    padding: 0.6rem 1rem; background: var(--surface); border-top: 1px solid var(--border); }
   .settings-grid { gap: 0.4rem 0.9rem; }
 
   .lightbox { padding: 0.5rem; }

@@ -218,15 +218,33 @@ const FOCUS_ACTIONS = '__actions__';
                   <span class="count">{{ (store.columnCards().get(col.id) ?? []).length }}</span>
                   <div class="spacer"></div>
                   @if (perm().canArrange) {
-                    <button type="button" class="icon-btn small no-print arrange-toggle" [class.on]="store.arrangeMode()"
+                    <button type="button" class="icon-btn small no-print arrange-toggle hide-sm" [class.on]="store.arrangeMode()"
                             [attr.aria-pressed]="store.arrangeMode()" aria-label="Arrange Mode" (click)="store.arrangeMode.set(!store.arrangeMode())"
                             [title]="store.arrangeMode() ? 'Arrange Mode is on. Click to lock the cards again (A)' : 'Arrange Mode: drag cards to move' + (auth.on('groups') ? ' or group' : '') + ' them (A)'"><app-icon name="move" /></button>
                   }
-                  <button type="button" class="icon-btn small no-print" (click)="focusColumn.set(col.id)"
+                  <button type="button" class="icon-btn small no-print hide-sm" (click)="focusColumn.set(col.id)"
                           [attr.aria-label]="'Focus on ' + col.title" title="Focus on this column (full screen)"><app-icon name="maximize" /></button>
                   @if (perm().canFacilitate) {
-                    <button type="button" class="icon-btn small no-print" (click)="editColumn(col)" [attr.aria-label]="'Edit column ' + col.title"><app-icon name="pencil" /></button>
+                    <button type="button" class="icon-btn small no-print hide-sm" (click)="editColumn(col)" [attr.aria-label]="'Edit column ' + col.title"><app-icon name="pencil" /></button>
                   }
+                  <!-- phones: the three buttons above, named, in one menu -->
+                  <span class="menu-wrap show-sm no-print" (clickOutside)="colMenu() === col.id && colMenu.set(null)">
+                    <button type="button" class="icon-btn small" (click)="colMenu.set(colMenu() === col.id ? null : col.id)"
+                            [attr.aria-expanded]="colMenu() === col.id" aria-haspopup="menu" [attr.aria-label]="col.title + ' options'"><app-icon name="ellipsis" /></button>
+                    @if (colMenu() === col.id) {
+                      <div class="menu right" role="menu" (click)="colMenu.set(null)">
+                        <span class="menu-label">{{ col.title }}</span>
+                        @if (perm().canArrange) {
+                          <button type="button" role="menuitem" (click)="store.arrangeMode.set(!store.arrangeMode())"><app-icon name="move" />
+                            {{ store.arrangeMode() ? 'Lock the Cards Again' : 'Arrange Cards' }}</button>
+                        }
+                        <button type="button" role="menuitem" (click)="focusColumn.set(col.id)"><app-icon name="maximize" /> Full Screen</button>
+                        @if (perm().canFacilitate) {
+                          <button type="button" role="menuitem" (click)="editColumn(col)"><app-icon name="pencil" /> Edit Column</button>
+                        }
+                      </div>
+                    }
+                  </span>
                   @if (perm().canWrite && composerStyle() === 'button') {
                     <button type="button" class="icon-btn small no-print add-card-btn" [class.on]="composing() === col.id"
                             [attr.aria-expanded]="composing() === col.id" (click)="toggleComposer(col.id)"
@@ -586,6 +604,8 @@ export class BoardPage implements OnDestroy {
   protected exportOpen = signal(false);
   /** Phones: the board's ⋯ menu (Archive, Settings) */
   protected moreOpen = signal(false);
+  /** Phones: the column whose ⋯ menu is open */
+  protected colMenu = signal<string | null>(null);
   /** Phones: whether Show and Sort are unfolded */
   protected filtersOpen = signal(false);
   protected editingTitle = signal(false);

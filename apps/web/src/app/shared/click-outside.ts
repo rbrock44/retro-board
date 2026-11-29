@@ -16,6 +16,8 @@ export class ClickOutside {
   readonly clickOutside = output<void>();
 
   onPointer(e: PointerEvent) {
-    if (!this.el.nativeElement.contains(e.target as Node)) this.clickOutside.emit();
+    // On phones a menu opens as a sheet over a dimmed backdrop drawn by the wrapper itself: pressing that counts as outside
+    const host = this.el.nativeElement;
+    if (!host.contains(e.target as Node) || e.target === host) this.clickOutside.emit();
   }
 }

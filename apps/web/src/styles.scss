@@ -618,6 +618,9 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
+/* "+N" for the reactions past the top two: phones only */
+.reaction.more-reactions { display: none; color: var(--muted); font-weight: 600; }
+
 /* Phones only (the opposite of .hide-sm) */
 .show-sm { display: none !important; }
 .menu .menu-note { margin: 0; padding: 0.4rem 0.7rem 0.5rem; font-size: 0.8rem; color: var(--muted); max-width: 16rem; }
@@ -687,6 +690,10 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .side-rail .add-column { width: auto; min-width: 44px; height: 44px; padding: 0 0.75rem; display: inline-flex; gap: 0.4rem; font-size: 1rem;
     &::after { content: attr(data-tip); position: static; transform: none; opacity: 1; padding: 0; background: none; color: inherit; font-size: 0.9rem; } }
   .side-rail .actions-btn::after { content: none; }
+
+  .reactions.collapsed { flex-wrap: nowrap;
+    .reaction.extra { display: none; }
+    .reaction.more-reactions { display: inline-flex; align-items: center; } }
 
   /* scrolling down tucks the top bar away; the column tabs take its place */
   .topbar.tucked { transform: translateY(-100%); }

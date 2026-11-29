@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { REACTION_EMOJI, type ReactionSummary } from '@retro/shared';
 import { ClickOutside } from '../shared/click-outside';
 import { EmojiPicker } from '../shared/emoji-picker';
@@ -7,12 +7,17 @@ import { EmojiPicker } from '../shared/emoji-picker';
   selector: 'app-reactions',
   imports: [ClickOutside, EmojiPicker],
   template: `
-    <div class="reactions">
+    <div class="reactions" [class.collapsed]="!expanded()">
       @for (r of items(); track r.emoji) {
-        <button type="button" class="reaction" [class.mine]="r.mine" [disabled]="!enabled()" (click)="toggle.emit(r.emoji)"
+        <button type="button" class="reaction" [class.extra]="!top().has(r.emoji)" [class.mine]="r.mine" [disabled]="!enabled()" (click)="toggle.emit(r.emoji)"
                 [title]="r.users.join(', ')" [attr.aria-pressed]="r.mine" [attr.aria-label]="r.emoji + ' ' + r.count">
           {{ r.emoji }} <span>{{ r.count }}</span>
         </button>
+      }
+      <!-- phones: the two most used, and this for the rest, so a card's reactions stay on one line -->
+      @if (hidden() > 0 && !expanded()) {
+        <button type="button" class="reaction more-reactions" (click)="expanded.set(true)"
+                [attr.aria-label]="'Show ' + hidden() + ' more reactions'">+{{ hidden() }}</button>
       }
       @if (enabled()) {
         <span class="react-wrap" (clickOutside)="open.set(false)">
@@ -46,4 +51,9 @@ export class Reactions {
   protected open = signal(false);
   protected more = signal(false);
   protected emoji = REACTION_EMOJI;
+  /** Phones: whether every reaction shows, or just the top two */
+  protected expanded = signal(false);
+  /** The two most used (earlier ones win ties): with ＋, "+N", edit and ⋯ that's all a phone-width card fits on a line */
+  protected top = computed(() => new Set([...this.items()].sort((a, b) => b.count - a.count).slice(0, 2).map(r => r.emoji)));
+  protected hidden = computed(() => Math.max(this.items().length - 2, 0));
 }

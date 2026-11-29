@@ -6,21 +6,14 @@
 
 ---
 
-## 📚 Table of Contents
+## Table of Contents
 
-- [What's My Purpose?](#-whats-my-purpose)
-- [How to Use](#-how-to-use)
-  - [Teams and Roles](#teams-and-roles)
-  - [Running a Retro](#running-a-retro)
-  - [Cards, Media and Replies](#cards-media-and-replies)
-  - [Likes, Grouping and Marking](#likes-grouping-and-marking)
-  - [Carry Over and Action Items](#carry-over-and-action-items)
-  - [Demo Mode](#demo-mode)
-  - [History, Search and Export](#history-search-and-export)
-  - [Themes](#themes)
-  - [Keyboard Shortcuts](#keyboard-shortcuts)
-- [Technologies](#-technologies)
-- [Getting Started (Local Setup)](#-getting-started-local-setup)
+- [What's My Purpose?](#whats-my-purpose)
+- [How to Use](#how-to-use)
+- [Further Docs](#further-docs)
+- [License](#license)
+- [Technologies](#technologies)
+- [Getting Started (Local Setup)](#getting-started-local-setup)
   - [Launch (One Command)](#launch-one-command)
   - [Your Data](#your-data)
   - [Customize](#customize)
@@ -31,12 +24,11 @@
   - [Develop Without Docker](#develop-without-docker)
   - [Test](#test)
   - [Build](#build)
-- [Further Docs](#-further-docs)
-- [License](#-license)
+- [How to Contribute](#how-to-contribute)
 
 ---
 
-## 🧠 What's My Purpose?
+## What's My Purpose?
 
 To give teams a retro board they own: it runs on your machine or server, keeps every past retro searchable, and
 plugs into whatever sign-in your company already uses (Google, Microsoft, Okta, Keycloak, Authentik, GitHub, or
@@ -44,7 +36,7 @@ plain email and password).
 
 ---
 
-## 🚦 How to Use
+## How to Use
 
 ### Teams and Roles
 
@@ -83,7 +75,7 @@ plain email and password).
 Each team has one **current board**. Clicking a team opens it straight away (a team with no board gets one from
 its default template), so people always land in the right place.
 
-- `🗄 Archive Board` - When the retro is done, a facilitator archives it. The board moves to the team's history as
+- ` Archive Board` - When the retro is done, a facilitator archives it. The board moves to the team's history as
   it is, titled with the date and an optional name (`2026-11-24 · Sprint 42`), and a fresh `Current` board takes
   its place with the same columns and settings. Cards marked `Carry Over` move to the fresh board, back in the
   column they came from. Everyone on the board is moved over automatically
@@ -106,28 +98,28 @@ its default template), so people always land in the right place.
 - `Add-card box` - Pick how it sits at the top of each column (Settings → Board): `Compact` (default), a one-line
   `＋ Add a card` that opens into the full box; `Header button`, just ＋ beside the column name; or `Full`, always open.
   `N` opens it in the column in view, `Esc` or `Cancel` folds it away
-- `Media` - Attach images, GIFs and videos (mp4, webm, mov) with 📎, by pasting an image, or by dropping files on
+- `Media` - Attach images, GIFs and videos (mp4, webm, mov) with , by pasting an image, or by dropping files on
   the composer. With a Giphy or Tenor key configured, the `GIF` button searches GIFs.
   Text and any mix of images, GIFs and videos go together in one card or reply. Click an image for a bigger view:
   the mouse wheel zooms in and out, a click zooms in (and back to fit once fully zoomed), drag to move around, and the
   scale at the top right shows how far it's zoomed. It never fills the screen, so a click around it always closes it
-- `Replies` - 💬 opens a thread on any card. Replies support markdown, media and reactions, and can be answered
+- `Replies` -  opens a thread on any card. Replies support markdown, media and reactions, and can be answered
   one level deep. The arrow button after `Sort` opens every thread on the board, or closes them all once they are all open
-- `Reactions` - Emoji reactions on cards and replies, separate from likes. `☺+` offers a quick row; 🔍 opens every
+- `Reactions` - Emoji reactions on cards and replies, separate from likes. `+` offers a quick row;  opens every
   emoji with search, categories, skin tones and your most used
 - `People` - Click someone's face or name on a card or reply for their details: email (shown to team admins), team
   role, when they joined, their named cards and likes on this board, and whether they're here now
 - `Who's Here` - Faces at the top right of a board show everyone with it open, with a count underneath (`5 here · 1 watching`).
-  👁 marks who's only watching: anyone with no named card on this board yet (viewers always). Adding a named card
+   marks who's only watching: anyone with no named card on this board yet (viewers always). Adding a named card
   ends that, and puts them among the people who can be picked to present; anonymous cards don't count, so being
   picked never hints at who wrote one
-- `🎨 Color by Person` - Each person's cards get their own light shade (the same on every board), so you can see
+- ` Color by Person` - Each person's cards get their own light shade (the same on every board), so you can see
   who wrote what at a glance. Their avatar on the board gets a matching ring. Anonymous cards stay neutral, so the
   shade never gives them away. An admin turns it on or off for everyone in **Admin → Customize → Features**
 
 ### Likes, Grouping and Marking
 
-- `Like` - 👍 on a card likes it, click again to unlike. Everyone can like every card, once. No budget, no limits
+- `Like` -  on a card likes it, click again to unlike. Everyone can like every card, once. No budget, no limits
 - `Arrange` - Cards are locked in place until you click `✥` in any column header (or press `A`) for Arrange Mode:
   a strip explains it, cards show a grab cursor, and where you'd drop lights up as you drag. Drop on a card's top or
   bottom edge to place it there (across columns too), on its middle to group with it, or on an empty part of a
@@ -139,7 +131,7 @@ its default template), so people always land in the right place.
 - `Focus` - `⤢` in a column header shows that column in a big popup over the dimmed board, its cards in a roomy
   grid, to go over it together. `‹` `›` or the arrow keys step to the next column, and past the last one to the
   action items (also one click away on the checklist button beside them); `Esc` or a click outside closes. Reply
-  threads start open (turn that off in Settings → Full-Screen Column), with the reply box tucked behind `↩ Reply`.
+  threads start open (turn that off in Settings → Full-Screen Column), with the reply box tucked behind ` Reply`.
   Elsewhere the box shows as soon as a thread opens; turn that off in Settings → Board to tuck it away there too.
   Who's on the board shows at the top left. On its left, one button opens every reply thread in the column (or closes them all once they're all open), and the
   person button picks a random teammate to go over the column. They get `Yes, I'll Go` or `Not Right Now`: not right
@@ -170,7 +162,7 @@ and a live one with likes, groups, replies and images, plus pretend teammates wh
 watch. A banner says it's a demo. This is what [retro.ryan-brock.com](https://retro.ryan-brock.com) is: the web app
 on GitHub Pages with no server behind it.
 
-- **🧭 Tour** walks through every feature one at a time, highlighting each on the real page: teams, the current
+- ** Tour** walks through every feature one at a time, highlighting each on the real page: teams, the current
   board, cards and media, likes, groups, marking and carry over, replies, live teammates, action items, saving to
   history, board settings, Customize and sharing. First-time visitors are offered it once
 - **Everything works and is saved in your browser**: add teams, start retros, write cards, like, mark, carry over
@@ -205,7 +197,7 @@ errors and live updates reconnect as usual, rather than quietly swapping in samp
 - `Profile & Theme` - Pick a preset (Light, Dark, Midnight, Forest, Sunset, Grape, High contrast), then fine-tune
   any of the nine colors with a color picker. Contrast warnings tell you when text gets hard to read. Your theme
   follows you to any device
-- `☀ / ☾` - Quick switch between light and dark in the top bar
+- ` / ☾` - Quick switch between light and dark in the top bar
 - `Team colors` - A team admin can give all of a team's boards their own colors that everyone sees (team Settings)
 
 ### Keyboard Shortcuts
@@ -219,7 +211,26 @@ errors and live updates reconnect as usual, rather than quietly swapping in samp
 
 ---
 
-## 🛠 Technologies
+## Further Docs
+
+| Doc | Covers |
+|---|---|
+| [docs/auth.md](docs/auth.md) | Setting up each sign-in provider, account linking, sign-up policy |
+| [docs/configuration.md](docs/configuration.md) | Every environment variable |
+| [docs/deployment.md](docs/deployment.md) | HTTPS, reverse proxy, S3 storage, backups, upgrades |
+| [docs/architecture.md](docs/architecture.md) | How the pieces fit, data model, realtime, permissions |
+| [docs/api.md](docs/api.md) | REST endpoints and Socket.IO events |
+| [docs/development.md](docs/development.md) | Repo layout, migrations, adding a provider, conventions |
+
+---
+
+## License
+
+[MIT](LICENSE). Free to use, change and share. Provided as is, with no warranty and no liability.
+
+---
+
+## Technologies
 
 - `Angular 22` - Standalone components, signals, zoneless change detection, Angular CDK drag and drop
 - `emoji-picker-element` - The full emoji picker; its emoji list is served by the app itself
@@ -235,7 +246,7 @@ errors and live updates reconnect as usual, rather than quietly swapping in samp
 
 ---
 
-## 🏁 Getting Started (Local Setup)
+## Getting Started (Local Setup)
 
 ### Launch (One Command)
 
@@ -342,7 +353,7 @@ Almost everything can be changed, at three levels:
 | The person setting it up | `./launch.sh` questions or options | Site name, theme, accent color, default columns, sign-in, providers |
 | Instance admins | **Admin → Customize** | The same look and defaults, plus templates every team can use, who can sign up, and **Features**: switch off image, GIF or video uploads, anonymous cards, replies, reactions, likes, groups, action items, carry over, export, who's here, or Color by Person for everyone (each has an ⓘ explaining it). Off means hidden in the app and refused by the server, and media of a switched-off kind isn't served. Also the **largest image and video** (MB each), and under **Your Data** how much uploads use and an optional limit for all of them together (GB; once full, attaching is off until there's room). Starts from the launch settings (`--disable videos,gifs`, `MAX_UPLOAD_MB`); **Reset** goes back to them |
 | Team admins | Team **History → Settings** | For all the team's boards: default columns, anonymous cards, lock, and the team's colors; plus saved column templates, the team password and its skip-the-password link |
-| Facilitators | On a board | Columns (add, rename, recolor, reorder), and **⚙ Board Settings**: archive, delete, save columns as a template, and **Private board (hidden)** with its link, a new link and an optional password |
+| Facilitators | On a board | Columns (add, rename, recolor, reorder), and ** Board Settings**: archive, delete, save columns as a template, and **Private board (hidden)** with its link, a new link and an optional password |
 | Everyone | **Settings** | Their own theme (7 presets or any colors, with a readability check), the add-card box (compact, header button or full), whether reply boxes open right away, full-screen replies, and with no sign-in **Your Rejoin Link** (with a QR code) to be the same person on a phone |
 
 ### Share on Your Network
@@ -462,19 +473,7 @@ npm start         # serve both on :8080
 
 ---
 
-## 📖 Further Docs
+## How to Contribute
 
-| Doc | Covers |
-|---|---|
-| [docs/auth.md](docs/auth.md) | Setting up each sign-in provider, account linking, sign-up policy |
-| [docs/configuration.md](docs/configuration.md) | Every environment variable |
-| [docs/deployment.md](docs/deployment.md) | HTTPS, reverse proxy, S3 storage, backups, upgrades |
-| [docs/architecture.md](docs/architecture.md) | How the pieces fit, data model, realtime, permissions |
-| [docs/api.md](docs/api.md) | REST endpoints and Socket.IO events |
-| [docs/development.md](docs/development.md) | Repo layout, migrations, adding a provider, conventions |
-
----
-
-## 📄 License
-
-[MIT](LICENSE). Free to use, change and share. Provided as is, with no warranty and no liability.
+Found a typo or a small, obvious fix? Open a PR directly.
+Want to change behavior or add something bigger? Open an issue first so we can talk it through before you put in the work.

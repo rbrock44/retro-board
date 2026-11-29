@@ -12,6 +12,7 @@ import { DemoService } from './demo/demo.service';
 import { TeamLockService } from './core/team-lock.service';
 import { TeamUnlock } from './shared/team-unlock';
 import { Icon } from './shared/icon';
+import { TouchTips } from './shared/touch-tips';
 
 @Component({
   selector: 'app-root',
@@ -81,6 +82,7 @@ export class App {
   }
 
   constructor() {
+    inject(TouchTips).listen();
     // a team's password prompt belongs to the page that asked for it: going elsewhere clears it
     this.router.events.subscribe(e => { if (e instanceof NavigationStart) this.lock.locked.set(null); });
     void this.auth.ensureLoaded().then(() => {

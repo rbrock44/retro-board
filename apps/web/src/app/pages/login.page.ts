@@ -4,14 +4,15 @@ import { Router } from '@angular/router';
 import { errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { PasswordReveal } from '../shared/password-reveal';
+import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-login-page',
-  imports: [PasswordReveal, FormsModule],
+  imports: [Icon, PasswordReveal, FormsModule],
   template: `
     <div class="auth-page">
       <div class="auth-card card-surface">
-        <h1 class="brand-big"><span class="brand-mark" aria-hidden="true">◧</span> {{ auth.siteName() }}</h1>
+        <h1 class="brand-big"><span class="brand-mark"><app-icon name="columns" /></span> {{ auth.siteName() }}</h1>
         @if (cfg()?.needsSetup) {
           <p class="notice">Welcome! Create the first account. It becomes the instance admin.</p>
         }
@@ -50,7 +51,7 @@ import { PasswordReveal } from '../shared/password-reveal';
         @if (!localEnabled() && !cfg()?.providers?.length && cfg()) {
           <p class="muted">No sign-in methods are enabled. Run <code>./launch.sh</code> again to set one up.</p>
         }
-        <p class="muted small self-hosted">🔒 Self-hosted. Everything you add stays on this server.</p>
+        <p class="muted small self-hosted"><app-icon name="lock" /> Self-hosted. Everything you add stays on this server.</p>
       </div>
     </div>
   `,

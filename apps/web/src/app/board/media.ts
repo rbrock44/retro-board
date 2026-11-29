@@ -2,11 +2,12 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { FEATURE_FOR_ATTACHMENT, type AttachmentDto } from '@retro/shared';
 import { AuthService } from '../core/auth.service';
 import { Lightbox } from './lightbox';
+import { Icon } from '../shared/icon';
 
 /** Attachment thumbnails on a card or reply; clicking opens the lightbox. */
 @Component({
   selector: 'app-media',
-  imports: [Lightbox],
+  imports: [Icon, Lightbox],
   template: `
     @if (shown().length) {
       <div class="media-grid" [class.single]="shown().length === 1">
@@ -21,7 +22,7 @@ import { Lightbox } from './lightbox';
               </button>
             }
             @if (removable()) {
-              <button type="button" class="thumb-x" (click)="remove.emit(a)" aria-label="Remove attachment">✕</button>
+              <button type="button" class="thumb-x" (click)="remove.emit(a)" aria-label="Remove attachment"><app-icon name="x" /></button>
             }
           </div>
         }

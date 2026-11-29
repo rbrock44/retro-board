@@ -8,9 +8,10 @@ import { ToastService } from '../core/toast.service';
 import { Modal } from '../shared/modal';
 
 import { TeamPhoto } from '../shared/team-photo';
+import { Icon } from '../shared/icon';
 @Component({
   selector: 'app-teams-page',
-  imports: [RouterLink, FormsModule, Modal, TeamPhoto],
+  imports: [Icon, RouterLink, FormsModule, Modal, TeamPhoto],
   template: `
     <div class="page">
       <div class="page-head">
@@ -44,7 +45,7 @@ import { TeamPhoto } from '../shared/team-photo';
                 <div class="team-tile-head"><app-team-photo [team]="t" [size]="44" /><h2>{{ t.name }}</h2>
                   @if (t.password.set) {
                     <span class="lock-tag" [title]="t.password.unlocked ? 'Has a password; this browser can get in' : 'Needs a password'">
-                      {{ t.password.unlocked ? '🔓' : '🔒' }}<span class="sr-only">{{ t.password.unlocked ? 'Unlocked' : 'Needs a password' }}</span></span>
+                      @if (t.password.unlocked) { <app-icon name="lock-open" /> } @else { <app-icon name="lock" /> }<span class="sr-only">{{ t.password.unlocked ? 'Unlocked' : 'Needs a password' }}</span></span>
                   }</div>
                 @if (t.description) { <p class="muted">{{ t.description }}</p> }
                 <p class="meta">{{ t.memberCount }} {{ t.memberCount === 1 ? 'member' : 'members' }} · {{ t.myRole ?? 'not a member' }}</p>

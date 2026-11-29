@@ -10,6 +10,7 @@ import { ToastService } from '../core/toast.service';
 import { DemoService } from '../demo/demo.service';
 import { ColorPicker } from '../shared/color-picker';
 import { ThemeEditor } from '../shared/theme-editor';
+import { Icon } from '../shared/icon';
 
 type Key = keyof InstanceSettings;
 
@@ -19,7 +20,7 @@ type Key = keyof InstanceSettings;
  */
 @Component({
   selector: 'app-customize',
-  imports: [FormsModule, ThemeEditor, ColorPicker],
+  imports: [Icon, FormsModule, ThemeEditor, ColorPicker],
   template: `
     @if (data(); as d) {
       <div class="stack customize">
@@ -74,11 +75,11 @@ type Key = keyof InstanceSettings;
                 <div class="row">
                   <app-color-picker [value]="c.color" (valueChange)="c.color = $event" [presets]="colorPresets" />
                   <input class="grow" [(ngModel)]="c.title" maxlength="80" [attr.aria-label]="'Column ' + (i + 1) + ' title'" placeholder="Column title">
-                  <button type="button" class="icon-btn" (click)="draftColumns.splice(i, 1)" [disabled]="draftColumns.length === 1" aria-label="Remove column">✕</button>
+                  <button type="button" class="icon-btn" (click)="draftColumns.splice(i, 1)" [disabled]="draftColumns.length === 1" aria-label="Remove column"><app-icon name="x" /></button>
                 </div>
               }
               <div class="row">
-                <button type="button" class="btn ghost small" (click)="addDraftColumn()" [disabled]="draftColumns.length >= 12">＋ Column</button>
+                <button type="button" class="btn ghost small" (click)="addDraftColumn()" [disabled]="draftColumns.length >= 12"><app-icon name="plus" /> Column</button>
                 <div class="spacer"></div>
                 <button type="button" class="btn small" (click)="createTemplate()" [disabled]="!draftName.trim() || !draftColumns.every(c => c.title.trim())">Add Template</button>
               </div>
@@ -100,7 +101,7 @@ type Key = keyof InstanceSettings;
                   <input type="checkbox" [id]="'feature-' + f.key" [checked]="form.features[f.key]"
                          (change)="setFeature(f.key, $any($event.target).checked)">
                   <button type="button" class="info-btn" [class.open]="infoOpen() === f.key" [attr.aria-expanded]="infoOpen() === f.key"
-                          [attr.aria-label]="'About ' + f.label" [title]="f.info" (click)="infoOpen.set(infoOpen() === f.key ? null : f.key)">ⓘ</button>
+                          [attr.aria-label]="'About ' + f.label" [title]="f.info" (click)="infoOpen.set(infoOpen() === f.key ? null : f.key)"><app-icon name="info" /></button>
                   <label [attr.for]="'feature-' + f.key" [class.off]="!form.features[f.key]">{{ f.label }}</label>
                   @if (infoOpen() === f.key) { <p class="feature-info" role="note">{{ f.info }}</p> }
                   @if ((f.key === 'images' && form.features.images) || (f.key === 'videos' && form.features.videos)) {

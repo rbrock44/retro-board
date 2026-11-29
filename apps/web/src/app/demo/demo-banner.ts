@@ -5,11 +5,12 @@ import { Modal } from '../shared/modal';
 import { RelativeTimePipe } from '../shared/relative-time.pipe';
 import { DemoService, LOCK_SHOWCASE } from './demo.service';
 import { TourService } from './tour.service';
+import { Icon } from '../shared/icon';
 
 /** The strip across the top in demo mode, and the "Your Demos" panel behind it. */
 @Component({
   selector: 'app-demo-banner',
-  imports: [FormsModule, Modal, RelativeTimePipe],
+  imports: [Icon, FormsModule, Modal, RelativeTimePipe],
   template: `
     <div class="demo-banner" role="status">
       <span class="demo-tag">Demo</span>
@@ -31,9 +32,9 @@ import { TourService } from './tour.service';
           <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start(); offerTour.set(false)">Take the Tour</button>
           <button type="button" class="btn small ghost" (click)="tour.markSeen(); offerTour.set(false)">No Thanks</button>
         } @else {
-          <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start()">🧭 Tour</button>
+          <button type="button" class="btn small primary" data-tour="tour" (click)="tour.start()"><app-icon name="compass" /> Tour</button>
         }
-        <button type="button" class="btn small" data-tour="share" (click)="share()" [disabled]="sharing()">🔗 Share</button>
+        <button type="button" class="btn small" data-tour="share" (click)="share()" [disabled]="sharing()"><app-icon name="link" /> Share</button>
         <button type="button" class="btn small ghost" (click)="panelOpen.set(true)">Demos</button>
         <button type="button" class="btn small ghost" (click)="reset()">Reset</button>
       </span>
@@ -51,7 +52,7 @@ import { TourService } from './tour.service';
                 <span class="muted small">saved {{ e.updatedAt | ago }}</span>
                 @if (e.id === demo.currentId()) { <span class="chip">open</span> }
                 @else { <button type="button" class="btn small" (click)="demo.load(e.id)">Open</button> }
-                <button type="button" class="btn small ghost danger" (click)="remove(e.id, e.name)" aria-label="Delete">✕</button>
+                <button type="button" class="btn small ghost danger" (click)="remove(e.id, e.name)" aria-label="Delete"><app-icon name="x" /></button>
               </li>
             }
           </ul>

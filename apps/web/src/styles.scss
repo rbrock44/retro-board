@@ -68,6 +68,10 @@ img, video { max-width: 100%; }
 
 main { outline: none; }
 
+/* Line icons (app-icon): sized to the text around them, drawn in its color */
+app-icon.icon { display: inline-block; width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; line-height: 0;
+  svg { display: block; width: 100%; height: 100%; } }
+
 /* Read by screen readers, not shown */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -391,7 +395,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
     line-height: 1; box-shadow: 0 0 0 2px var(--bg); } }
 .add-column { flex: 0 0 auto; width: 40px; height: 40px; position: relative; display: grid; place-items: center;
   border: 2px dashed var(--border); border-radius: var(--radius-sm); background: none; color: var(--muted);
-  font-size: 1.25rem; line-height: 1; cursor: pointer;
+  font-size: 1.1rem; line-height: 1; cursor: pointer;
   &:hover, &:focus-visible { border-color: var(--accent); color: var(--accent); }
   /* "Add column" appears on hover or keyboard focus, below the button, so nothing around it moves */
   &::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap;
@@ -513,11 +517,11 @@ button.likes { cursor: pointer;
 .card-actions { display: flex; align-items: center; gap: 0.3rem; }
 /* Big, easy targets: the card menu, and a full-width bar for replies */
 .card-menu-btn { min-width: 44px; height: 32px; padding: 0 0.5rem; border: 0; border-radius: var(--radius-sm); background: none;
-  color: var(--muted); font-size: 1.25rem; line-height: 1; letter-spacing: 1px; cursor: pointer;
+  color: var(--muted); font-size: 1.05rem; line-height: 1; cursor: pointer;
   &:hover, &[aria-expanded='true'] { background: var(--surface-2); color: var(--text); } }
 /* Edit, beside the menu: the author's own cards, or any card for facilitators and admins */
 .card-edit-btn { min-width: 36px; height: 32px; padding: 0 0.4rem; border: 0; border-radius: var(--radius-sm); background: none;
-  color: var(--muted); font-size: 1.05rem; line-height: 1; cursor: pointer;
+  color: var(--muted); font-size: 0.95rem; line-height: 1; cursor: pointer;
   &:hover { background: var(--surface-2); color: var(--text); } }
 .replies-toggle { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: calc(100% + 1.4rem);
   margin: 0 -0.7rem -0.6rem; min-height: 24px; padding: 0.1rem 0.3rem; border: 0; border-top: 1px solid var(--border);
@@ -821,7 +825,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 /* the count under the faces, and an eye on viewers (they can only watch) */
 .presence-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 0.45rem; }
 .presence-count { font-size: 0.75rem; color: var(--muted); white-space: nowrap; line-height: 1; }
-.presence .person-btn.watching::after { content: '👁'; position: absolute; right: -3px; bottom: -3px; font-size: 0.6rem; line-height: 1;
+.presence .watch-badge { position: absolute; right: -3px; bottom: -3px; font-size: 0.6rem; line-height: 1; color: var(--text);
   width: 0.95rem; height: 0.95rem; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); }
 .presence .avatar.person-ring { box-shadow: 0 0 0 2px hsl(var(--person-hue) 70% 55%); }
 @media print { .card.person-shaded { background: var(--surface); } }

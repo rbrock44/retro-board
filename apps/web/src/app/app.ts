@@ -11,17 +11,18 @@ import { TourOverlay } from './demo/tour-overlay';
 import { DemoService } from './demo/demo.service';
 import { TeamLockService } from './core/team-lock.service';
 import { TeamUnlock } from './shared/team-unlock';
+import { Icon } from './shared/icon';
 
 @Component({
   selector: 'app-root',
-  imports: [ClickOutside, RouterOutlet, RouterLink, RouterLinkActive, Avatar, NamePrompt, DemoBanner, TourOverlay, TeamUnlock],
+  imports: [Icon, ClickOutside, RouterOutlet, RouterLink, RouterLinkActive, Avatar, NamePrompt, DemoBanner, TourOverlay, TeamUnlock],
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
     @if (demo.active()) { <app-demo-banner /> }
     @if (auth.me(); as me) {
       <header class="topbar">
         <a routerLink="/" class="brand" [attr.aria-label]="auth.siteName() + ' home'">
-          <span class="brand-mark" aria-hidden="true">◧</span> <span class="brand-name">{{ auth.siteName() }}</span>
+          <span class="brand-mark"><app-icon name="columns" /></span> <span class="brand-name">{{ auth.siteName() }}</span>
         </a>
         <nav class="topnav" aria-label="Main">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Teams</a>
@@ -29,7 +30,7 @@ import { TeamUnlock } from './shared/team-unlock';
         </nav>
         <div class="spacer"></div>
         <button type="button" class="icon-btn" (click)="toggleDark()" [attr.aria-label]="theme.isDark() ? 'Use light theme' : 'Use dark theme'"
-                [title]="theme.isDark() ? 'Light theme' : 'Dark theme'">{{ theme.isDark() ? '☀' : '☾' }}</button>
+                [title]="theme.isDark() ? 'Light theme' : 'Dark theme'">@if (theme.isDark()) { <app-icon name="sun" /> } @else { <app-icon name="moon" /> }</button>
         <div class="menu-wrap" (clickOutside)="menuOpen.set(false)">
           <button type="button" class="user-btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu">
             <app-avatar [user]="me" [size]="28" /> <span class="hide-sm">{{ me.name }}</span>

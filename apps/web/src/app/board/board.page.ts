@@ -27,6 +27,7 @@ import { ClickOutside } from '../shared/click-outside';
 import { PersonDetails } from './person-details';
 import { PresenterPicker } from './presenter-picker';
 import { PrivateSettings } from './private-settings';
+import { Icon } from '../shared/icon';
 
 /** focusColumn's value while the popup shows the action items rather than a column */
 const FOCUS_ACTIONS = '__actions__';
@@ -34,7 +35,7 @@ const FOCUS_ACTIONS = '__actions__';
 @Component({
   selector: 'app-board-page',
   providers: [BoardStore],
-  imports: [TeamPhoto, ClickOutside, PrivateSettings,
+  imports: [Icon, TeamPhoto, ClickOutside, PrivateSettings,
     FormsModule, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder,
     Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker,
   ],
@@ -56,19 +57,19 @@ const FOCUS_ACTIONS = '__actions__';
               <h1 (dblclick)="editingTitle.set(perm().canFacilitate)">{{ s.board.title }}</h1>
             }
             <span class="status" [attr.data-status]="s.board.status">{{ s.board.status }}</span>
-            @if (s.board.private) { <span class="tag" title="Hidden from the team: only its link opens it">🔐 private</span> }
-            @if (s.board.settings.locked) { <span class="tag" title="Only facilitators can add or edit cards; voting still works">🔒 locked</span> }
+            @if (s.board.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> private</span> }
+            @if (s.board.settings.locked) { <span class="tag" title="Only facilitators can add or edit cards; voting still works"><app-icon name="lock" /> locked</span> }
             @if (!store.connected()) { <span class="tag danger" title="Reconnecting for live updates">offline</span> }
           </div>
           <div class="spacer"></div>
           @if (auth.on('presence')) {
             <div class="presence-wrap">
               <div class="presence" role="group" aria-label="People here now">
-                <!-- each face opens that person's details, like a name on a card; 👁 marks viewers, who can only watch -->
+                <!-- each face opens that person's details, like a name on a card; an eye marks viewers, who can only watch -->
                 @for (u of store.presence().slice(0, 8); track u.id) {
                   <button type="button" class="person-btn" [class.watching]="store.watching().has(u.id)" (click)="store.personOpen.set(u)"
                         [attr.aria-label]="'About ' + u.name + (store.watching().has(u.id) ? ', watching' : '')"
-                        [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" /></button>
+                        [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" />@if (store.watching().has(u.id)) { <span class="watch-badge"><app-icon name="eye" /></span> }</button>
                 }
                 @if (store.presence().length > 8) { <span class="more">+{{ store.presence().length - 8 }}</span> }
               </div>
@@ -81,7 +82,7 @@ const FOCUS_ACTIONS = '__actions__';
 
         @if (s.board.status !== 'open') {
           <div class="history-note no-print" role="note">
-            <span>📚 This board is in the team's history{{ s.board.closedAt ? ', archived ' + (s.board.closedAt | date: 'mediumDate') : '' }}. It's read-only.</span>
+            <span><app-icon name="history" /> This board is in the team's history{{ s.board.closedAt ? ', archived ' + (s.board.closedAt | date: 'mediumDate') : '' }}. It's read-only.</span>
             <a class="btn small" [routerLink]="['/teams', s.team.id]">Go to the Current Board</a>
             <a class="btn small ghost" [routerLink]="['/teams', s.team.id, 'history']">All Past Boards</a>
           </div>
@@ -121,7 +122,7 @@ const FOCUS_ACTIONS = '__actions__';
             @if (presenter(); as p) {
               @if (p.columnId === null) {
                 <span class="presenter-chip" title="Presenting next"><app-avatar [user]="p.user" [size]="22" /> {{ p.user.name }}
-                  <button type="button" class="chip-x" (click)="presenter.set(null)" aria-label="Clear who's presenting" title="Clear">✕</button></span>
+                  <button type="button" class="chip-x" (click)="presenter.set(null)" aria-label="Clear who's presenting" title="Clear"><app-icon name="x" /></button></span>
               }
             }
           </span>
@@ -160,14 +161,14 @@ const FOCUS_ACTIONS = '__actions__';
           </span>
           }
           @if (perm().canFacilitate && s.board.status === 'open') {
-            <button type="button" class="btn primary" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><span aria-hidden="true">🗄</span><span>Archive<span class="hide-sm"> Board</span></span></button>
+            <button type="button" class="btn primary" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive<span class="hide-sm"> Board</span></span></button>
           }
-          @if (perm().canFacilitate) { <button type="button" class="btn" data-tour="board-settings" (click)="openSettings()"><span aria-hidden="true">⚙</span><span><span class="hide-sm">Board </span>Settings</span></button> }
+          @if (perm().canFacilitate) { <button type="button" class="btn" data-tour="board-settings" (click)="openSettings()"><app-icon name="settings" /><span><span class="hide-sm">Board </span>Settings</span></button> }
         </div>
 
         @if (store.arrangeMode()) {
           <div class="arrange-strip no-print" role="status">
-            <span class="am-icon" aria-hidden="true">✥</span>
+            <span class="am-icon"><app-icon name="move" /></span>
             <span><strong>Arrange Mode is on.</strong> Drag cards to move them.
               @if (auth.on('groups')) { Drop on the middle of a card or group to group them, or on its top or bottom edge to place it there. }
               @else { Drop on the top or bottom half of a card to place it there. }</span>
@@ -205,17 +206,17 @@ const FOCUS_ACTIONS = '__actions__';
                   @if (perm().canArrange) {
                     <button type="button" class="icon-btn small no-print arrange-toggle" [class.on]="store.arrangeMode()"
                             [attr.aria-pressed]="store.arrangeMode()" aria-label="Arrange Mode" (click)="store.arrangeMode.set(!store.arrangeMode())"
-                            [title]="store.arrangeMode() ? 'Arrange Mode is on. Click to lock the cards again (A)' : 'Arrange Mode: drag cards to move' + (auth.on('groups') ? ' or group' : '') + ' them (A)'">✥</button>
+                            [title]="store.arrangeMode() ? 'Arrange Mode is on. Click to lock the cards again (A)' : 'Arrange Mode: drag cards to move' + (auth.on('groups') ? ' or group' : '') + ' them (A)'"><app-icon name="move" /></button>
                   }
                   <button type="button" class="icon-btn small no-print" (click)="focusColumn.set(col.id)"
-                          [attr.aria-label]="'Focus on ' + col.title" title="Focus on this column (full screen)">⤢</button>
+                          [attr.aria-label]="'Focus on ' + col.title" title="Focus on this column (full screen)"><app-icon name="maximize" /></button>
                   @if (perm().canFacilitate) {
-                    <button type="button" class="icon-btn small no-print" (click)="editColumn(col)" [attr.aria-label]="'Edit column ' + col.title">✎</button>
+                    <button type="button" class="icon-btn small no-print" (click)="editColumn(col)" [attr.aria-label]="'Edit column ' + col.title"><app-icon name="pencil" /></button>
                   }
                   @if (perm().canWrite && composerStyle() === 'button') {
                     <button type="button" class="icon-btn small no-print add-card-btn" [class.on]="composing() === col.id"
                             [attr.aria-expanded]="composing() === col.id" (click)="toggleComposer(col.id)"
-                            [attr.aria-label]="'Add a card to ' + col.title" title="Add a card (N)">＋</button>
+                            [attr.aria-label]="'Add a card to ' + col.title" title="Add a card (N)"><app-icon name="plus" /></button>
                   }
                 </header>
                 @if (col.description) { <p class="col-desc">{{ col.description }}</p> }
@@ -228,7 +229,7 @@ const FOCUS_ACTIONS = '__actions__';
                                     [cancellable]="composerStyle() !== 'full'" [autofocus]="composerStyle() !== 'full'"
                                     (submitted)="add(col.id, $event)" (typed)="store.sendTyping(col.id)" (cancelled)="composing.set(null)" />
                     } @else if (composerStyle() === 'compact') {
-                      <button type="button" class="add-card-bar" (click)="composing.set(col.id)" title="Add a card (N)">＋ Add a card</button>
+                      <button type="button" class="add-card-bar" (click)="composing.set(col.id)" title="Add a card (N)"><app-icon name="plus" /> Add a card</button>
                     }
                   </div>
                 }
@@ -254,7 +255,7 @@ const FOCUS_ACTIONS = '__actions__';
             @if (perm().canFacilitate || auth.on('actions')) {
               <div class="side-rail no-print">
                 @if (perm().canFacilitate) {
-                  <button type="button" class="add-column" (click)="newColumn()" aria-label="Add Column" data-tip="Add Column">＋</button>
+                  <button type="button" class="add-column" (click)="newColumn()" aria-label="Add Column" data-tip="Add Column"><app-icon name="plus" /></button>
                 }
                 @if (auth.on('actions')) {
                   <!-- Action Items, with the number still open; the popup grows out of this button and shrinks back into it -->
@@ -273,7 +274,7 @@ const FOCUS_ACTIONS = '__actions__';
               <!-- a set width inside, so nothing rewraps while the column widens or folds -->
               <div class="sidebar-inner">
                 <div class="row"><h2>Action Items</h2><div class="spacer"></div>
-                  <button type="button" class="icon-btn" (click)="closeActions()" aria-label="Close action items">✕</button></div>
+                  <button type="button" class="icon-btn" (click)="closeActions()" aria-label="Close action items"><app-icon name="x" /></button></div>
                 <p class="muted small">Open items from every retro in this team, plus the ones made here.</p>
                 <app-action-list [actions]="store.boardActions()" [members]="s.members" [teamId]="s.team.id" [boardId]="s.board.id"
                                  [canEdit]="perm().canVote" [showBoard]="true" />
@@ -474,13 +475,13 @@ const FOCUS_ACTIONS = '__actions__';
             <div class="row wrap">
               @if (s.permissions.role === 'admin') {
                 @if (matchingTemplate(); as mt) {
-                  <button type="button" class="btn ghost btn-wrap" disabled [title]="'These columns match the “' + mt.name + '” template'">✓ Template: {{ mt.name }}</button>
+                  <button type="button" class="btn ghost btn-wrap" disabled [title]="'These columns match the “' + mt.name + '” template'"><app-icon name="check" /> Template: {{ mt.name }}</button>
                 } @else {
                   <button type="button" class="btn ghost" (click)="saveTemplate()">Save Columns as Template</button>
                 }
               }
               @if (s.board.status === 'open') {
-                <button type="button" class="btn primary" (click)="settingsOpen.set(false); openArchive()" title="Move this board to the history and start a fresh one"><span aria-hidden="true">🗄</span><span>Archive Board</span></button>
+                <button type="button" class="btn primary" (click)="settingsOpen.set(false); openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive Board</span></button>
               }
               @if (s.permissions.role === 'admin') { <button type="button" class="btn ghost danger" (click)="deleteBoard()">Delete Board</button> }
             </div>

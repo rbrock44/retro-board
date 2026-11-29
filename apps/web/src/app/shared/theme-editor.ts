@@ -4,6 +4,7 @@ import {
 } from '@retro/shared';
 import { themeStyle } from '../core/theme.service';
 import { ColorPicker } from './color-picker';
+import { Icon } from './icon';
 
 /**
  * Pick a preset, then fine-tune any color. Shows a live preview and warns when text would be hard
@@ -11,7 +12,7 @@ import { ColorPicker } from './color-picker';
  */
 @Component({
   selector: 'app-theme-editor',
-  imports: [ColorPicker],
+  imports: [Icon, ColorPicker],
   template: `
     <div class="theme-editor">
       <div class="preset-grid" role="radiogroup" aria-label="Theme presets">
@@ -41,7 +42,7 @@ import { ColorPicker } from './color-picker';
 
       @if (warnings().length) {
         <ul class="warnings" role="status">
-          @for (w of warnings(); track w) { <li>⚠ {{ w }}</li> }
+          @for (w of warnings(); track w) { <li><app-icon name="warning" /> {{ w }}</li> }
         </ul>
       }
 

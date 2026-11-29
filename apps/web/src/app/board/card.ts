@@ -15,6 +15,7 @@ import { Reply } from './reply';
 import { ClickOutside } from '../shared/click-outside';
 import { PersonShades } from '../core/person-shades.service';
 import { AuthService } from '../core/auth.service';
+import { Icon } from '../shared/icon';
 
 /**
  * One card. A group is shown as a box: its name, then every card in it as an equal, full card (the first card
@@ -22,7 +23,7 @@ import { AuthService } from '../core/auth.service';
  */
 @Component({
   selector: 'app-card',
-  imports: [ClickOutside, FormsModule, RouterLink, Avatar, MarkdownPipe, RelativeTimePipe, Composer, Media, Reactions, Reply,
+  imports: [Icon, ClickOutside, FormsModule, RouterLink, Avatar, MarkdownPipe, RelativeTimePipe, Composer, Media, Reactions, Reply,
     CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder],
   template: `
     @if (kids().length) {
@@ -60,7 +61,7 @@ import { AuthService } from '../core/auth.service';
              (click)="onPickClick($event)" [attr.aria-label]="'Card: ' + card().body.slice(0, 60)">
 
       @if (card().carriedFrom; as from) {
-        <a class="carried" [routerLink]="['/boards', from.boardId]" title="Open the earlier board"><span aria-hidden="true">↪</span> <strong>Carried Over</strong> from {{ from.boardTitle }}</a>
+        <a class="carried" [routerLink]="['/boards', from.boardId]" title="Open the earlier board"><app-icon name="carried" /> <strong>Carried Over</strong> from {{ from.boardTitle }}</a>
       }
 
       @if (editing()) {
@@ -104,11 +105,11 @@ import { AuthService } from '../core/auth.service';
         }
         <div class="spacer"></div>
         @if (canEdit() && !editing()) {
-          <button type="button" class="card-edit-btn" (click)="editing.set(true)" aria-label="Edit card" title="Edit card">✎</button>
+          <button type="button" class="card-edit-btn" (click)="editing.set(true)" aria-label="Edit card" title="Edit card"><app-icon name="pencil" /></button>
         }
         @if (canMark() || canEdit()) {
           <span class="menu-wrap" (clickOutside)="menuOpen.set(false)">
-            <button type="button" class="card-menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Card options" title="Card options" [attr.aria-expanded]="menuOpen()">⋯</button>
+            <button type="button" class="card-menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Card options" title="Card options" [attr.aria-expanded]="menuOpen()"><app-icon name="ellipsis" /></button>
             @if (menuOpen()) {
               <div class="menu right" role="menu" (click)="menuOpen.set(false)">
                 @if (canMark()) {
@@ -116,7 +117,7 @@ import { AuthService } from '../core/auth.service';
                   @for (s of markable(); track s) {
                     <button type="button" role="menuitemradio" [attr.aria-checked]="card().status === s" [title]="card().status === s && s !== 'none' ? 'Click again to unmark' : ''"
                             (click)="store.setStatus(card().id, card().status === s ? 'none' : s)">
-                      {{ card().status === s ? '● ' : '' }}{{ labels[s] }}
+                      @if (card().status === s) { <app-icon name="check" /> }{{ labels[s] }}
                     </button>
                   }
                   <hr>
@@ -152,7 +153,7 @@ import { AuthService } from '../core/auth.service';
                   fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
           </svg>
           @if (card().replies.length) { <span class="replies-count">{{ card().replies.length }}</span> }
-          <span class="chev" aria-hidden="true">▾</span>
+          <span class="chev"><app-icon name="chevron-down" /></span>
         </button>
 
         @if (repliesOpen()) {
@@ -163,7 +164,7 @@ import { AuthService } from '../core/auth.service';
             @if (canWrite()) {
               @if (foldReply() && !writingReply() && !replyingTo()) {
                 <!-- full screen (replying is rare there) or Settings > Board says so: the box waits behind a small button -->
-                <button type="button" class="reply-open" (click)="writingReply.set(true)">↩ Reply</button>
+                <button type="button" class="reply-open" (click)="writingReply.set(true)"><app-icon name="reply" /> Reply</button>
               } @else {
                 @if (replyingTo(); as to) {
                   <p class="meta">Replying to {{ to.author?.name ?? 'reply' }} <button type="button" class="link-btn" (click)="replyingTo.set(null)">cancel</button></p>

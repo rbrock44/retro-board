@@ -1,16 +1,18 @@
 import { Component, input, model } from '@angular/core';
 import { COLOR_PRESETS, isHexColor, readableTextOn } from '@retro/shared';
+import { Icon } from './icon';
 
 /** Preset swatches, a native color wheel, and a hex field, all bound to one #rrggbb value. */
 @Component({
   selector: 'app-color-picker',
+  imports: [Icon],
   template: `
     <div class="color-picker" role="group" [attr.aria-label]="label()">
       <div class="swatches">
         @for (c of presets(); track c) {
           <button type="button" class="swatch" [style.background]="c" [class.selected]="c === value()"
                   [attr.aria-label]="c" [attr.aria-pressed]="c === value()" (click)="value.set(c)">
-            @if (c === value()) { <span [style.color]="ink(c)">✓</span> }
+            @if (c === value()) { <span [style.color]="ink(c)"><app-icon name="check" /></span> }
           </button>
         }
       </div>

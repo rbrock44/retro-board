@@ -6,6 +6,7 @@ import { Api, ApiError, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { GifPicker } from './gif-picker';
+import { Icon } from '../shared/icon';
 
 interface PendingUpload {
   key: number;
@@ -31,7 +32,7 @@ let hintCount = 0;
 
 @Component({
   selector: 'app-composer',
-  imports: [FormsModule, DecimalPipe, GifPicker],
+  imports: [Icon, FormsModule, DecimalPipe, GifPicker],
   template: `
     <form class="composer" [class.drag-over]="dragOver()" (ngSubmit)="submit()"
           (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
@@ -45,14 +46,14 @@ let hintCount = 0;
             <div class="thumb">
               @if (a.kind === 'video') { <video [src]="a.url" muted preload="metadata"></video> }
               @else { <img [src]="a.thumbUrl ?? a.url" [alt]="a.name ?? 'attachment'"> }
-              <button type="button" class="thumb-x" (click)="removeAttachment(a)" aria-label="Remove attachment">✕</button>
+              <button type="button" class="thumb-x" (click)="removeAttachment(a)" aria-label="Remove attachment"><app-icon name="x" /></button>
             </div>
           }
           @for (u of uploads(); track u.key) {
             <div class="thumb uploading" [class.failed]="u.error">
               @if (u.preview) { <img [src]="u.preview" alt=""> }
               <span class="progress">{{ u.error ?? (u.progress * 100 | number: '1.0-0') + '%' }}</span>
-              @if (u.error) { <button type="button" class="thumb-x" (click)="dropUpload(u.key)" aria-label="Dismiss">✕</button> }
+              @if (u.error) { <button type="button" class="thumb-x" (click)="dropUpload(u.key)" aria-label="Dismiss"><app-icon name="x" /></button> }
             </div>
           }
         </div>
@@ -63,7 +64,7 @@ let hintCount = 0;
         @if (acceptTypes()) {
           <!-- off while the site's room for uploads is full, saying so, rather than failing after the file is picked -->
           <button type="button" class="icon-btn" (click)="file.click()" [disabled]="uploadsFull()"
-                  [title]="uploadsFull() ? fullMessage : attachLabel()" [attr.aria-label]="uploadsFull() ? fullMessage : attachLabel()">📎</button>
+                  [title]="uploadsFull() ? fullMessage : attachLabel()" [attr.aria-label]="uploadsFull() ? fullMessage : attachLabel()"><app-icon name="paperclip" /></button>
         }
         @if (auth.config()?.gifSearch && auth.on('gifs')) {
           <button type="button" class="icon-btn gif-btn" (click)="gifOpen.set(true)" title="Add a GIF" aria-label="Add a GIF">GIF</button>

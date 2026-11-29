@@ -5,11 +5,12 @@ import type { ActionItemDto, UserDto } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { Avatar } from './avatar';
+import { Icon } from './icon';
 
 /** Action items with inline editing, used on the team page and in the board sidebar. */
 @Component({
   selector: 'app-action-list',
-  imports: [FormsModule, RouterLink, Avatar],
+  imports: [Icon, FormsModule, RouterLink, Avatar],
   template: `
     @if (canEdit()) {
       <form class="row action-add" (ngSubmit)="add()">
@@ -41,7 +42,7 @@ import { Avatar } from './avatar';
               @if (overdue(a)) { <span class="tag danger">overdue</span> }
             </div>
           </div>
-          @if (canEdit()) { <button class="icon-btn" type="button" (click)="remove(a)" [attr.aria-label]="'Delete ' + a.title">🗑</button> }
+          @if (canEdit()) { <button class="icon-btn" type="button" (click)="remove(a)" [attr.aria-label]="'Delete ' + a.title"><app-icon name="trash" /></button> }
         </li>
       } @empty {
         <li class="muted">No action items.</li>

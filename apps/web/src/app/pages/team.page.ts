@@ -21,9 +21,10 @@ type Tab = 'boards' | 'actions' | 'members' | 'settings';
 import { TeamPhoto } from '../shared/team-photo';
 import { unlockLink } from '../core/unlock-link';
 import { PasswordReveal } from '../shared/password-reveal';
+import { Icon } from '../shared/icon';
 @Component({
   selector: 'app-team-page',
-  imports: [PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto],
+  imports: [Icon, PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto],
   template: `
     @if (team(); as t) {
       <div class="page">
@@ -79,7 +80,7 @@ import { PasswordReveal } from '../shared/password-reveal';
                   <a [routerLink]="['/boards', b.id]" class="board-link">
                     <strong>{{ b.title }}</strong>
                     <span class="status" [attr.data-status]="b.status">{{ b.status }}</span>
-                    @if (b.private) { <span class="tag" title="Hidden from the team: only its link opens it">🔐 private</span> }
+                    @if (b.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> private</span> }
                   </a>
                   <span class="meta">{{ b.cardCount }} cards · {{ b.actionCount }} actions · {{ b.createdAt | ago }}
                     @if (b.createdBy) { · by {{ b.createdBy.name }} }</span>
@@ -163,7 +164,7 @@ import { PasswordReveal } from '../shared/password-reveal';
                     }
                   </ul>
                   @if (team()?.password?.set) {
-                    <p class="muted small">🔒 Copied invite links carry a key for the team password, so the people you send them to don't
+                    <p class="muted small"><app-icon name="lock" /> Copied invite links carry a key for the team password, so the people you send them to don't
                       have to type it. Changing the password retires those keys.</p>
                   }
                 }
@@ -222,7 +223,7 @@ import { PasswordReveal } from '../shared/password-reveal';
                     <div class="row wrap column-spec">
                       <input [ngModel]="c.title" (ngModelChange)="setTplColumn(i, { title: $event })" placeholder="Column title" class="grow">
                       <app-color-picker [value]="c.color" (valueChange)="setTplColumn(i, { color: $event })" label="Column color" />
-                      <button class="btn ghost danger" type="button" (click)="removeTplColumn(i)" aria-label="Remove column">✕</button>
+                      <button class="btn ghost danger" type="button" (click)="removeTplColumn(i)" aria-label="Remove column"><app-icon name="x" /></button>
                     </div>
                   }
                   <div class="row">
@@ -235,7 +236,7 @@ import { PasswordReveal } from '../shared/password-reveal';
 
               <h2 id="team-password">Password</h2>
               @if (t.password.set) {
-                <p>🔒 Everyone needs the password to open this team's boards. Each browser asks once, and again after it changes.</p>
+                <p><app-icon name="lock" /> Everyone needs the password to open this team's boards. Each browser asks once, and again after it changes.</p>
                 @if (t.password.owner) {
                   <p class="notice">This browser set the password, so it can change or remove it without the old one, even if it's forgotten.</p>
                 }

@@ -7,11 +7,12 @@ import { TeamPhoto } from './team-photo';
 import { DemoService } from '../demo/demo.service';
 import { takeUnlockKey } from '../core/unlock-link';
 import { PasswordReveal } from './password-reveal';
+import { Icon } from './icon';
 
 /** Shown in place of a page whose team has a password this browser hasn't typed yet. */
 @Component({
   selector: 'app-team-unlock',
-  imports: [PasswordReveal, FormsModule, RouterLink, TeamPhoto],
+  imports: [Icon, PasswordReveal, FormsModule, RouterLink, TeamPhoto],
   template: `
     <div class="unlock-page">
       @if (viaLink()) {
@@ -19,7 +20,7 @@ import { PasswordReveal } from './password-reveal';
       } @else {
       <form class="unlock-card card-surface" (ngSubmit)="unlock()">
         @if (!team().board) { <app-team-photo [team]="{ id: team().id, name: team().name, photoUrl: null }" [size]="56" /> }
-        <h1><span aria-hidden="true">🔒</span> {{ team().name }}</h1>
+        <h1><app-icon name="lock" /> {{ team().name }}</h1>
         <p class="muted">{{ team().board ? 'This private board needs a password. Ask whoever shared it with you.'
           : "This team's boards need a password. Ask a team admin for it." }}</p>
         @if (demo.passwordHint(team().id); as hint) {

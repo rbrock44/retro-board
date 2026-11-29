@@ -4,6 +4,7 @@ import { AuthService, type KnownGuest, type WhoMode } from '../core/auth.service
 import { errorMessage } from '../core/api.service';
 import { Avatar } from './avatar';
 import { Modal } from './modal';
+import { Icon } from './icon';
 
 /**
  * No-sign-in mode: "Who are you?". Offers the people this device has been and the team's other guests
@@ -12,7 +13,7 @@ import { Modal } from './modal';
  */
 @Component({
   selector: 'app-name-prompt',
-  imports: [FormsModule, Modal, Avatar],
+  imports: [Icon, FormsModule, Modal, Avatar],
   template: `
     <app-modal [heading]="heading()" (closed)="finish(false)">
       <div class="stack">
@@ -27,7 +28,7 @@ import { Modal } from './modal';
                   @if (c.onDevice) { <span class="chip">this device</span> }
                 </button>
                 @if (c.onDevice) {
-                  <button type="button" class="icon-btn small" (click)="forget(c)" [attr.aria-label]="'Forget ' + c.name" title="Forget on this device">✕</button>
+                  <button type="button" class="icon-btn small" (click)="forget(c)" [attr.aria-label]="'Forget ' + c.name" title="Forget on this device"><app-icon name="x" /></button>
                 }
               </li>
             }

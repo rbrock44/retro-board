@@ -4,6 +4,7 @@ import { Avatar } from '../shared/avatar';
 import { Modal } from '../shared/modal';
 import { BoardStore } from './board.store';
 import { accept, pass, pickNext, type Rotation } from './presenter-rotation';
+import { Icon } from '../shared/icon';
 
 const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
 
@@ -13,7 +14,7 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
  */
 @Component({
   selector: 'app-presenter-picker',
-  imports: [Avatar, Modal],
+  imports: [Icon, Avatar, Modal],
   template: `
     <app-modal [heading]="columnTitle() ? 'Who goes over ' + columnTitle() + '?' : 'Who presents next?'" (closed)="closed.emit()">
       @if (current(); as u) {
@@ -24,7 +25,7 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
             <p class="muted small skipped">Not right now:
               @for (m of skipped(); track m.id) {
                 <span class="skipped-name"><button type="button" class="undo-skip" (click)="undoSkip(m)"
-                        [attr.aria-label]="'Go back to ' + m.name" [title]="'Go back to ' + m.name">↶</button>{{ m.name }}</span>
+                        [attr.aria-label]="'Go back to ' + m.name" [title]="'Go back to ' + m.name"><app-icon name="undo" /></button>{{ m.name }}</span>
               }
             </p>
           }
@@ -42,7 +43,7 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
             <p class="muted small skipped">Not right now:
               @for (m of skipped(); track m.id) {
                 <span class="skipped-name"><button type="button" class="undo-skip" (click)="undoSkip(m)"
-                        [attr.aria-label]="'Go back to ' + m.name" [title]="'Go back to ' + m.name">↶</button>{{ m.name }}</span>
+                        [attr.aria-label]="'Go back to ' + m.name" [title]="'Go back to ' + m.name"><app-icon name="undo" /></button>{{ m.name }}</span>
               }
             </p>
           }

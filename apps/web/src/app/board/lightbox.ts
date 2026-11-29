@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import type { AttachmentDto } from '@retro/shared';
+import { Icon } from '../shared/icon';
 
 export const MAX_ZOOM = 4;
 const CLICK_STEP = 1.5;
@@ -12,6 +13,7 @@ const WHEEL_STEP = 1.15;
  */
 @Component({
   selector: 'app-lightbox',
+  imports: [Icon],
   host: {
     '(document:pointermove)': 'dragMove($event)',
     '(document:pointerup)': 'dragEnd()',
@@ -25,12 +27,12 @@ const WHEEL_STEP = 1.15;
              [style.transform]="'translate(' + x() + 'px, ' + y() + 'px) scale(' + zoom() + ')'">
       </div>
       <div class="lightbox-zoom" (click)="$event.stopPropagation()" role="group" aria-label="Zoom">
-        <button type="button" (click)="zoomBy(1 / CLICK_STEP)" [disabled]="zoom() <= 1" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" (click)="zoomBy(1 / CLICK_STEP)" [disabled]="zoom() <= 1" aria-label="Zoom out" title="Zoom out"><app-icon name="minus" /></button>
         <span class="zoom-track" aria-hidden="true"><span class="zoom-fill" [style.width.%]="fill()"></span></span>
         <span class="zoom-level" aria-live="polite">{{ percent() }}%</span>
-        <button type="button" (click)="zoomBy(CLICK_STEP)" [disabled]="atMax()" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" (click)="zoomBy(CLICK_STEP)" [disabled]="atMax()" aria-label="Zoom in" title="Zoom in"><app-icon name="plus" /></button>
       </div>
-      <button type="button" class="lightbox-x" aria-label="Close">✕</button>
+      <button type="button" class="lightbox-x" aria-label="Close"><app-icon name="x" /></button>
     </div>
   `,
 })

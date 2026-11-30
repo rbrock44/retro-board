@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type IconName =
   | 'archive' | 'check' | 'chevron-down' | 'columns' | 'compass' | 'carried' | 'ellipsis' | 'eye' | 'eye-off'
   | 'history' | 'info' | 'link' | 'lock' | 'lock-open' | 'maximize' | 'minus' | 'moon' | 'move' | 'paperclip'
-  | 'pencil' | 'plus' | 'reply' | 'settings' | 'sun' | 'trash' | 'undo' | 'warning' | 'x';
+  | 'pencil' | 'plus' | 'reply' | 'settings' | 'star' | 'sun' | 'trash' | 'undo' | 'warning' | 'x';
 
 /**
  * One line icon, sized to the text around it and drawn in its color. Shapes are from Lucide (ISC license).
@@ -17,6 +17,7 @@ export type IconName =
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       @switch (name()) {
         @case ('archive') { <rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /> }
+        @case ('star') { <path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z" /> }
         @case ('check') { <path d="M20 6 9 17l-5-5" /> }
         @case ('chevron-down') { <path d="m6 9 6 6 6-6" /> }
         @case ('columns') { <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /> }

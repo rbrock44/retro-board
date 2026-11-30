@@ -1,7 +1,8 @@
 import { and, count, eq } from 'drizzle-orm';
 import type { MeDto, UserDto } from '@retro/shared';
 import type { Db } from '../db';
-import { identities, users, type User } from '../db/schema';
+import { identities, teamMembers, teams, users, type User } from '../db/schema';
+import { teamPhotoUrl } from '../routes/teams';
 import { forbidden } from '../lib/http';
 import { newId } from '../lib/ids';
 import type { ExternalProfile } from './providers';
@@ -27,12 +28,23 @@ export async function toMeDto(db: Db, u: User): Promise<MeDto> {
   return {
     ...toUserDto(u, { withEmail: true }),
     prefs: u.prefs ?? {},
+    favoriteTeam: await favoriteTeam(db, u),
     identities: ids.map(i => ({ provider: i.provider, email: i.email })),
     hasPassword: !!u.passwordHash,
     guest: u.guest,
     needsName: u.guest && !u.name,
     ...(u.guest ? { hasRejoinLink: !!u.rejoinHash } : {}),
   };
+}
+
+/** The favorite team's name and photo, if it's still there and this person is on it (or runs the site) */
+async function favoriteTeam(db: Db, u: User): Promise<MeDto['favoriteTeam']> {
+  const id = u.prefs?.favoriteTeamId;
+  if (!id) return null;
+  const [t] = await db.select({ id: teams.id, name: teams.name, photoKey: teams.photoKey, member: teamMembers.userId }).from(teams)
+    .leftJoin(teamMembers, and(eq(teamMembers.teamId, teams.id), eq(teamMembers.userId, u.id))).where(eq(teams.id, id));
+  if (!t || (!t.member && u.role !== 'admin')) return null;
+  return { id: t.id, name: t.name, photoUrl: teamPhotoUrl(t) };
 }
 
 /**

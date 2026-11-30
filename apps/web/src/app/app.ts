@@ -12,11 +12,12 @@ import { DemoService } from './demo/demo.service';
 import { TeamLockService } from './core/team-lock.service';
 import { TeamUnlock } from './shared/team-unlock';
 import { Icon } from './shared/icon';
+import { TeamPhoto } from './shared/team-photo';
 import { TouchTips } from './shared/touch-tips';
 
 @Component({
   selector: 'app-root',
-  imports: [Icon, ClickOutside, RouterOutlet, RouterLink, RouterLinkActive, Avatar, NamePrompt, DemoBanner, TourOverlay, TeamUnlock],
+  imports: [Icon, ClickOutside, RouterOutlet, RouterLink, RouterLinkActive, Avatar, NamePrompt, DemoBanner, TourOverlay, TeamUnlock, TeamPhoto],
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
     @if (demo.active()) { <app-demo-banner /> }
@@ -28,6 +29,11 @@ import { TouchTips } from './shared/touch-tips';
         <nav class="topnav" aria-label="Main">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Teams</a>
           @if (auth.isAdmin()) { <a routerLink="/admin" routerLinkActive="active">Admin</a> }
+          <!-- the favorite team (☆ on a team): straight to its current board -->
+          @if (me.favoriteTeam; as f) {
+            <a class="fav-team" [routerLink]="['/teams', f.id]" [title]="f.name + ': your favorite team'">
+              <app-team-photo [team]="f" [size]="20" /><span class="fav-name">{{ f.name }}</span></a>
+          }
         </nav>
         <div class="spacer"></div>
         <button type="button" class="icon-btn" (click)="toggleDark()" [attr.aria-label]="theme.isDark() ? 'Use light theme' : 'Use dark theme'"

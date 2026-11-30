@@ -48,6 +48,8 @@ export interface UserPrefs {
   replyBoxOpen?: boolean;
   /** The add-card box at the top of each column (unset: compact) */
   composerStyle?: ComposerStyle;
+  /** The one team pinned to the top bar, beside Teams and Admin */
+  favoriteTeamId?: string;
 }
 
 /** full: always open · compact: a one-line "+ Add a card" that opens on click · button: just a + in the column header */
@@ -68,6 +70,8 @@ export interface UserDto {
 
 export interface MeDto extends UserDto {
   prefs: UserPrefs;
+  /** The favorite team, while this person can still open it */
+  favoriteTeam: { id: string; name: string; photoUrl: string | null } | null;
   identities: { provider: string; email: string | null }[];
   hasPassword: boolean;
   /** A no-sign-in visitor (AUTH_MODE=none) */

@@ -7,11 +7,12 @@ import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { Modal } from '../shared/modal';
 
+import { FavoriteStar } from '../shared/favorite-star';
 import { TeamPhoto } from '../shared/team-photo';
 import { Icon } from '../shared/icon';
 @Component({
   selector: 'app-teams-page',
-  imports: [Icon, RouterLink, FormsModule, Modal, TeamPhoto],
+  imports: [Icon, RouterLink, FormsModule, Modal, TeamPhoto, FavoriteStar],
   template: `
     <div class="page">
       <div class="page-head">
@@ -40,7 +41,8 @@ import { Icon } from '../shared/icon';
       } @else {
         <ul class="grid-cards">
           @for (t of teams(); track t.id) {
-            <li>
+            <li class="team-tile-wrap">
+              @if (t.myRole) { <app-favorite-star class="tile-star" [teamId]="t.id" [name]="t.name" /> }
               <a class="team-tile card-surface" [routerLink]="['/teams', t.id]">
                 <div class="team-tile-head"><app-team-photo [team]="t" [size]="44" /><h2>{{ t.name }}</h2>
                   @if (t.password.set) {

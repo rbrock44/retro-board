@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadAuthFile, substituteEnv } from '../src/auth/providers';
-import { Client, makeApp, signUp, type TestApp } from './helpers';
+import { Client, makeApp, signUp, teamWithBoard, type TestApp } from './helpers';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -79,6 +79,22 @@ describe('local accounts', () => {
     const r = await client.patch('/api/auth/me', { prefs: { theme: { preset: 'custom', tokens: { bg: '#123456', text: 'javascript:alert(1)' } } } });
     expect(r.body.prefs.theme.tokens.bg).toBe('#123456');
     expect(r.body.prefs.theme.tokens.text).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('pins a favorite team to the top bar, only while the person is on it', async () => {
+    t = await makeApp();
+    const { owner, team } = await teamWithBoard(t.app);
+    const pinned = await owner.client.patch('/api/auth/me', { prefs: { favoriteTeamId: team.id } });
+    expect(pinned.body.favoriteTeam).toEqual({ id: team.id, name: 'Platform', photoUrl: null });
+    expect((await owner.client.get('/api/auth/me')).body.favoriteTeam.id).toBe(team.id);
+
+    // someone not on the team gets nothing for it
+    const stranger = await signUp(t.app, 'Stranger');
+    expect((await stranger.client.patch('/api/auth/me', { prefs: { favoriteTeamId: team.id } })).body.favoriteTeam).toBeNull();
+
+    const cleared = await owner.client.patch('/api/auth/me', { prefs: { favoriteTeamId: null } });
+    expect(cleared.body.favoriteTeam).toBeNull();
+    expect(cleared.body.prefs.favoriteTeamId).toBeUndefined();
   });
 });
 

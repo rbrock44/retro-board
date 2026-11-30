@@ -151,11 +151,17 @@ export class DemoBackend {
 
   // ---------------------------------------------------------------- DTOs
 
+  private favoriteTeam(): MeDto['favoriteTeam'] {
+    const t = this.state.teams.find(x => x.id === this.state.prefs.favoriteTeamId);
+    return t && this.role(t.id) ? { id: t.id, name: t.name, photoUrl: t.photoUrl ?? null } : null;
+  }
+
   private meDto(): MeDto {
     const u = this.me;
     return {
       id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl, role: u.role,
       prefs: this.state.prefs, identities: [], hasPassword: false, guest: true, needsName: !u.name,
+      favoriteTeam: this.favoriteTeam(),
       hasRejoinLink: !!this.state.rejoinCode,
     };
   }
@@ -561,6 +567,8 @@ export class DemoBackend {
         this.state.prefs.focusRepliesOpen = b.prefs.focusRepliesOpen;
       }
       if (typeof b.prefs?.replyBoxOpen === 'boolean') this.state.prefs.replyBoxOpen = b.prefs.replyBoxOpen;
+      if (b.prefs?.favoriteTeamId === null) delete this.state.prefs.favoriteTeamId;
+      else if (typeof b.prefs?.favoriteTeamId === 'string') this.state.prefs.favoriteTeamId = b.prefs.favoriteTeamId;
       if (b.prefs?.composerStyle) {
         if (!COMPOSER_STYLES.includes(b.prefs.composerStyle)) fail(400, 'Invalid composer style');
         this.state.prefs.composerStyle = b.prefs.composerStyle;

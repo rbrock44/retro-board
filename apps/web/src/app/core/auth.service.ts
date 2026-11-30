@@ -175,8 +175,13 @@ export class AuthService {
     this.me.set(null);
   }
 
-  async updateMe(body: Partial<Pick<MeDto, 'name' | 'avatarUrl'>> & { prefs?: MeDto['prefs'] | { theme: null } }) {
+  async updateMe(body: Partial<Pick<MeDto, 'name' | 'avatarUrl'>> & { prefs?: MeDto['prefs'] | { theme: null } | { favoriteTeamId: string | null } }) {
     this.setMe(await this.api.patch<MeDto>('/api/auth/me', body));
+  }
+
+  /** Pins a team to the top bar (one at a time), or unpins it */
+  setFavoriteTeam(teamId: string | null) {
+    return this.updateMe({ prefs: { favoriteTeamId: teamId } });
   }
 
   /** Full-page redirect: OAuth needs the browser to leave the app. */

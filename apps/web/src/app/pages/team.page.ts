@@ -7,6 +7,7 @@ import { THEME_PRESETS, type ThemePreference,
 } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
+import { FavoriteStar } from '../shared/favorite-star';
 import { ToastService } from '../core/toast.service';
 import { ActionList } from '../shared/action-list';
 import { ExportDialog } from '../shared/export-dialog';
@@ -24,7 +25,7 @@ import { PasswordReveal } from '../shared/password-reveal';
 import { Icon } from '../shared/icon';
 @Component({
   selector: 'app-team-page',
-  imports: [Icon, PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto],
+  imports: [Icon, PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto, FavoriteStar],
   template: `
     @if (team(); as t) {
       <div class="page">
@@ -32,7 +33,8 @@ import { Icon } from '../shared/icon';
           <app-team-photo class="page-head-photo" [team]="t" [size]="56" />
           <!-- the team's name as the title, with the way back to all teams in front of it; its description right under -->
           <div class="team-head-text">
-            <h1 class="team-crumbs"><a routerLink="/">Teams</a> <span class="sep" aria-hidden="true">/</span> {{ t.name }}</h1>
+            <h1 class="team-crumbs"><a routerLink="/">Teams</a> <span class="sep" aria-hidden="true">/</span> {{ t.name }}
+              <app-favorite-star [teamId]="t.id" [name]="t.name" /></h1>
             @if (t.description) { <p class="muted team-desc">{{ t.description }}</p> }
           </div>
           <div class="spacer"></div>

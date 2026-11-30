@@ -233,6 +233,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
         focusRepliesOpen: z.boolean().optional(),
         replyBoxOpen: z.boolean().optional(),
         composerStyle: z.enum(['full', 'compact', 'button']).optional(),
+        favoriteTeamId: z.string().max(64).nullable().optional(),
       }).optional(),
     }), req.body);
     const prefs = { ...user.prefs };
@@ -243,6 +244,8 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     if (typeof body.prefs?.focusRepliesOpen === 'boolean') prefs.focusRepliesOpen = body.prefs.focusRepliesOpen;
     if (typeof body.prefs?.replyBoxOpen === 'boolean') prefs.replyBoxOpen = body.prefs.replyBoxOpen;
     if (body.prefs?.composerStyle) prefs.composerStyle = body.prefs.composerStyle;
+    if (body.prefs?.favoriteTeamId === null) delete prefs.favoriteTeamId;
+    else if (body.prefs?.favoriteTeamId) prefs.favoriteTeamId = body.prefs.favoriteTeamId;
     const [updated] = await db.update(users).set({
       name: body.name ?? user.name,
       avatarUrl: body.avatarUrl === undefined ? user.avatarUrl : body.avatarUrl,

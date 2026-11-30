@@ -444,9 +444,7 @@ function readCardSize(): number {
                 @for (card of fc.cards; track card.id) {
                   @if (!minimized().has(card.id)) {
                     <div class="focus-card">
-                      <button type="button" class="icon-btn small minimize-card no-print" (click)="minimizeCard(card.id)"
-                              aria-label="Minimize this card" title="Minimize: tuck it into a square on the left"><app-icon name="minus" /></button>
-                      <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" />
+                      <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" [minimizable]="true" (minimize)="minimizeCard(card.id)" />
                     </div>
                   }
                 } @empty {

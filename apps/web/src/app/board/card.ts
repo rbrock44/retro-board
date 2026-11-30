@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDragHandle, CdkDragPlaceholder, CdkDropList, moveItemInArray, type CdkDragDrop, type CdkDragMove } from '@angular/cdk/drag-drop';
@@ -43,6 +43,9 @@ import { Icon } from '../shared/icon';
                     [title]="canMark() ? 'Rename the group' : ''">{{ groupName() }}</button>
           }
           <span class="group-meta">{{ kids().length + 1 }} cards@if (totalLikes()) { · 👍 {{ totalLikes() }}}</span>
+          @if (minimizable()) {
+            <button type="button" class="icon-btn small no-print" (click)="minimize.emit()" aria-label="Minimize this group" title="Minimize: tuck it into a square on the left"><app-icon name="minus" /></button>
+          }
         </header>
         <!-- each card in the group drags on its own: to a new spot in the group, into another group, or out -->
         <div class="group-cards" [hidden]="collapsed()" cdkDropList [id]="'grp-' + card().id" [cdkDropListData]="card().id"
@@ -121,6 +124,10 @@ import { Icon } from '../shared/icon';
           <app-reactions [items]="card().reactions" [enabled]="canVote()" (toggle)="store.react('card', card().id, $event)" />
         }
         <div class="spacer"></div>
+        @if (minimizable() && !nested()) {
+          <!-- full screen: tuck this card into a square on the left (with the card's other buttons, so it never sits on its top) -->
+          <button type="button" class="card-edit-btn" (click)="minimize.emit()" aria-label="Minimize this card" title="Minimize: tuck it into a square on the left"><app-icon name="minus" /></button>
+        }
         @if (canEdit() && !editing()) {
           <button type="button" class="card-edit-btn" (click)="editing.set(true)" aria-label="Edit card" title="Edit card"><app-icon name="pencil" /></button>
         }
@@ -206,6 +213,9 @@ export class Card {
   readonly nested = input(false);
   /** Full-screen column view: the reply box stays folded away behind "Reply" until wanted */
   readonly compactReply = input(false);
+  /** Full screen: offer Minimize, which asks the board to fold this card into a square */
+  readonly minimizable = input(false);
+  readonly minimize = output<void>();
   /** Opened with ↩ Reply (true) or closed with Cancel (false); null: as the setting says */
   protected writingReply = signal<boolean | null>(null);
   /** The reply box starts folded: always in full screen, elsewhere when Settings > Board says to tuck it away */

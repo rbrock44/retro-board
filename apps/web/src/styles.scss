@@ -1051,7 +1051,9 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .picker-only-here { justify-content: center; margin-top: 0.75rem; font-size: 0.88rem; color: var(--muted); }
 .fresh-confirm { padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background: var(--surface-2); text-align: left;
   p { margin: 0; } .row { justify-content: flex-start; gap: 0.5rem; } }
-.away-faces { display: inline-flex; align-items: center; margin-left: 0.45rem; padding-left: 0.5rem; border-left: 1px solid var(--border);
+.away-faces { display: inline-flex; align-items: center; margin-left: 0.5rem; padding-left: 0.5rem; border-left: 1px solid var(--border);
+  /* faces overlap each other, but the first one stays clear of the divider */
+  > .person-btn:first-child, > .person-btn:first-child .avatar { margin-left: 0; }
   .person-btn.away { opacity: 0.45; filter: grayscale(0.6); &:hover, &:focus-visible { opacity: 1; filter: none; } } }
 .presence .watch-badge { position: absolute; right: -3px; bottom: -3px; font-size: 0.6rem; line-height: 1; color: var(--text);
   width: 0.95rem; height: 0.95rem; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); }

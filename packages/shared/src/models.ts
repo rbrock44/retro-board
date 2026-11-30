@@ -189,13 +189,19 @@ export interface TeamSettings {
   pickerSkipsViewers?: boolean;
   /** Cards take their column's color, or each author's own (unset: each author's, while Color by Person is on) */
   cardColors?: CardColors;
+  /** Kinds of attachment this team doesn't take on new cards and replies (the site's switches come first) */
+  mediaOff?: MediaKind[];
 }
+
+/** The attachments a team can switch off one by one */
+export type MediaKind = 'gifs' | 'images' | 'videos';
+export const MEDIA_KINDS: readonly MediaKind[] = ['gifs', 'images', 'videos'];
 
 /** column: every card in a column shares its color · person: each author's cards carry their own color */
 export type CardColors = 'column' | 'person';
 
 /** The parts of TeamSettings that every board of the team carries */
-export const TEAM_BOARD_SETTING_KEYS = ['allowAnonymous', 'locked', 'theme', 'cardColors'] as const;
+export const TEAM_BOARD_SETTING_KEYS = ['allowAnonymous', 'locked', 'theme', 'cardColors', 'mediaOff'] as const;
 
 export interface TeamMemberDto {
   user: UserDto;
@@ -237,6 +243,8 @@ export interface BoardSettings {
   locked: boolean;
   theme?: ThemeTokens | null;
   cardColors?: CardColors;
+  /** What the team switched off (Team Settings > Attachments) */
+  mediaOff?: MediaKind[];
 }
 
 export interface BoardSummaryDto {

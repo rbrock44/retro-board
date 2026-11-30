@@ -53,7 +53,7 @@ describe('demo backend', () => {
     expect(await likesOf(fresh.id)).toMatchObject({ likes: fresh.likes + 1, liked: true });
     await b.handle('DELETE', `/api/cards/${fresh.id}/vote`);
     expect(await likesOf(fresh.id)).toMatchObject({ likes: fresh.likes, liked: false });
-    expect(state.board.settings).toEqual({ allowAnonymous: true, locked: false, theme: null, cardColors: 'person' });
+    expect(state.board.settings).toEqual({ allowAnonymous: true, locked: false, theme: null, cardColors: 'person', mediaOff: [] });
   });
 
   it('adds cards, plays events back to the board, and reports changes', async () => {

@@ -177,6 +177,7 @@ export class DemoBackend {
     if (raw.theme !== undefined) out.theme = raw.theme;
     if (raw.pickerSkipsViewers !== undefined) out.pickerSkipsViewers = raw.pickerSkipsViewers;
     if (raw.cardColors === 'column' || raw.cardColors === 'person') out.cardColors = raw.cardColors;
+    if (Array.isArray(raw.mediaOff)) out.mediaOff = (['gifs', 'images', 'videos'] as const).filter(k => raw.mediaOff!.includes(k));
     return out;
   }
 
@@ -201,7 +202,7 @@ export class DemoBackend {
     return {
       id: b.id, teamId: b.teamId, title: b.title, status: b.status, createdAt: b.createdAt, closedAt: b.closedAt,
       createdBy: this.user(b.createdBy),
-      settings: { allowAnonymous: b.settings.allowAnonymous, locked: b.settings.locked, theme: b.settings.theme ?? null, cardColors: b.settings.cardColors === 'column' ? 'column' : 'person' },
+      settings: { allowAnonymous: b.settings.allowAnonymous, locked: b.settings.locked, theme: b.settings.theme ?? null, cardColors: b.settings.cardColors === 'column' ? 'column' : 'person', mediaOff: b.settings.mediaOff ?? [] },
       cardCount: this.state.cards.filter(c => c.boardId === b.id).length,
       actionCount: this.state.actions.filter(a => a.boardId === b.id).length,
       private: !!b.private, hasPassword: !!b.passwordHash,
@@ -484,6 +485,8 @@ export class DemoBackend {
     this.requireBoard(m[1], 'write');
     const kind = file.type.startsWith('video/') ? 'video' : file.type === 'image/gif' ? 'gif' : file.type.startsWith('image/') ? 'image' : null;
     if (!kind) fail(400, 'Only images, GIFs and videos can be attached');
+    const off = this.board(m[1]).settings.mediaOff ?? [];
+    if (off.includes(`${kind}s` as 'gifs')) fail(403, `${kind === 'gif' ? 'GIFs' : kind === 'image' ? 'Images' : 'Videos'} are turned off for this team`);
     const cap = kind === 'video' ? this.site().maxVideoMb : this.site().maxImageMb;
     if (file.size > cap * 1024 * 1024) fail(413, `${kind === 'video' ? 'Videos' : 'Images'} can be at most ${cap} MB`);
     const room = this.site().maxStorageGb;
@@ -1135,6 +1138,7 @@ export class DemoBackend {
     ['POST', /^\/api\/boards\/([^/]+)\/attachments\/gif$/, ([id], b) => {
       this.requireBoard(id, 'write');
       if (!this.site().features.gifs) fail(403, 'GIFs are turned off on this site');
+      if (this.board(id).settings.mediaOff?.includes('gifs')) fail(403, 'GIFs are turned off for this team');
       const a: AttachmentDto = {
         id: newId(), kind: 'gif', mime: 'image/svg+xml', url: String(b.url ?? ''), thumbUrl: b.previewUrl ?? null,
         width: b.width ?? null, height: b.height ?? null, size: null, name: b.title ?? null,

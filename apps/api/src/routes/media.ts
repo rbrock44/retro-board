@@ -9,6 +9,9 @@ import { dropUnusedFiles } from '../lib/file-cleanup';
 import { canEditOwn, requireBoard, requireTeam } from '../lib/access';
 import { HttpError, badRequest, forbidden, noContent, notFound, parse, requireUser } from '../lib/http';
 import { featureOn, getSettings, requireFeature } from '../lib/instance';
+import type { BoardSettings, MediaKind } from '@retro/shared';
+
+const MEDIA_NAMES: Record<MediaKind, string> = { gifs: 'GIFs', images: 'Images', videos: 'Videos' };
 import { uploadUsage } from '../lib/storage-usage';
 import { newId } from '../lib/ids';
 import { attachmentDto } from '../lib/serialize';
@@ -67,6 +70,11 @@ export async function giphySearch(key: string, q: string, fetcher: typeof fetch 
 export async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
   const { db, storage, config } = ctx;
 
+  /** The team switched this kind off (Team Settings > Attachments) */
+  function requireTeamMedia(board: { settings: Partial<BoardSettings> | null }, kind: MediaKind) {
+    if (board.settings?.mediaOff?.includes(kind)) throw new HttpError(403, `${MEDIA_NAMES[kind]} are turned off for this team`);
+  }
+
   app.post('/api/boards/:boardId/attachments', async req => {
     const user = requireUser(req);
     const { board } = await requireBoard(db, user, (req.params as { boardId: string }).boardId, 'write');
@@ -99,6 +107,7 @@ export async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     if (video) {
       await requireFeature(ctx, 'videos');
+      requireTeamMedia(board, 'videos');
       kind = 'video';
       mime = video.mime;
       key = `${base}.${video.ext}`;
@@ -117,9 +126,11 @@ export async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
       key = `${base}.${fmt.ext}`;
       if (meta.format === 'gif') {
         await requireFeature(ctx, 'gifs');
+        requireTeamMedia(board, 'gifs');
         kind = 'gif';
       } else {
         await requireFeature(ctx, 'images');
+        requireTeamMedia(board, 'images');
         kind = 'image';
         // Re-encode to drop EXIF (GPS, camera details) and bake in the rotation.
         const img = sharp(buf).rotate();
@@ -147,6 +158,7 @@ export async function mediaRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'gifs');
     const { board } = await requireBoard(db, user, (req.params as { boardId: string }).boardId, 'write');
+    requireTeamMedia(board, 'gifs');
     const body = parse(z.object({
       url: z.string().url().max(1000),
       previewUrl: z.string().url().max(1000).optional(),

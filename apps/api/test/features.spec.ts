@@ -29,6 +29,29 @@ describe('features (Admin > Customize > Features)', () => {
     expect(cfg.site.features).toMatchObject({ videos: false, reactions: false, images: true });
   });
 
+  it('a team admin can turn videos off for the team: new ones stop, old ones stay', async () => {
+    t = await makeApp();
+    const { owner, team, board, state } = await teamWithBoard(t.app);
+    const before = await upload(t.app, owner.client.cookie, board.id);
+    await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: state.columns[0].id, body: 'clip', attachmentIds: [before.body.id] });
+
+    const saved = (await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: ['videos'] } })).body;
+    expect(saved.settings.mediaOff).toEqual(['videos']);
+    expect((await owner.client.get(`/api/boards/${board.id}`)).body.board.settings.mediaOff).toEqual(['videos']);
+    const blocked = await upload(t.app, owner.client.cookie, board.id);
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error).toBe('Videos are turned off for this team');
+    expect((await owner.client.get(`/api/media/${before.body.id}`)).status).toBe(200);
+    // GIF links are their own switch
+    const gif = { url: 'https://media.tenor.com/abc/x.gif' };
+    expect((await owner.client.post(`/api/boards/${board.id}/attachments/gif`, gif)).status).toBe(200);
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: ['videos', 'gifs'] } });
+    expect((await owner.client.post(`/api/boards/${board.id}/attachments/gif`, gif)).status).toBe(403);
+
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: [] } });
+    expect((await upload(t.app, owner.client.cookie, board.id)).status).toBe(200);
+  });
+
   it('turning videos off blocks new ones and stops serving old ones', async () => {
     t = await makeApp();
     const { owner, board, state } = await teamWithBoard(t.app);

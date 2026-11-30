@@ -18,7 +18,7 @@ describe('instance settings (Customize)', () => {
     const s = (await client.get(`/api/boards/${boardId}`)).body as BoardStateDto;
     expect(s.columns.map(c => c.title)).toEqual(['Mad', 'Sad', 'Glad']);
     expect(s.board.settings.allowAnonymous).toBe(false);
-    expect(Object.keys(s.board.settings).sort()).toEqual(['allowAnonymous', 'cardColors', 'locked', 'theme']);
+    expect(Object.keys(s.board.settings).sort()).toEqual(['allowAnonymous', 'cardColors', 'locked', 'mediaOff', 'theme']);
   });
 
   it('lets admins override, reset, and add templates for every team', async () => {

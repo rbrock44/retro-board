@@ -1,7 +1,8 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import type { AttachmentDto } from '@retro/shared';
+import type { AttachmentDto, MediaKind } from '@retro/shared';
+import { BoardStore } from './board.store';
 import { Api, ApiError, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
@@ -66,7 +67,7 @@ let hintCount = 0;
           <button type="button" class="icon-btn" (click)="file.click()" [disabled]="uploadsFull()"
                   [title]="uploadsFull() ? fullMessage : attachLabel()" [attr.aria-label]="uploadsFull() ? fullMessage : attachLabel()"><app-icon name="paperclip" /></button>
         }
-        @if (auth.config()?.gifSearch && auth.on('gifs')) {
+        @if (auth.config()?.gifSearch && allows('gifs')) {
           <button type="button" class="icon-btn gif-btn" (click)="gifOpen.set(true)" title="Add a GIF" aria-label="Add a GIF">GIF</button>
         }
         @if (initialAnonymous()) {
@@ -179,14 +180,24 @@ export class Composer {
     el.value = '';
   }
 
+  private store = inject(BoardStore, { optional: true });
+  /** Switched on for the site, and not switched off by the board's team */
+  protected allows(kind: MediaKind) {
+    return this.auth.on(kind) && !this.store?.board()?.settings.mediaOff?.includes(kind);
+  }
+  private offMessage(kind: MediaKind) {
+    const name = { gifs: 'GIFs', images: 'Image uploads', videos: 'Video uploads' }[kind];
+    return `${name} are turned off ${this.auth.on(kind) ? 'for this team' : 'on this site'}`;
+  }
+
   /** File types the 📎 picker offers, from what's switched on */
   protected acceptTypes = computed(() => [
-    this.auth.on('images') ? 'image/png,image/jpeg,image/webp,image/avif' : '',
-    this.auth.on('gifs') ? 'image/gif' : '',
-    this.auth.on('videos') ? 'video/mp4,video/webm,video/quicktime' : '',
+    this.allows('images') ? 'image/png,image/jpeg,image/webp,image/avif' : '',
+    this.allows('gifs') ? 'image/gif' : '',
+    this.allows('videos') ? 'video/mp4,video/webm,video/quicktime' : '',
   ].filter(Boolean).join(','));
   protected attachLabel = computed(() => {
-    const kinds = [this.auth.on('images') && 'image', this.auth.on('gifs') && 'GIF', this.auth.on('videos') && 'video'].filter(Boolean);
+    const kinds = [this.allows('images') && 'image', this.allows('gifs') && 'GIF', this.allows('videos') && 'video'].filter(Boolean);
     return 'Attach ' + (kinds.length > 1 ? kinds.slice(0, -1).join(', ') + ' or ' + kinds.at(-1) : kinds[0] ?? 'a file');
   });
 
@@ -196,9 +207,9 @@ export class Composer {
   /** Pasted or dropped files skip the picker, so check them here too */
   private allowed(file: File): string | null {
     if (this.uploadsFull()) return this.fullMessage;
-    if (file.type === 'image/gif' && !this.auth.on('gifs')) return 'GIFs are turned off on this site';
-    if (file.type.startsWith('image/') && file.type !== 'image/gif' && !this.auth.on('images')) return 'Image uploads are turned off on this site';
-    if (file.type.startsWith('video/') && !this.auth.on('videos')) return 'Video uploads are turned off on this site';
+    if (file.type === 'image/gif' && !this.allows('gifs')) return this.offMessage('gifs');
+    if (file.type.startsWith('image/') && file.type !== 'image/gif' && !this.allows('images')) return this.offMessage('images');
+    if (file.type.startsWith('video/') && !this.allows('videos')) return this.offMessage('videos');
     // the size limit, checked before sending so nobody waits on an upload that will be refused
     const site = this.auth.config()?.site;
     const video = file.type.startsWith('video/');

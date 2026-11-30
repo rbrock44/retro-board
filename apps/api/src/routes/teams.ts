@@ -2,7 +2,7 @@ import { and, count, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
-  BUILT_IN_TEMPLATES, TEAM_BOARD_SETTING_KEYS, TEAM_ROLES, sanitizeTokens, type BoardSettings, type InviteDto,
+  BUILT_IN_TEMPLATES, MEDIA_KINDS, TEAM_BOARD_SETTING_KEYS, TEAM_ROLES, sanitizeTokens, type BoardSettings, type InviteDto,
   type SearchResultDto, type TeamDto, type TeamMemberDto, type TeamRole, type TeamSettings, type TemplateDto,
 } from '@retro/shared';
 import { findUserByEmail, toUserDto } from '../auth/users';
@@ -29,6 +29,7 @@ const zTeamSettings = z.object({
   theme: z.record(z.string(), z.string()).nullable().optional(),
   pickerSkipsViewers: z.boolean().optional(),
   cardColors: z.enum(['column', 'person']).optional(),
+  mediaOff: z.array(z.enum(['gifs', 'images', 'videos'])).max(3).optional(),
 });
 
 /** Only the settings teams still have; older rows may carry keys that are gone (like vote limits). */
@@ -41,6 +42,7 @@ export function teamSettings(stored: (TeamSettings & { anonymousByDefault?: bool
   if (stored?.theme !== undefined) out.theme = stored.theme ? sanitizeTokens(stored.theme) : null;
   if (stored?.pickerSkipsViewers !== undefined) out.pickerSkipsViewers = stored.pickerSkipsViewers;
   if (stored?.cardColors === 'column' || stored?.cardColors === 'person') out.cardColors = stored.cardColors;
+  if (Array.isArray(stored?.mediaOff)) out.mediaOff = MEDIA_KINDS.filter(k => stored.mediaOff!.includes(k));
   return out;
 }
 
@@ -65,6 +67,7 @@ export function teamBoardOverlay(stored: TeamSettings | null | undefined): Parti
   if (t.locked !== undefined) out.locked = t.locked;
   if (t.theme !== undefined) out.theme = t.theme;
   if (t.cardColors !== undefined) out.cardColors = t.cardColors;
+  if (t.mediaOff !== undefined) out.mediaOff = t.mediaOff;
   return out;
 }
 

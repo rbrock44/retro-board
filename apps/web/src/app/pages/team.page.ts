@@ -209,6 +209,15 @@ import { Icon } from '../shared/icon';
                   <label class="check"><input type="radio" name="cardColors" value="column" [(ngModel)]="edit.cardColors"> Column color: every card in a column looks the same</label>
                 </fieldset>
               }
+              @if (auth.on('gifs') || auth.on('images') || auth.on('videos')) {
+                <fieldset class="radio-group">
+                  <legend>Attachments on cards and replies</legend>
+                  @if (auth.on('gifs')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.gifs"> GIFs</label> }
+                  @if (auth.on('images')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.images"> Images</label> }
+                  @if (auth.on('videos')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.videos"> Videos</label> }
+                  <span class="muted small">Turning one off stops new ones. Ones already on cards stay.</span>
+                </fieldset>
+              }
               <fieldset class="stack">
                 <legend>Colors</legend>
                 <label class="check"><input type="checkbox" [(ngModel)]="edit.themed"> Give this team's boards their own colors (everyone sees them)</label>
@@ -374,7 +383,7 @@ export class TeamPage {
   protected inviteRole: TeamRole = 'member';
   protected existingEmail = '';
   protected edit = {
-    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, cardColors: 'person' as CardColors,
+    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, cardColors: 'person' as CardColors, media: { gifs: true, images: true, videos: true },
     themed: false, theme: { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } } as ThemePreference,
   };
   protected tplName = '';
@@ -428,6 +437,7 @@ export class TeamPage {
         allowAnonymous: team.settings.allowAnonymous ?? true,
         locked: !!team.settings.locked,
         cardColors: team.settings.cardColors ?? 'person',
+        media: { gifs: !team.settings.mediaOff?.includes('gifs'), images: !team.settings.mediaOff?.includes('images'), videos: !team.settings.mediaOff?.includes('videos') },
         themed: !!team.settings.theme,
         theme: team.settings.theme ? { preset: 'custom', tokens: team.settings.theme } : { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } },
       };
@@ -613,6 +623,7 @@ export class TeamPage {
           ...(this.auth.on('anonymous') ? { allowAnonymous: this.edit.allowAnonymous } : {}),
           locked: this.edit.locked,
           ...(this.auth.on('personShades') ? { cardColors: this.edit.cardColors } : {}),
+          mediaOff: (['gifs', 'images', 'videos'] as const).filter(k => !this.edit.media[k]),
           theme: this.edit.themed ? this.edit.theme.tokens : null,
         },
       }));

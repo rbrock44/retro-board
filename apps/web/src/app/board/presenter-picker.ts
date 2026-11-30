@@ -13,6 +13,11 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
  * Picks a random teammate to go over a column (or, with no column, to present next), asking them first. Who has gone this round is remembered per team
  * (in this browser), so everyone gets a turn, in random order, before anyone goes twice.
  */
+const ONLY_HERE_KEY = 'retro.pickOnlyHere';
+function readOnlyHere(): boolean {
+  try { return localStorage.getItem(ONLY_HERE_KEY) === '1'; } catch { return false; }
+}
+
 @Component({
   selector: 'app-presenter-picker',
   imports: [Icon, Avatar, Modal],
@@ -61,12 +66,17 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
           }
         </div>
       }
+      <!-- people who wrote cards but left: asked last, or (ticked) not at all; remembered in this browser -->
+      @if (auth.on('presence') && (onlyHere() || store.away().length)) {
+        <label class="check picker-only-here"><input type="checkbox" [checked]="onlyHere()" (change)="setOnlyHere($any($event.target).checked)">
+          Only ask people who are here</label>
+      }
     </app-modal>
   `,
 })
 export class PresenterPicker {
-  private store = inject(BoardStore);
-  private auth = inject(AuthService);
+  protected store = inject(BoardStore);
+  protected auth = inject(AuthService);
   /** The column to go over; null picks who presents next on the board */
   readonly columnTitle = input<string | null>(null);
   readonly closed = output<void>();
@@ -74,7 +84,8 @@ export class PresenterPicker {
   readonly picked = output<UserDto>();
 
   /** Who can be asked: the people who added a named card to this board. Watchers (no cards here) never are */
-  protected members = computed(() => this.store.contributors());
+  protected members = computed(() => this.onlyHere() && this.auth.on('presence')
+    ? this.store.contributors().filter(u => this.hereIds().has(u.id)) : this.store.contributors());
   private memberIds = computed(() => this.members().map(m => m.id));
   private teamId = computed(() => this.store.board()?.teamId ?? '');
   private rotation = signal<Rotation>({ done: [], passed: [] });
@@ -104,6 +115,14 @@ export class PresenterPicker {
   protected undoSkip(m: { id: string }) {
     this.rotation.update(r => ({ ...r, passed: r.passed.filter(id => id !== m.id) }));
     this.current.set(this.members().find(x => x.id === m.id) ?? null);
+  }
+
+  /** Leave out people who wrote cards but aren't on the board now */
+  protected onlyHere = signal(readOnlyHere());
+  protected setOnlyHere(on: boolean) {
+    this.onlyHere.set(on);
+    try { localStorage.setItem(ONLY_HERE_KEY, on ? '1' : '0'); } catch { /* storage off: kept for this visit */ }
+    if (!this.current() || (on && this.isAway(this.current()!))) this.next();
   }
 
   /** Start Fresh: asked first, then everyone is owed a turn again */

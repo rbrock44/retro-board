@@ -26,7 +26,7 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - On an archived board, cards with no replies no longer show an empty replies bar
 - Pick a Presenter needs two or more people with named cards, and buttons that can't be used look it
 - Who's Here also shows, dimmed, the people who wrote cards but aren't on the board; Pick a Presenter asks the people
-  who are here first, and has Start Fresh (after a confirm) to begin a new round
+  who are here first (or only them, if you tick that), and has Start Fresh (after a confirm) to begin a new round
 - "Who's here" shows a guest's name as soon as they give it
 - New template: Liked / Learned / Lacked
 - The team's name on a board opens its settings (for team admins)

@@ -35,6 +35,17 @@ export const BUILT_IN_TEMPLATES: TemplateDto[] = [
     ],
   },
   {
+    id: '3ls',
+    name: 'Liked / Learned / Lacked',
+    description: 'What went well, what the team found out, what was missing',
+    builtIn: true,
+    columns: [
+      { title: 'Liked', color: '#22c55e' },
+      { title: 'Learned', color: '#06b6d4' },
+      { title: 'Lacked', color: '#f97316' },
+    ],
+  },
+  {
     id: '4ls',
     name: '4Ls',
     description: 'Liked, Learned, Lacked, Longed for',

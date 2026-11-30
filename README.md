@@ -80,7 +80,7 @@ its default template), so people always land in the right place.
   its place with the same columns and settings. Cards marked `Carry Over` move to the fresh board, back in the
   column they came from. Everyone on the board is moved over automatically
 - `New Board` (on the History page) - Pick a template (Went Well / To Improve / Actions, Start / Stop / Continue, Mad / Sad / Glad,
-  4Ls, Sailboat, Blank, or one your team saved) and whether anonymous cards are allowed
+  Liked / Learned / Lacked, 4Ls, Sailboat, Blank, or one your team saved) and whether anonymous cards are allowed
 - `Columns` - Facilitators add, rename, recolor (color picker with presets), describe, reorder and delete columns.
   `Save Columns as Template` keeps a layout for the team
 - `Team Settings` - Set once per team (History → Settings → Boards) and applied to all its boards: the columns new

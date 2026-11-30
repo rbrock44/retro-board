@@ -64,10 +64,11 @@ export class ActionList {
 
   protected title = '';
 
-  /** Soonest due first; items with no due date after them, oldest first */
+  /** Open before done; then soonest due first, items with no due date after them, oldest first */
   protected sorted = computed(() => [...this.actions()].sort((a, b) =>
-    a.dueDate && b.dueDate ? a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt)
-      : a.dueDate ? -1 : b.dueDate ? 1 : a.createdAt.localeCompare(b.createdAt)));
+    Number(a.status === 'done') - Number(b.status === 'done')
+      || (a.dueDate && b.dueDate ? a.dueDate.localeCompare(b.dueDate) : a.dueDate ? -1 : b.dueDate ? 1 : 0)
+      || a.createdAt.localeCompare(b.createdAt)));
 
   overdue(a: ActionItemDto) {
     return a.status === 'open' && !!a.dueDate && a.dueDate < new Date().toISOString().slice(0, 10);

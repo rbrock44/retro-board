@@ -33,7 +33,8 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - Cards in wide columns pack together, so a tall card or group doesn't leave gaps beside the others
 - Full screen has Show, Sort and card size too, and a card there can be minimized to a small square on the left
   (click it to bring the card back, or Show All for every one)
-- Archiving starts the fresh board with the team's Columns for New Boards, once the team picked some
+- Archiving starts the fresh board with the team's Columns for New Boards, once the team picked some, or keeps the
+  board's own columns if you tick that
 - A reply box always has Cancel; a setting tucks it behind ↩ Reply for those who prefer it
 - Fixed: checkboxes did nothing in full screen, so action items couldn't be marked done there
 

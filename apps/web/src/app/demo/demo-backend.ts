@@ -1282,7 +1282,7 @@ export class DemoBackend {
     const carriedPos = positionAfter(null);
     let pos = carriedPos;
     // the team's "Columns for new boards", when it picked some; otherwise this board's columns carry on
-    const picked = !board.private ? this.teamSettings(this.team(board.teamId)).defaultTemplateId : undefined;
+    const picked = !board.private && b.keepColumns !== true ? this.teamSettings(this.team(board.teamId)).defaultTemplateId : undefined;
     const fromTemplate = picked ? this.templates(board.teamId).find(t => t.id === picked)?.columns : undefined;
     const specs = fromTemplate?.length ? fromTemplate
       : this.state.columns.filter(c => c.boardId === boardId && !isCarriedOverColumn(c.title)).sort(byPosition);

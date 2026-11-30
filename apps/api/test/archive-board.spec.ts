@@ -17,6 +17,12 @@ describe('saving a board and the current board', () => {
     await owner.client.patch(`/api/teams/${team.id}`, { settings: { defaultTemplateId: 'mad-sad-glad' } });
     const next = (await owner.client.post(`/api/boards/${same.id}/archive`, {})).body.board;
     expect(await titles(next.id)).toEqual(['Mad', 'Sad', 'Glad']);
+    // unless the facilitator keeps these columns
+    const kept = (await owner.client.post(`/api/boards/${next.id}/archive`, { keepColumns: true })).body.board;
+    expect(await titles(kept.id)).toEqual(['Mad', 'Sad', 'Glad']);
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { defaultTemplateId: 'start-stop-continue' } });
+    const kept2 = (await owner.client.post(`/api/boards/${kept.id}/archive`, { keepColumns: true })).body.board;
+    expect(await titles(kept2.id)).toEqual(['Mad', 'Sad', 'Glad']);
   });
 
   it('keeps action items done during a board on it until it is archived; the fresh board starts with the open ones', async () => {

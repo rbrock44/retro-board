@@ -345,6 +345,8 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       name: z.string().trim().max(80).optional(),
       /** The facilitator's local date, so a retro at 11pm isn't filed under tomorrow */
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      /** The fresh board keeps this board's columns, whatever the team's Columns for New Boards */
+      keepColumns: z.boolean().default(false),
     }), req.body);
     const savedTitle = savedBoardTitle(body.date ?? new Date().toISOString().slice(0, 10), body.name);
 
@@ -352,7 +354,7 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     const carry = await teamFeatureOn(ctx, teamRow?.settings, 'carryOver');
     // the team's "Columns for new boards" (Team Settings), when it picked some; otherwise this board's columns carry on
     // (a private board always keeps its own)
-    const picked = !board.private ? teamSettings(teamRow?.settings).defaultTemplateId : undefined;
+    const picked = !board.private && !body.keepColumns ? teamSettings(teamRow?.settings).defaultTemplateId : undefined;
     let fromTemplate: ColumnSpec[] | null = null;
     if (picked) {
       fromTemplate = BUILT_IN_TEMPLATES.find(t => t.id === picked)?.columns ?? null;

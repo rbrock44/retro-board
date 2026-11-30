@@ -551,6 +551,10 @@ function readCardSize(): number {
             <p>This board moves to the team's history, kept exactly as it is now, and a fresh board takes its place, with the
               columns set in Team Settings (Columns for new boards), or these same columns if the team hasn't picked any.
               You can open, read and export it from History any time.</p>
+            @if (!s.board.private) {
+              <label class="check"><input type="checkbox" name="keepColumns" [(ngModel)]="keepColumns">
+                Keep this board's columns on the fresh board</label>
+            }
             <label>Name <span class="muted">(optional)</span>
               <input name="archiveName" [(ngModel)]="archiveName" maxlength="80" placeholder="e.g. Sprint 42" autofocus>
             </label>
@@ -705,12 +709,15 @@ export class BoardPage implements OnDestroy {
 
   protected archiveOpen = signal(false);
   protected archiveName = '';
+  /** Archive Board: the fresh board keeps these columns instead of the team's Columns for New Boards */
+  protected keepColumns = false;
   protected archiving = signal(false);
   protected today = localDate();
   protected carryCount = computed(() => this.store.cards().filter(c => c.status === 'carry_over').length);
 
   openArchive() {
     this.archiveName = '';
+    this.keepColumns = false;
     this.today = localDate();
     this.archiveOpen.set(true);
   }
@@ -718,7 +725,7 @@ export class BoardPage implements OnDestroy {
   async archiveBoard() {
     this.archiving.set(true);
     try {
-      const r = await this.api.post<{ saved: BoardDto; board: BoardDto }>(`/api/boards/${this.boardId()}/archive`, { name: this.archiveName.trim() || undefined, date: this.today });
+      const r = await this.api.post<{ saved: BoardDto; board: BoardDto }>(`/api/boards/${this.boardId()}/archive`, { name: this.archiveName.trim() || undefined, date: this.today, keepColumns: this.keepColumns });
       this.archiveOpen.set(false);
       this.toast.show(`Archived “${r.saved.title}” to the history. This is the fresh board.`);
       await this.router.navigate(['/boards', r.board.id], { replaceUrl: true });

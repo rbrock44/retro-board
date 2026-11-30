@@ -2,10 +2,10 @@ import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Ctx } from '../context';
-import { actionItems, boardAccess, boards, cards, teamMembers, type User } from '../db/schema';
+import { actionItems, boardAccess, boards, cards, teamMembers, teams, type User } from '../db/schema';
 import { requireBoard, requireTeam } from '../lib/access';
 import { badRequest, noContent, notFound, parse, requireUser, zId } from '../lib/http';
-import { requireFeature } from '../lib/instance';
+import { requireFeature, requireTeamFeature } from '../lib/instance';
 import { newId } from '../lib/ids';
 import { loadActions } from '../lib/serialize';
 import { broadcastAction } from './boards';
@@ -45,6 +45,8 @@ export async function actionRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'actions');
     const teamId = (req.params as { teamId: string }).teamId;
+    const [teamRow] = await db.select({ settings: teams.settings }).from(teams).where(eq(teams.id, teamId));
+    await requireTeamFeature(ctx, teamRow?.settings, 'actions');
     const body = parse(z.object({
       title: z.string().trim().min(1).max(300),
       ownerId: zId.nullable().optional(),

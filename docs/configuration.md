@@ -60,7 +60,7 @@ is saved in the database and wins over these, and **Reset** goes back to these.
 | `DEFAULT_THEME` | `auto` | `auto` (light or dark, following each device), or `light`, `dark`, `midnight`, `forest`, `sunset`, `grape`, `high-contrast`. Applies to people who haven't picked their own |
 | `DEFAULT_ACCENT` | | An accent color like `#ffcd00` on top of the theme |
 | `DEFAULT_TEMPLATE` | `went-well` | Columns for new boards: `went-well`, `start-stop-continue`, `mad-sad-glad`, `4ls`, `sailboat`, `blank`. Teams can set their own |
-| `DISABLED_FEATURES` | | Features switched off for everyone, comma separated: `images`, `gifs`, `videos`, `anonymous`, `replies`, `reactions`, `likes`, `groups`, `actions`, `carryOver`, `export`, `presence`, `personShades`. Admins can change them in Customize → Features |
+| `DISABLED_FEATURES` | | Features switched off for everyone, comma separated: `images`, `gifs`, `videos`, `anonymous`, `replies`, `reactions`, `likes`, `groups`, `actions`, `carryOver`, `export`, `presence`, `personShades`. Admins can change them in Customize → Features. Team admins can switch off more for their own team (Team Settings → Features), never turn back on what's off here |
 | `DEFAULT_ANONYMOUS` | `true` | Whether new boards allow anonymous cards |
 | `UPDATE_CHECK` | `off` | `on` looks for new versions once a day, asking GitHub for the newest release (nothing about this install is sent). Admins can change it in Customize → Updates, or press Check for Updates there |
 | `UPDATE_CHECK_URL` | GitHub's latest-release API for this repo | Where that check asks; for tests, or a fork that publishes its own releases |

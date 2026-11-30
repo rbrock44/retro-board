@@ -276,6 +276,7 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
   &:has(input:disabled) { cursor: default; &:hover .icon { border-color: var(--muted); color: transparent; } } }
 @media (pointer: coarse) { .done-check { width: 2.75rem; height: 2.75rem; margin: -0.6rem; } }
 .details-toggle { font-size: 0.85rem; }
+.team-features .check.stacked > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .action-desc { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .action-desc-full { margin: 0; white-space: pre-wrap; }
 .action-details { margin-top: 0.35rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background: var(--surface-2); gap: 0.5rem;

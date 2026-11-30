@@ -44,6 +44,18 @@ export const FEATURES: FeatureInfo[] = [
 
 export const FEATURE_KEYS = FEATURES.map(f => f.key);
 
+/**
+ * The features a team admin can switch off for their own team (Team Settings > Features), when the site has them
+ * on. Anonymous cards and Color by Person have their own team settings (Allow anonymous cards, Card colors).
+ */
+export const TEAM_FEATURE_KEYS: FeatureKey[] = FEATURE_KEYS.filter(k => k !== 'anonymous' && k !== 'personShades');
+
+/** Only team feature keys, each once, in the usual order (older settings may hold "mediaOff" instead) */
+export function teamFeaturesOff(stored: { featuresOff?: unknown; mediaOff?: unknown } | null | undefined): FeatureKey[] {
+  const raw = [...(Array.isArray(stored?.featuresOff) ? stored.featuresOff : []), ...(Array.isArray(stored?.mediaOff) ? stored.mediaOff : [])];
+  return TEAM_FEATURE_KEYS.filter(k => raw.includes(k));
+}
+
 export const ALL_FEATURES_ON: Features = Object.fromEntries(FEATURE_KEYS.map(k => [k, true])) as Features;
 
 /** Known keys only, missing ones on; anything else is ignored. */

@@ -104,6 +104,21 @@ export async function featureOn(ctx: Ctx, key: FeatureKey): Promise<boolean> {
   return (await getSettings(ctx)).features[key];
 }
 
+/** Did the team (by its own settings, or a board's copy of them) switch this off? */
+export function offForTeam(settings: { featuresOff?: FeatureKey[] } | null | undefined, key: FeatureKey): boolean {
+  return !!settings?.featuresOff?.includes(key);
+}
+
+/** On for the site, and not switched off by the team (Team Settings > Features) */
+export async function requireTeamFeature(ctx: Ctx, settings: { featuresOff?: FeatureKey[] } | null | undefined, key: FeatureKey) {
+  await requireFeature(ctx, key);
+  if (offForTeam(settings, key)) throw forbidden(`${featureLabel(key)} ${key.endsWith('s') ? 'are' : 'is'} turned off for this team`);
+}
+
+export async function teamFeatureOn(ctx: Ctx, settings: { featuresOff?: FeatureKey[] } | null | undefined, key: FeatureKey): Promise<boolean> {
+  return (await featureOn(ctx, key)) && !offForTeam(settings, key);
+}
+
 /** Board settings for a new board: built-in defaults, then the instance's. */
 export function newBoardSettings(site: InstanceSettings) {
   return {

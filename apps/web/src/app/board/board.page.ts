@@ -717,7 +717,9 @@ export class BoardPage implements OnDestroy {
     });
     // the team's card colors (column or person) for everything drawn on this board; off again when leaving it
     effect(() => this.shades.columnColors.set(this.store.board()?.settings.cardColors === 'column'));
-    inject(DestroyRef).onDestroy(() => this.shades.columnColors.set(false));
+    // and the features its team switched off (Team Settings > Features)
+    effect(() => this.auth.useTeamFeatures(this, this.store.board()?.settings.featuresOff));
+    inject(DestroyRef).onDestroy(() => { this.shades.columnColors.set(false); this.auth.leaveTeamFeatures(this); });
     effect(() => {
       const id = this.boardId();
       void this.store.open(id).then(() => {

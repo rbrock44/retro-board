@@ -1,10 +1,10 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { THEME_PRESETS, type ThemePreference,
   CARD_STATUS_LABELS, type ActionItemDto, type BoardSummaryDto, type ColumnSpec, type InviteDto, type SearchResultDto,
   type TeamDto, type TeamMemberDto, type TeamRole, type TemplateDto,
-  type CardColors,
+  type CardColors, type FeatureKey, TEAM_FEATURE_KEYS, featureLabel,
 } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -24,6 +24,21 @@ import { TeamPhoto } from '../shared/team-photo';
 import { unlockLink } from '../core/unlock-link';
 import { PasswordReveal } from '../shared/password-reveal';
 import { Icon } from '../shared/icon';
+/** What switching a feature off does for one team (Team Settings > Features) */
+const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
+  images: 'Pictures on new cards and replies; ones already there stay',
+  gifs: 'GIF files and GIF search on new cards and replies; ones already there stay',
+  videos: 'Videos on new cards and replies; ones already there stay',
+  replies: 'Threaded replies under cards',
+  reactions: 'Emoji reactions on cards and replies',
+  likes: 'Liking cards, and sorting by Most Liked',
+  groups: 'Putting cards together in groups',
+  actions: 'The Action Items panel and new action items',
+  carryOver: 'Marking cards to carry over to the next board',
+  export: 'Downloading and printing the team\'s retros',
+  presence: 'Who\'s here on a board, and "typing…" hints',
+};
+
 @Component({
   selector: 'app-team-page',
   imports: [Icon, PasswordReveal, FormsModule, RouterLink, Modal, Avatar, ColorPicker, RelativeTimePipe, ActionList, ExportDialog, ThemeEditor, TeamPhoto, FavoriteStar],
@@ -209,13 +224,14 @@ import { Icon } from '../shared/icon';
                   <label class="check"><input type="radio" name="cardColors" value="column" [(ngModel)]="edit.cardColors"> Column color: every card in a column looks the same</label>
                 </fieldset>
               }
-              @if (auth.on('gifs') || auth.on('images') || auth.on('videos')) {
-                <fieldset class="radio-group">
-                  <legend>Attachments on cards and replies</legend>
-                  @if (auth.on('gifs')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.gifs"> GIFs</label> }
-                  @if (auth.on('images')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.images"> Images</label> }
-                  @if (auth.on('videos')) { <label class="check"><input type="checkbox" [(ngModel)]="edit.media.videos"> Videos</label> }
-                  <span class="muted small">Turning one off stops new ones. Ones already on cards stay.</span>
+              <!-- every feature the site has on, for this team to keep or switch off; what the site turned off isn't offered -->
+              @if (teamFeatures().length) {
+                <fieldset class="radio-group team-features">
+                  <legend>Features</legend>
+                  @for (f of teamFeatures(); track f.key) {
+                    <label class="check stacked"><input type="checkbox" [checked]="!edit.featuresOff.includes(f.key)" (change)="toggleFeature(f.key, $any($event.target).checked)">
+                      <span>{{ f.label }} <span class="muted small">{{ f.teamInfo }}</span></span></label>
+                  }
                 </fieldset>
               }
               <fieldset class="stack">
@@ -383,7 +399,7 @@ export class TeamPage {
   protected inviteRole: TeamRole = 'member';
   protected existingEmail = '';
   protected edit = {
-    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, cardColors: 'person' as CardColors, media: { gifs: true, images: true, videos: true },
+    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, cardColors: 'person' as CardColors, featuresOff: [] as FeatureKey[],
     themed: false, theme: { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } } as ThemePreference,
   };
   protected tplName = '';
@@ -414,7 +430,17 @@ export class TeamPage {
   protected memberUsers = computed(() => this.members().map(m => m.user));
   protected customTemplates = computed(() => this.templates().filter(t => !t.builtIn));
 
+  /** Team Settings > Features: what the site has on, for the team to keep or switch off */
+  protected teamFeatures = computed(() => TEAM_FEATURE_KEYS.filter(k => this.auth.siteOn(k)).map(k => ({
+    key: k, label: featureLabel(k), teamInfo: TEAM_FEATURE_INFO[k] ?? '',
+  })));
+  protected toggleFeature(key: FeatureKey, on: boolean) {
+    const off = this.edit.featuresOff.filter(k => k !== key);
+    this.edit.featuresOff = on ? off : [...off, key];
+  }
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.auth.leaveTeamFeatures(this));
     effect(() => {
       const id = this.teamId();
       this.results.set(null);
@@ -430,6 +456,7 @@ export class TeamPage {
     try {
       const team = await this.api.get<TeamDto>(`/api/teams/${id}`);
       this.team.set(team);
+      this.auth.useTeamFeatures(this, team.settings.featuresOff);
       document.title = `${team.name} · ${this.auth.siteName()}`;
       this.edit = {
         name: team.name, description: team.description,
@@ -437,7 +464,7 @@ export class TeamPage {
         allowAnonymous: team.settings.allowAnonymous ?? true,
         locked: !!team.settings.locked,
         cardColors: team.settings.cardColors ?? 'person',
-        media: { gifs: !team.settings.mediaOff?.includes('gifs'), images: !team.settings.mediaOff?.includes('images'), videos: !team.settings.mediaOff?.includes('videos') },
+        featuresOff: [...(team.settings.featuresOff ?? [])],
         themed: !!team.settings.theme,
         theme: team.settings.theme ? { preset: 'custom', tokens: team.settings.theme } : { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } },
       };
@@ -623,7 +650,7 @@ export class TeamPage {
           ...(this.auth.on('anonymous') ? { allowAnonymous: this.edit.allowAnonymous } : {}),
           locked: this.edit.locked,
           ...(this.auth.on('personShades') ? { cardColors: this.edit.cardColors } : {}),
-          mediaOff: (['gifs', 'images', 'videos'] as const).filter(k => !this.edit.media[k]),
+          featuresOff: this.edit.featuresOff.filter(k => this.auth.siteOn(k)),
           theme: this.edit.themed ? this.edit.theme.tokens : null,
         },
       }));

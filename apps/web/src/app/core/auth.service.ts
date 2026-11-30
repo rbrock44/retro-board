@@ -78,9 +78,23 @@ export class AuthService {
   /** What an admin has left switched on (Admin > Customize > Features) */
   readonly features = computed(() => withFeatureDefaults(this.config()?.site?.features));
 
-  /** Is this feature switched on for the site? */
+  /** Is this feature switched on for the site, and (on a team's page or board) not switched off by that team? */
   on(key: FeatureKey): boolean {
+    return this.features()[key] && !this.teamOff().off.has(key);
+  }
+
+  /** Switched on for the site, whatever the team says (Team Settings lists these as the team's choices) */
+  siteOn(key: FeatureKey): boolean {
     return this.features()[key];
+  }
+
+  /** What the team being looked at switched off, and which page set it (so leaving one page can't clear the next's) */
+  private readonly teamOff = signal<{ owner: object | null; off: ReadonlySet<FeatureKey> }>({ owner: null, off: new Set() });
+  useTeamFeatures(owner: object, off: readonly FeatureKey[] | undefined) {
+    this.teamOff.set({ owner, off: new Set(off ?? []) });
+  }
+  leaveTeamFeatures(owner: object) {
+    if (this.teamOff().owner === owner) this.teamOff.set({ owner: null, off: new Set() });
   }
 
   /** "Board · Retro Board" -> "Board · <site name>" */

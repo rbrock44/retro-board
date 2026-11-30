@@ -7,7 +7,7 @@ import type { Db } from '../db';
 import { attachments, cards, columns, reactions, replies, votes, type User } from '../db/schema';
 import { canEditOwn, loadCard, loadReply, requireBoard } from '../lib/access';
 import { badRequest, forbidden, noContent, notFound, parse, requireNamed, requireUser, zBody, zId, zPosition } from '../lib/http';
-import { requireFeature } from '../lib/instance';
+import { requireFeature, requireTeamFeature } from '../lib/instance';
 import { attachmentFiles, dropUnusedFiles } from '../lib/file-cleanup';
 import { newId } from '../lib/ids';
 import { loadCards } from '../lib/serialize';
@@ -79,8 +79,8 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     // Once anonymous, always: showing the name later would give away who wrote it
     if (card.anonymous && body.anonymous === false) throw badRequest('An anonymous card stays anonymous');
     if (body.anonymous && !card.anonymous) await requireFeature(ctx, 'anonymous');
-    if (body.status === 'carry_over') await requireFeature(ctx, 'carryOver');
-    if (body.groupTitle !== undefined) await requireFeature(ctx, 'groups');
+    if (body.status === 'carry_over') await requireTeamFeature(ctx, bctx.board.settings, 'carryOver');
+    if (body.groupTitle !== undefined) await requireTeamFeature(ctx, bctx.board.settings, 'groups');
     if (body.anonymous && !bctx.board.settings.allowAnonymous) throw forbidden('Anonymous cards are turned off on this board');
 
     await db.update(cards).set({
@@ -121,7 +121,8 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'groups');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'arrange');
+    const { board: gb } = await requireBoard(db, user, card.boardId, 'arrange');
+    await requireTeamFeature(ctx, gb.settings, 'groups');
     const { targetId } = parse(z.object({ targetId: zId }), req.body);
     const target = await loadCard(db, targetId);
     if (target.boardId !== card.boardId) throw badRequest('Cards are on different boards');
@@ -142,7 +143,8 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     await requireFeature(ctx, 'groups');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'arrange');
+    const { board: gb } = await requireBoard(db, user, card.boardId, 'arrange');
+    await requireTeamFeature(ctx, gb.settings, 'groups');
     const { order } = parse(z.object({ order: z.array(zId).min(1).max(500) }), req.body);
     if (new Set(order).size !== order.length) throw badRequest('A card is listed twice');
     const headId = card.parentId ?? card.id;
@@ -226,6 +228,7 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     await requireFeature(ctx, 'likes');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
     const { board } = await requireBoard(db, user, card.boardId, 'vote');
+    await requireTeamFeature(ctx, board.settings, 'likes');
     await db.insert(votes).values({ boardId: board.id, cardId: card.id, userId: user.id, count: 1 }).onConflictDoNothing();
     await emit(board.id, [card.id]);
     return { ok: true };
@@ -253,7 +256,8 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     }), req.body);
     const cardId = body.targetType === 'card' ? body.targetId : (await loadReply(db, body.targetId)).cardId;
     const card = await loadCard(db, cardId);
-    await requireBoard(db, user, card.boardId, 'vote');
+    const { board: rb } = await requireBoard(db, user, card.boardId, 'vote');
+    await requireTeamFeature(ctx, rb.settings, 'reactions');
     const match = and(eq(reactions.targetType, body.targetType), eq(reactions.targetId, body.targetId),
       eq(reactions.userId, user.id), eq(reactions.emoji, body.emoji));
     const [existing] = await db.select().from(reactions).where(match);
@@ -269,7 +273,8 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireNamed(req);
     await requireFeature(ctx, 'replies');
     const card = await loadCard(db, (req.params as { cardId: string }).cardId);
-    await requireBoard(db, user, card.boardId, 'write');
+    const { board: rb } = await requireBoard(db, user, card.boardId, 'write');
+    await requireTeamFeature(ctx, rb.settings, 'replies');
     const body = parse(z.object({ body: zBody, parentId: zId.nullable().optional(), attachmentIds: zAttachmentIds }), req.body);
     if (!body.body.trim() && !body.attachmentIds.length) throw badRequest('A reply needs text or an attachment');
     let parentId: string | null = null;

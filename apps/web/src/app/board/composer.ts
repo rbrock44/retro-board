@@ -1,8 +1,9 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import type { AttachmentDto, MediaKind } from '@retro/shared';
-import { BoardStore } from './board.store';
+import type { AttachmentDto } from '@retro/shared';
+
+type MediaKind = 'gifs' | 'images' | 'videos';
 import { Api, ApiError, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
@@ -180,14 +181,11 @@ export class Composer {
     el.value = '';
   }
 
-  private store = inject(BoardStore, { optional: true });
   /** Switched on for the site, and not switched off by the board's team */
-  protected allows(kind: MediaKind) {
-    return this.auth.on(kind) && !this.store?.board()?.settings.mediaOff?.includes(kind);
-  }
+  protected allows(kind: MediaKind) { return this.auth.on(kind); }
   private offMessage(kind: MediaKind) {
     const name = { gifs: 'GIFs', images: 'Image uploads', videos: 'Video uploads' }[kind];
-    return `${name} are turned off ${this.auth.on(kind) ? 'for this team' : 'on this site'}`;
+    return `${name} are turned off ${this.auth.siteOn(kind) ? 'for this team' : 'on this site'}`;
   }
 
   /** File types the 📎 picker offers, from what's switched on */

@@ -35,21 +35,40 @@ describe('features (Admin > Customize > Features)', () => {
     const before = await upload(t.app, owner.client.cookie, board.id);
     await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: state.columns[0].id, body: 'clip', attachmentIds: [before.body.id] });
 
-    const saved = (await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: ['videos'] } })).body;
-    expect(saved.settings.mediaOff).toEqual(['videos']);
-    expect((await owner.client.get(`/api/boards/${board.id}`)).body.board.settings.mediaOff).toEqual(['videos']);
+    const saved = (await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: ['videos'] } })).body;
+    expect(saved.settings.featuresOff).toEqual(['videos']);
+    expect((await owner.client.get(`/api/boards/${board.id}`)).body.board.settings.featuresOff).toEqual(['videos']);
     const blocked = await upload(t.app, owner.client.cookie, board.id);
     expect(blocked.status).toBe(403);
-    expect(blocked.body.error).toBe('Videos are turned off for this team');
+    expect(blocked.body.error).toBe('Video Uploads are turned off for this team');
     expect((await owner.client.get(`/api/media/${before.body.id}`)).status).toBe(200);
     // GIF links are their own switch
     const gif = { url: 'https://media.tenor.com/abc/x.gif' };
     expect((await owner.client.post(`/api/boards/${board.id}/attachments/gif`, gif)).status).toBe(200);
-    await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: ['videos', 'gifs'] } });
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: ['videos', 'gifs'] } });
     expect((await owner.client.post(`/api/boards/${board.id}/attachments/gif`, gif)).status).toBe(403);
 
-    await owner.client.patch(`/api/teams/${team.id}`, { settings: { mediaOff: [] } });
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: [] } });
     expect((await upload(t.app, owner.client.cookie, board.id)).status).toBe(200);
+  });
+
+  it('a team can switch off replies, likes, action items and export for itself', async () => {
+    t = await makeApp();
+    const { owner, team, board, state } = await teamWithBoard(t.app);
+    const card = (await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: state.columns[0].id, body: 'x' })).body;
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: ['replies', 'likes', 'actions', 'export'] } });
+    const r = await owner.client.post(`/api/cards/${card.id}/replies`, { body: 'hi' });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe('Replies are turned off for this team');
+    expect((await owner.client.post(`/api/cards/${card.id}/vote`)).status).toBe(403);
+    expect((await owner.client.post(`/api/teams/${team.id}/actions`, { title: 'follow up' })).status).toBe(403);
+    expect((await owner.client.get(`/api/boards/${board.id}/export`)).status).toBe(403);
+    // still on: reactions
+    expect((await owner.client.post('/api/reactions', { targetType: 'card', targetId: card.id, emoji: '🎉' })).status).toBe(200);
+    // the site's own switches aren't the team's to change: unknown or team-less keys are refused
+    expect((await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: ['anonymous'] } })).status).toBe(400);
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: [] } });
+    expect((await owner.client.post(`/api/cards/${card.id}/replies`, { body: 'hi' })).status).toBe(200);
   });
 
   it('turning videos off blocks new ones and stops serving old ones', async () => {

@@ -13,7 +13,7 @@ import {
 } from '../db/schema';
 import { attachmentFiles, dropUnusedFiles } from '../lib/file-cleanup';
 import { inPrivateBoard, notFromPrivate, requireBoard, requireTeam } from '../lib/access';
-import { featureOn, getSettings, newBoardSettings, requireFeature, templateFor } from '../lib/instance';
+import { featureOn, getSettings, newBoardSettings, requireFeature, templateFor, requireTeamFeature, teamFeatureOn } from '../lib/instance';
 import { HttpError, badRequest, noContent, notFound, parse, requireUser, zColor, zPosition } from '../lib/http';
 import { newId, newToken } from '../lib/ids';
 import { boardLinkKey, boardLinkKeyOpens, guessAllowed, noteWrongGuess } from '../lib/team-lock';
@@ -143,7 +143,7 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       }
     }
 
-    const carry = await featureOn(ctx, 'carryOver');
+    const carry = await teamFeatureOn(ctx, team.settings, 'carryOver');
     // Anonymous cards, lock and colors belong to the team (team Settings); a new board just follows them.
     const settings = { ...newBoardSettings(site), ...teamBoardOverlay(team.settings) };
 
@@ -330,8 +330,8 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     }), req.body);
     const savedTitle = savedBoardTitle(body.date ?? new Date().toISOString().slice(0, 10), body.name);
 
-    const carry = await featureOn(ctx, 'carryOver');
     const [teamRow] = await db.select().from(teams).where(eq(teams.id, board.teamId));
+    const carry = await teamFeatureOn(ctx, teamRow?.settings, 'carryOver');
     const nextId = newId();
     await db.transaction(async tx => {
       // a private board's link, password and people move to the fresh one, which stays private; the saved one is
@@ -388,7 +388,7 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       const [t] = await db.select().from(templates).where(and(eq(templates.id, templateId), or(eq(templates.teamId, team.id), isNull(templates.teamId))));
       specs = t?.columns ?? BUILT_IN_TEMPLATES[0].columns;
     }
-    const carry = await featureOn(ctx, 'carryOver');
+    const carry = await teamFeatureOn(ctx, team.settings, 'carryOver');
     const boardId = newId();
     await db.transaction(async tx => {
       await tx.insert(boards).values({
@@ -530,6 +530,7 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     await requireFeature(ctx, 'export');
     // exports are for team admins (and instance admins), like import (restore) is for instance admins
     const { board } = await requireBoard(db, user, (req.params as { boardId: string }).boardId, 'admin');
+    await requireTeamFeature(ctx, board.settings, 'export');
     const format: ExportFormat = (req.query as { format?: string }).format === 'csv' ? 'csv' : 'md';
     return sendExport(reply, formatExport([await exportData(board, user.id)], format), format, exportSlug(board.title));
   });
@@ -545,6 +546,7 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     const picked: ExportBoard[] = [];
     for (const id of [...new Set(body.boardIds)]) {
       const { board } = await requireBoard(db, user, id, 'admin');
+      await requireTeamFeature(ctx, board.settings, 'export');
       picked.push(await exportData(board, user.id));
     }
     // Grouped by team, oldest board first within a team, so the file reads like a history.

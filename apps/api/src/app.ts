@@ -11,11 +11,11 @@ import type { AppConfig } from './config';
 import type { Ctx } from './context';
 import { eq } from 'drizzle-orm';
 import { openDatabase } from './db';
-import { users } from './db/schema';
+import { boards, users } from './db/schema';
 import { HttpError } from './lib/http';
 import { attachTeamKeys } from './lib/team-lock';
 import { securityHeaders } from './lib/security';
-import { featureOn, getSettings } from './lib/instance';
+import { featureOn, getSettings, offForTeam } from './lib/instance';
 import { checkForUpdate, lastChecked } from './lib/updates';
 import { createStorage, type Storage } from './lib/storage';
 import { sweepFiles } from './lib/file-cleanup';
@@ -129,7 +129,11 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
   }
 
   if (opts.realtime !== false) {
-    hubRef.current = createHub(app.server, ctx.db, () => featureOn(ctx, 'presence'), config.sessionSecret);
+    hubRef.current = createHub(app.server, ctx.db, async boardId => {
+      if (!(await featureOn(ctx, 'presence'))) return false;
+      const [b] = await ctx.db.select({ settings: boards.settings }).from(boards).where(eq(boards.id, boardId));
+      return !offForTeam(b?.settings, 'presence');
+    }, config.sessionSecret);
   }
 
   const prune = setInterval(() => void pruneSessions(ctx.db).catch(() => {}), 6 * 3600_000);

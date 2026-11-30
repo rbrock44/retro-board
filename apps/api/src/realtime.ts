@@ -59,7 +59,7 @@ export function noopHub(): Hub {
   return { emitBoard() {}, emitUser() {}, recheck() {}, userChanged() {}, async close() {} };
 }
 
-export function createHub(server: HttpServer, db: Db, presenceOn: () => Promise<boolean> = async () => true, cookieSecret = ''): Hub {
+export function createHub(server: HttpServer, db: Db, presenceOn: (boardId: string) => Promise<boolean> = async () => true, cookieSecret = ''): Hub {
   const io = new Server(server, { path: '/socket.io', serveClient: false, cors: { origin: false } });
 
   io.use(async (socket, next) => {
@@ -80,7 +80,7 @@ export function createHub(server: HttpServer, db: Db, presenceOn: () => Promise<
   });
 
   async function presence(boardId: string) {
-    if (!(await presenceOn())) {
+    if (!(await presenceOn(boardId))) {
       io.to(room(boardId)).emit(SOCKET_EVENTS.event, { type: 'presence', users: [] } satisfies BoardEvent);
       return;
     }
@@ -118,7 +118,7 @@ export function createHub(server: HttpServer, db: Db, presenceOn: () => Promise<
 
     socket.on(SOCKET_EVENTS.typing, async (boardId: unknown, columnId: unknown) => {
       if (typeof boardId !== 'string' || !data.boards.has(boardId)) return;
-      if (!(await presenceOn())) return;
+      if (!(await presenceOn(boardId))) return;
       socket.to(room(boardId)).emit(SOCKET_EVENTS.typing, { user: toUserDto(data.user), columnId });
     });
 

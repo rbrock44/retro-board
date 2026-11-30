@@ -234,6 +234,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
         replyBoxOpen: z.boolean().optional(),
         composerStyle: z.enum(['full', 'compact', 'button']).optional(),
         favoriteTeamId: z.string().max(64).nullable().optional(),
+        cardColors: z.enum(['column', 'person']).nullable().optional(),
       }).optional(),
     }), req.body);
     const prefs = { ...user.prefs };
@@ -246,6 +247,8 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     if (body.prefs?.composerStyle) prefs.composerStyle = body.prefs.composerStyle;
     if (body.prefs?.favoriteTeamId === null) delete prefs.favoriteTeamId;
     else if (body.prefs?.favoriteTeamId) prefs.favoriteTeamId = body.prefs.favoriteTeamId;
+    if (body.prefs?.cardColors === null) delete prefs.cardColors;
+    else if (body.prefs?.cardColors) prefs.cardColors = body.prefs.cardColors;
     const [updated] = await db.update(users).set({
       name: body.name ?? user.name,
       avatarUrl: body.avatarUrl === undefined ? user.avatarUrl : body.avatarUrl,

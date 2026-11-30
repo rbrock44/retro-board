@@ -81,6 +81,14 @@ describe('local accounts', () => {
     expect(r.body.prefs.theme.tokens.text).toMatch(/^#[0-9a-f]{6}$/);
   });
 
+  it('keeps a personal card color choice, and clears it back to the team choice', async () => {
+    t = await makeApp();
+    const { client } = await signUp(t.app, 'Ada');
+    expect((await client.patch('/api/auth/me', { prefs: { cardColors: 'column' } })).body.prefs.cardColors).toBe('column');
+    expect((await client.patch('/api/auth/me', { prefs: { cardColors: 'plaid' } })).status).toBe(400);
+    expect((await client.patch('/api/auth/me', { prefs: { cardColors: null } })).body.prefs.cardColors).toBeUndefined();
+  });
+
   it('pins a favorite team to the top bar, only while the person is on it', async () => {
     t = await makeApp();
     const { owner, team } = await teamWithBoard(t.app);

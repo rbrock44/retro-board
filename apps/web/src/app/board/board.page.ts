@@ -230,7 +230,7 @@ function readCardSize(): number {
 
         <div class="board-body">
           <div class="columns" #columnsEl [style.--card-min.px]="cardSizes[cardSize() - 1].min" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom"
-               [class.arrange-mode]="store.arrangeMode()" [class.cards-by-column]="s.board.settings.cardColors === 'column'" cdkDropListGroup (scroll)="onColumnsScroll()">
+               [class.arrange-mode]="store.arrangeMode()" [class.cards-by-column]="byColumn()" cdkDropListGroup (scroll)="onColumnsScroll()">
             @for (col of s.columns; track col.id) {
               <section class="column" [style.--col]="col.color" [attr.aria-label]="col.title" [attr.data-col-id]="col.id">
                 <header class="column-head">
@@ -699,6 +699,8 @@ export class BoardPage implements OnDestroy {
   }
 
   private shades = inject(PersonShades);
+  /** Cards in their column's color: this person's choice (Settings > Board) if they made one, else the team's */
+  protected byColumn = computed(() => (this.auth.me()?.prefs.cardColors ?? this.store.board()?.settings.cardColors) === 'column');
 
   /** Card size, 1 (small) to 5 (large): each card's narrowest width, and how big its insides are drawn */
   protected readonly cardSizes = [
@@ -720,7 +722,7 @@ export class BoardPage implements OnDestroy {
       void this.router.navigate(['/boards', next.boardId], { replaceUrl: true });
     });
     // the team's card colors (column or person) for everything drawn on this board; off again when leaving it
-    effect(() => this.shades.columnColors.set(this.store.board()?.settings.cardColors === 'column'));
+    effect(() => this.shades.columnColors.set(this.byColumn()));
     // and the features its team switched off (Team Settings > Features)
     effect(() => this.auth.useTeamFeatures(this, this.store.board()?.settings.featuresOff));
     inject(DestroyRef).onDestroy(() => { this.shades.columnColors.set(false); this.auth.leaveTeamFeatures(this); });

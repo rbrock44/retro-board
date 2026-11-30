@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { withFeatureDefaults, type AuthConfigDto, type FeatureKey, type MeDto, type TeamMemberDto } from '@retro/shared';
+import { withFeatureDefaults, type AuthConfigDto, type FeatureKey, type MeDto, type TeamMemberDto, type CardColors } from '@retro/shared';
 
 export type WhoMode = 'name' | 'switch' | 'welcome';
 export interface KnownGuest { id: string; name: string; onDevice: boolean }
@@ -189,7 +189,7 @@ export class AuthService {
     this.me.set(null);
   }
 
-  async updateMe(body: Partial<Pick<MeDto, 'name' | 'avatarUrl'>> & { prefs?: MeDto['prefs'] | { theme: null } | { favoriteTeamId: string | null } }) {
+  async updateMe(body: Partial<Pick<MeDto, 'name' | 'avatarUrl'>> & { prefs?: MeDto['prefs'] | { theme: null } | { favoriteTeamId: string | null } | { cardColors: CardColors | null } }) {
     this.setMe(await this.api.patch<MeDto>('/api/auth/me', body));
   }
 

@@ -50,6 +50,8 @@ export interface UserPrefs {
   composerStyle?: ComposerStyle;
   /** The one team pinned to the top bar, beside Teams and Admin */
   favoriteTeamId?: string;
+  /** Card colors just for this person, on every board; unset: each team's choice (Team Settings > Card colors) */
+  cardColors?: CardColors;
 }
 
 /** full: always open · compact: a one-line "+ Add a card" that opens on click · button: just a + in the column header */

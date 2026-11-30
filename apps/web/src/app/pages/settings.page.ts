@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ComposerStyle, TeamDto, ThemePreference } from '@retro/shared';
+import type { ComposerStyle, TeamDto, ThemePreference, CardColors } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
@@ -43,6 +43,15 @@ import { PasswordReveal } from '../shared/password-reveal';
                                           (change)="setComposerStyle(o.value)"> <span><strong>{{ o.label }}</strong> <span class="muted small">{{ o.hint }}</span></span></label>
             }
           </fieldset>
+          @if (auth.siteOn('personShades')) {
+            <fieldset class="radio-group composer-style">
+              <legend>Card colors</legend>
+              @for (o of cardColorOptions; track o.label) {
+                <label class="check"><input type="radio" name="cardColors" [checked]="(me.prefs.cardColors ?? null) === o.value" (change)="setCardColors(o.value)">
+                  <span><strong>{{ o.label }}</strong> <span class="muted small">{{ o.hint }}</span></span></label>
+              }
+            </fieldset>
+          }
           <label class="check"><input type="checkbox" [checked]="me.prefs.replyBoxOpen === false" (change)="setReplyBox(!$any($event.target).checked)">
             Tuck the reply box behind a Reply button</label>
           <p class="muted small">On: an open thread shows <strong>↩ Reply</strong>, and the box opens when you click it. Off: the
@@ -227,6 +236,15 @@ export class SettingsPage {
     { value: 'button', label: 'Header button', hint: 'just ＋ next to the column name, so cards start at the top' },
     { value: 'full', label: 'Full', hint: 'the box is always open in every column' },
   ];
+
+  protected readonly cardColorOptions: { value: CardColors | null; label: string; hint: string }[] = [
+    { value: null, label: "Team's choice", hint: 'each team decides (Team Settings > Card colors)' },
+    { value: 'person', label: "Each person's color", hint: 'on every board, whatever the team chose' },
+    { value: 'column', label: 'Column color', hint: 'every card in a column looks the same, on every board' },
+  ];
+  async setCardColors(value: CardColors | null) {
+    await this.auth.updateMe({ prefs: { cardColors: value } }).catch(err => this.toast.error(err));
+  }
 
   async setReplyBox(on: boolean) {
     await this.auth.updateMe({ prefs: { replyBoxOpen: on } }).catch(err => this.toast.error(err));

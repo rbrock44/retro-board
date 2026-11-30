@@ -31,7 +31,14 @@ import { Icon } from './icon';
           <div class="grow stack-tight">
             @if (canEdit()) {
               <input class="inline-edit" [value]="a.title" (change)="rename(a, $event)" aria-label="Action title">
-            } @else { <span>{{ a.title }}</span> }
+              <!-- notes: more than the title holds; saved on leaving the box -->
+              <textarea class="inline-edit action-notes" [rows]="noteRows(a.description)" [value]="a.description ?? ''" (change)="setDescription(a, $event)"
+                        (input)="grow($any($event.target))" (focus)="grow($any($event.target))" maxlength="4000"
+                        placeholder="Add notes…" aria-label="Notes"></textarea>
+            } @else {
+              <span>{{ a.title }}</span>
+              @if (a.description) { <p class="muted small action-desc-full">{{ a.description }}</p> }
+            }
             <div class="row wrap meta">
               @if (canEdit()) {
                 <select [ngModel]="a.owner?.id ?? ''" (ngModelChange)="setOwner(a, $event)" aria-label="Owner">
@@ -47,21 +54,12 @@ import { Icon } from './icon';
               @if (overdue(a)) { <span class="tag danger">overdue</span> }
               @if (a.status === 'done') { <span class="tag done-tag">done</span> }
               <button type="button" class="link-btn details-toggle" (click)="toggleOpen(a.id)" [attr.aria-expanded]="isOpen(a.id)">
-                {{ isOpen(a.id) ? 'Hide details' : 'Details' }}@if (a.progress.length) { · {{ a.progress.length }} {{ a.progress.length === 1 ? 'update' : 'updates' }}}</button>
+                {{ isOpen(a.id) ? 'Hide progress' : 'Progress' }}@if (a.progress.length && !isOpen(a.id)) { · {{ a.progress.length }} {{ a.progress.length === 1 ? 'update' : 'updates' }}}</button>
             </div>
-            @if (a.description && !isOpen(a.id)) { <p class="muted small action-desc">{{ a.description }}</p> }
 
-            <!-- details: what it's about, then what's been done and when, then done -->
+            <!-- progress: what's been done and when, then done -->
             @if (isOpen(a.id)) {
               <div class="action-details stack-tight">
-                @if (canEdit()) {
-                  <label class="small">Description
-                    <textarea rows="2" [value]="a.description ?? ''" (change)="setDescription(a, $event)" maxlength="4000"
-                              placeholder="What this is about, and what done looks like"></textarea></label>
-                } @else if (a.description) {
-                  <p class="action-desc-full">{{ a.description }}</p>
-                }
-                <div class="small strong-label">Progress</div>
                 @if (a.progress.length) {
                   <ol class="progress-log">
                     @for (p of a.progress; track p.id) {
@@ -118,6 +116,15 @@ export class ActionList {
   }
   protected day(iso: string) {
     return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date().getFullYear() === +iso.slice(0, 4) ? undefined : 'numeric' });
+  }
+
+  /** Saved notes show in full: one row per line (long lines wrap; typing grows it further) */
+  protected noteRows(text: string | null) { return Math.min(10, Math.max(1, (text ?? '').split(/\r?\n/).length)); }
+
+  /** The notes box grows with what's written in it */
+  protected grow(el: HTMLTextAreaElement) {
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
   }
 
   setDescription(a: ActionItemDto, e: Event) {

@@ -28,6 +28,8 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - "Who's here" shows a guest's name as soon as they give it
 - New template: Liked / Learned / Lacked
 - The team's name on a board opens its settings (for team admins)
+- A card size slider (just for you), and on wide screens two or three cards sit side by side in a column when
+  there's room
 
 ### Action items
 
@@ -38,6 +40,9 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 ### Teams
 
 - Star a team to keep it in the top bar beside Teams and Admin
+- Team admins choose card colors (each person's own, or the column's) and can switch off any feature the site has on,
+  just for their team: images, GIFs, videos, replies, reactions, likes, groups, action items, carry over, export
+  and who's here
 - A team's page is titled with its name
 - A private board's copied link can skip its password: it carries a key, not the password, and stops working when
   the password changes

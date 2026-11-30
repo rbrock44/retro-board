@@ -665,7 +665,12 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .replies { border-top: 1px solid var(--border); padding-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .reply { display: flex; gap: 0.45rem; font-size: 0.88rem;
   &.nested { margin-left: 1.6rem; } }
-.reply-head { display: flex; gap: 0.4rem; align-items: baseline; }
+.reply-head { display: flex; gap: 0.4rem; align-items: baseline; min-width: 0;
+  /* the name and the time each stay on one line: a long name ends in … rather than breaking, the time never does */
+  > .person-btn, > strong { min-width: 0; overflow: hidden; }
+  strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  > .meta { flex: none; white-space: nowrap; } }
+.reply > .grow { min-width: 0; }
 .reply-actions { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.15rem; }
 
 /* Capped so pictures stay picture-shaped when columns are very wide */
@@ -1165,11 +1170,6 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
       /* the card's first words, to the right of the square */
       &::after { top: 50%; left: calc(100% + 6px); right: auto; transform: translateY(-50%); } } }
   .focus-card { position: relative; }
-  /* a group takes the whole row, its cards side by side across it (as many as fit at the card size) */
-  /* with a group on its own row, later cards may fill the space beside earlier ones rather than leave it empty */
-  .focus-cards:has(> .focus-card.is-group) { grid-auto-flow: row dense; }
-  .focus-cards > .focus-card.is-group { grid-column: 1 / -1;
-    .group-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min, 320px)), 1fr)); align-items: start; } }
   .restore-all { position: relative; }
   /* Show, Sort and card size, on the title's line before the arrows, set off by a divider */
   .focus-head .focus-view { display: flex; align-items: center; gap: 0.6rem; padding-right: 0.75rem; border-right: 1px solid var(--border);

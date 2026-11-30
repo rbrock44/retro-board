@@ -440,10 +440,10 @@ function readCardSize(): number {
                   }
                 </div>
               }
-              <div class="focus-cards" appMasonry [style.--card-min.px]="cardSizes[cardSize() - 1].min + 10" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
+              <div class="focus-cards" appMasonry [style.--card-min.px]="focusCardMin()" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
                 @for (card of fc.cards; track card.id) {
                   @if (!minimized().has(card.id)) {
-                    <div class="focus-card" [class.is-group]="!!store.childrenOf().get(card.id)?.length">
+                    <div class="focus-card">
                       <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" [minimizable]="true" (minimize)="minimizeCard(card.id)" />
                     </div>
                   }
@@ -776,6 +776,8 @@ export class BoardPage implements OnDestroy {
     { min: 230, zoom: 0.88 }, { min: 270, zoom: 0.94 }, { min: 310, zoom: 1 }, { min: 370, zoom: 1.1 }, { min: 440, zoom: 1.22 },
   ];
   protected readonly cardSizeNames = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
+  /** Full screen draws cards bigger (larger type), so each needs more room than on the board before it wraps */
+  protected focusCardMin = computed(() => Math.round(this.cardSizes[this.cardSize() - 1].min * 1.3));
   protected cardSize = signal(readCardSize());
   protected setCardSize(n: number) {
     this.cardSize.set(Math.min(5, Math.max(1, Math.round(n) || 3)));

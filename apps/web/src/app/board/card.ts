@@ -41,7 +41,7 @@ import { Icon } from '../shared/icon';
             <button type="button" class="group-title" (click)="editingTitle.set(canMark())" [disabled]="!canMark()"
                     [title]="canMark() ? 'Rename the group' : ''">{{ groupName() }}</button>
           }
-          <span class="group-meta">{{ kids().length + 1 }} cards · 👍 {{ totalLikes() }}</span>
+          <span class="group-meta">{{ kids().length + 1 }} cards@if (totalLikes()) { · 👍 {{ totalLikes() }}}</span>
         </header>
         <!-- each card in the group drags on its own: to a new spot in the group, into another group, or out -->
         <div class="group-cards" [hidden]="collapsed()" cdkDropList [id]="'grp-' + card().id" [cdkDropListData]="card().id"

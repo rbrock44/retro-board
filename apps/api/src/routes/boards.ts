@@ -350,6 +350,17 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
 
     const [teamRow] = await db.select().from(teams).where(eq(teams.id, board.teamId));
     const carry = await teamFeatureOn(ctx, teamRow?.settings, 'carryOver');
+    // the team's "Columns for new boards" (Team Settings), when it picked some; otherwise this board's columns carry on
+    // (a private board always keeps its own)
+    const picked = !board.private ? teamSettings(teamRow?.settings).defaultTemplateId : undefined;
+    let fromTemplate: ColumnSpec[] | null = null;
+    if (picked) {
+      fromTemplate = BUILT_IN_TEMPLATES.find(t => t.id === picked)?.columns ?? null;
+      if (!fromTemplate) {
+        const [t] = await db.select().from(templates).where(and(eq(templates.id, picked), or(eq(templates.teamId, board.teamId), isNull(templates.teamId))));
+        fromTemplate = t?.columns ?? null;
+      }
+    }
     const nextId = newId();
     await db.transaction(async tx => {
       // a private board's link, password and people move to the fresh one, which stays private; the saved one is
@@ -371,10 +382,11 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       }
       const carriedPos = positionAfter(null);
       let pos = carriedPos;
-      const old = (await tx.select().from(columns).where(eq(columns.boardId, board.id))).sort(byPosition);
-      for (const c of old.filter(c => !isCarriedOverColumn(c.title))) {
+      const specs: ColumnSpec[] = fromTemplate?.length ? fromTemplate
+        : (await tx.select().from(columns).where(eq(columns.boardId, board.id))).sort(byPosition).filter(c => !isCarriedOverColumn(c.title));
+      for (const c of specs) {
         pos = positionAfter(pos);
-        await tx.insert(columns).values({ id: newId(), boardId: nextId, title: c.title, color: c.color, description: c.description, position: pos });
+        await tx.insert(columns).values({ id: newId(), boardId: nextId, title: c.title, color: c.color, description: c.description ?? '', position: pos });
       }
       if (carry && !board.private) await carryPending(tx, board.teamId, nextId, carriedPos);
     });

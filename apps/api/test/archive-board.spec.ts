@@ -6,6 +6,19 @@ let t: TestApp;
 afterEach(async () => t?.close());
 
 describe('saving a board and the current board', () => {
+  it("starts the fresh board with the team's columns for new boards, once the team picked some", async () => {
+    t = await makeApp();
+    const { owner, team, board } = await teamWithBoard(t.app);
+    const titles = async (id: string) => ((await owner.client.get(`/api/boards/${id}`)).body as BoardStateDto).columns.map(c => c.title);
+    // no pick: the same columns carry on
+    const same = (await owner.client.post(`/api/boards/${board.id}/archive`, {})).body.board;
+    expect(await titles(same.id)).toEqual(await titles(board.id));
+    // picked: the fresh board follows it
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { defaultTemplateId: 'mad-sad-glad' } });
+    const next = (await owner.client.post(`/api/boards/${same.id}/archive`, {})).body.board;
+    expect(await titles(next.id)).toEqual(['Mad', 'Sad', 'Glad']);
+  });
+
   it('keeps action items done during a board on it until it is archived; the fresh board starts with the open ones', async () => {
     t = await makeApp();
     const { owner, team, board } = await teamWithBoard(t.app);

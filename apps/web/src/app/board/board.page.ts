@@ -548,8 +548,9 @@ function readCardSize(): number {
       @if (archiveOpen()) {
         <app-modal heading="Archive Board" (closed)="archiveOpen.set(false)">
           <form class="stack" (ngSubmit)="archiveBoard()">
-            <p>This board moves to the team's history, kept exactly as it is now, and a fresh board with the same
-              columns takes its place. You can open, read and export it from History any time.</p>
+            <p>This board moves to the team's history, kept exactly as it is now, and a fresh board takes its place, with the
+              columns set in Team Settings (Columns for new boards), or these same columns if the team hasn't picked any.
+              You can open, read and export it from History any time.</p>
             <label>Name <span class="muted">(optional)</span>
               <input name="archiveName" [(ngModel)]="archiveName" maxlength="80" placeholder="e.g. Sprint 42" autofocus>
             </label>

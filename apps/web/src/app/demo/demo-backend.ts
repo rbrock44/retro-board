@@ -1259,7 +1259,7 @@ export class DemoBackend {
     }
   }
 
-  /** "Archive Board": file it in the history under the date (and name), start a fresh one with the same columns. */
+  /** "Archive Board": file it in the history under the date (and name), start a fresh one with the team's columns. */
   private archiveBoard(boardId: string, b: any) {
     const { board } = this.requireBoard(boardId, 'facilitate');
     if (board.status !== 'open') fail(400, 'This board is already in the history');
@@ -1281,9 +1281,14 @@ export class DemoBackend {
     this.state.boards.push(next);
     const carriedPos = positionAfter(null);
     let pos = carriedPos;
-    for (const c of this.state.columns.filter(c => c.boardId === boardId && !isCarriedOverColumn(c.title)).sort(byPosition)) {
+    // the team's "Columns for new boards", when it picked some; otherwise this board's columns carry on
+    const picked = !board.private ? this.teamSettings(this.team(board.teamId)).defaultTemplateId : undefined;
+    const fromTemplate = picked ? this.templates(board.teamId).find(t => t.id === picked)?.columns : undefined;
+    const specs = fromTemplate?.length ? fromTemplate
+      : this.state.columns.filter(c => c.boardId === boardId && !isCarriedOverColumn(c.title)).sort(byPosition);
+    for (const c of specs) {
       pos = positionAfter(pos);
-      this.state.columns.push({ id: newId(), boardId: next.id, title: c.title, color: c.color, description: c.description, position: pos });
+      this.state.columns.push({ id: newId(), boardId: next.id, title: c.title, color: c.color, description: c.description ?? '', position: pos });
     }
     if (!board.private) this.carryPending(board.teamId, next.id, carriedPos);
     this.emitBoard(boardId);

@@ -115,8 +115,8 @@ const FOCUS_ACTIONS = '__actions__';
           </label>
           <!-- pick who presents next, for teams that go over the board without the full-screen view -->
           <span class="pick-presenter">
-            <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!store.contributors().length"
-                    aria-label="Pick who presents next" title="Pick someone at random to present next">
+            <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!canPick()"
+                    aria-label="Pick who presents next" [title]="canPick() ? 'Pick someone at random to present next' : pickHint">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
                 <path d="M17 4.5h4.5V9M21.5 4.5l-5 5M17 14.5h4.5V19M21.5 19l-3-3" /></svg>
@@ -349,8 +349,8 @@ const FOCUS_ACTIONS = '__actions__';
                     }
                   </button>
                 }
-                <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!store.contributors().length"
-                        aria-label="Pick someone to go over this column" title="Pick someone at random to go over this column">
+                <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!canPick()"
+                        aria-label="Pick someone to go over this column" [title]="canPick() ? 'Pick someone at random to go over this column' : pickHint">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                     <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
                     <path d="M17 4.5h4.5V9M21.5 4.5l-5 5M17 14.5h4.5V19M21.5 19l-3-3" /></svg>
@@ -704,6 +704,9 @@ export class BoardPage implements OnDestroy {
   /** Who said yes: for a column (full screen), or to present next (columnId null) */
   protected presenter = signal<{ columnId: string | null; user: UserDto } | null>(null);
   protected pickerOpen = signal(false);
+  /** Picking at random takes at least two people who added a named card */
+  protected canPick = computed(() => this.store.contributors().length > 1);
+  protected readonly pickHint = 'Needs two or more people with named cards on this board';
   /** Cards in the focused column, grouped ones too, that have replies to open */
   protected focusReplyIds = computed(() => {
     const f = this.focused();

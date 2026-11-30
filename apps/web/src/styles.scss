@@ -1173,6 +1173,10 @@ body:has(.column-focus-backdrop) { overflow: hidden; }
 /* Admin → Customize: sections read as tight blocks (paragraphs drop their default margins, the stack sets the gaps) */
 /* A set of radio choices (a div with role=radiogroup, or a fieldset): room between them, so each reads as its own option */
 .radio-group { display: flex; flex-direction: column; gap: 0.75rem; padding-block: 0.15rem; }
+/* a bordered radio list keeps the box's own padding, so the last choice doesn't sit on the border */
+fieldset.radio-group:not(.composer-style) { padding-block: 0.6rem 0.85rem; }
+/* Angular drops the space between a template's name and its columns */
+.template-list strong + .muted { margin-left: 0.4rem; }
 .customize > section.stack { gap: 0.6rem;
   > p, > ul { margin: 0; }
   > h2 + p { margin-top: -0.25rem; } }

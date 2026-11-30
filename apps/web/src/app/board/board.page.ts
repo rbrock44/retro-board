@@ -55,8 +55,8 @@ function readCardSize(): number {
       <div class="board-root" [style]="boardStyle()">
         <header class="board-bar">
           <div class="board-title">
-            <p class="crumbs board-crumbs"><app-team-photo [team]="s.team" [size]="32" /><span><a class="team-link" [routerLink]="['/teams', s.team.id, 'history']" [queryParams]="s.permissions.role === 'admin' ? { tab: 'settings' } : null"
-              [title]="s.permissions.role === 'admin' ? 'Team settings' : 'The team'">{{ s.team.name }}</a> · <a [routerLink]="['/teams', s.team.id, 'history']">History</a></span></p>
+            <p class="crumbs board-crumbs"><app-team-photo [team]="s.team" [size]="32" /><span><a class="team-link" [routerLink]="['/teams', s.team.id, s.permissions.role === 'admin' ? 'settings' : 'boards']"
+              [title]="s.permissions.role === 'admin' ? 'Team settings' : 'The team'">{{ s.team.name }}</a> · <a [routerLink]="['/teams', s.team.id, 'boards']">History</a></span></p>
             @if (editingTitle()) {
               <input class="title-edit" [value]="s.board.title" (change)="rename($event)" (blur)="editingTitle.set(false)"
                      (keydown.enter)="$any($event.target).blur()" autofocus aria-label="Board title">
@@ -92,7 +92,7 @@ function readCardSize(): number {
           <div class="history-note no-print" role="note">
             <span><app-icon name="history" /> This board is in the team's history{{ s.board.closedAt ? ', archived ' + (s.board.closedAt | date: 'mediumDate') : '' }}. It's read-only.</span>
             <a class="btn small" [routerLink]="['/teams', s.team.id]">Go to the Current Board</a>
-            <a class="btn small ghost" [routerLink]="['/teams', s.team.id, 'history']">All Past Boards</a>
+            <a class="btn small ghost" [routerLink]="['/teams', s.team.id, 'boards']">All Past Boards</a>
           </div>
         }
 
@@ -567,7 +567,7 @@ function readCardSize(): number {
             </div>
             <p class="settings-foot muted small">
               @if (s.permissions.role === 'admin') {
-                <a [routerLink]="['/teams', s.team.id, 'history']" [queryParams]="{ tab: 'settings' }" (click)="settingsOpen.set(false)">Change in Team Settings →</a>
+                <a [routerLink]="['/teams', s.team.id, 'settings']" (click)="settingsOpen.set(false)">Change in Team Settings →</a>
               } @else { Anonymous cards, lock and colors are set by a team admin in the team's Settings. }
             </p>
           </div>
@@ -1079,7 +1079,7 @@ export class BoardPage implements OnDestroy {
     const teamId = this.store.state()!.team.id;
     try {
       await this.api.delete(`/api/boards/${this.boardId()}`);
-      await this.router.navigate(['/teams', teamId, 'history']);
+      await this.router.navigate(['/teams', teamId, 'boards']);
     } catch (err) {
       this.toast.error(err);
     }

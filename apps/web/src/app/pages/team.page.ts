@@ -78,7 +78,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
 
         <div class="tabs" role="tablist">
           @for (x of tabs(); track x.id) {
-            <button role="tab" type="button" [class.active]="tab() === x.id" [attr.aria-selected]="tab() === x.id" (click)="tab.set(x.id)">{{ x.label }}</button>
+            <button role="tab" type="button" [class.active]="tab() === x.id" [attr.aria-selected]="tab() === x.id" (click)="openTab(x.id)">{{ x.label }}</button>
           }
         </div>
 
@@ -364,8 +364,8 @@ export class TeamPage {
   private toast = inject(ToastService);
 
   readonly teamId = input.required<string>();
-  /** ?tab=settings opens that tab (Board Settings links here) */
-  readonly tabParam = input<string | undefined>(undefined, { alias: 'tab' });
+  /** The tab, from the address: /teams/:id/boards, /actions, /members or /settings */
+  readonly section = input<string | undefined>(undefined);
 
   protected team = signal<TeamDto | null>(null);
   protected boards = signal<BoardSummaryDto[]>([]);
@@ -445,9 +445,17 @@ export class TeamPage {
       const id = this.teamId();
       this.results.set(null);
       void this.load(id).then(() => this.auth.welcome(id));
-      const want = this.tabParam();
-      if (want === 'settings' || want === 'actions' || want === 'members' || want === 'boards') this.tab.set(want as Tab);
     });
+    // apart from loading, so switching tabs doesn't load the team again
+    effect(() => {
+      const want = this.section();
+      if (want === 'settings' || want === 'actions' || want === 'members' || want === 'boards') this.tab.set(want);
+    });
+  }
+
+  protected openTab(id: Tab) {
+    this.tab.set(id);
+    void this.router.navigate(['/teams', this.teamId(), id], { replaceUrl: true });
   }
 
   private base() { return `/api/teams/${this.teamId()}`; }

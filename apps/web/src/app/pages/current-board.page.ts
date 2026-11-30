@@ -30,7 +30,7 @@ export class CurrentBoardPage {
     effect(() => {
       const id = this.teamId();
       void this.api.post<{ boardId: string | null }>(`/api/teams/${id}/current`)
-        .then(r => this.router.navigate(r.boardId ? ['/boards', r.boardId] : ['/teams', id, 'history'], { replaceUrl: true }))
+        .then(r => this.router.navigate(r.boardId ? ['/boards', r.boardId] : ['/teams', id, 'boards'], { replaceUrl: true }))
         .catch(err => this.error.set(errorMessage(err)));
     });
   }

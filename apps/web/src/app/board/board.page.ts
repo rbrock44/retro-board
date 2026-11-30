@@ -443,7 +443,7 @@ function readCardSize(): number {
               <div class="focus-cards" appMasonry [style.--card-min.px]="cardSizes[cardSize() - 1].min + 10" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
                 @for (card of fc.cards; track card.id) {
                   @if (!minimized().has(card.id)) {
-                    <div class="focus-card">
+                    <div class="focus-card" [class.is-group]="!!store.childrenOf().get(card.id)?.length">
                       <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" [minimizable]="true" (minimize)="minimizeCard(card.id)" />
                     </div>
                   }

@@ -6,7 +6,7 @@ on GitHub, and `./launch.sh check` prints the sections newer than the version yo
 To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuilds). See
 [docs/deployment.md](docs/deployment.md#upgrades).
 
-## v0.2.0 - 2026-11-29
+## v0.2.0 - 2026-11-30
 
 ### Upgrading
 
@@ -16,6 +16,32 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
   It's off until an admin turns it on
 - On a Linux server, `./launch.sh update-button` adds **Update Now** to that page: one press backs up, installs the
   new version and restarts, and the page follows along and reloads when it's done
+
+### On the board
+
+- Hover a reaction to see who gave it
+- Each column has its own button to open or close all its replies, beside the one for the whole board
+- Minimize a group of cards down to its header; the board remembers it in your browser
+- Cards and groups with no likes show just 👍, no 0
+- On an archived board, cards with no replies no longer show an empty replies bar
+- Pick a Presenter needs two or more people with named cards, and buttons that can't be used look it
+- "Who's here" shows a guest's name as soon as they give it
+- New template: Liked / Learned / Lacked
+- The team's name on a board opens its settings (for team admins)
+
+### Action items
+
+- Each one can have a description and a progress log: what was done and the day it was done, then Mark Done
+- Sorted by due date, soonest first, with done items below the open ones
+- A round check that shows its ✓ on hover, a "done" tag, and a note confirming the change
+
+### Teams
+
+- Star a team to keep it in the top bar beside Teams and Admin
+- A team's page is titled with its name
+- A private board's copied link can skip its password: it carries a key, not the password, and stops working when
+  the password changes
+- Making a board private, or visible again, asks first
 
 ### On phones
 
@@ -38,6 +64,7 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - One set of line icons across the app
 - Labels in sentence case, a clearer heading scale, and the date each open board started
 - The demo's tour offer sits in the demo banner instead of its own strip
+- Saved demos from before carried cards went back to their own columns are tidied up when opened
 
 ## v0.1.0 - 2026-11-28
 

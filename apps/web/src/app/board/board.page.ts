@@ -81,9 +81,20 @@ function readCardSize(): number {
                         [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" />@if (store.watching().has(u.id)) { <span class="watch-badge"><app-icon name="eye" /></span> }</button>
                 }
                 @if (store.presence().length > 8) { <span class="more">+{{ store.presence().length - 8 }}</span> }
+                <!-- wrote cards here but aren't on the board now: dimmed, after a divider -->
+                @if (store.away().length) {
+                  <span class="away-faces" role="group" aria-label="Wrote cards, not here">
+                    @for (a of store.away().slice(0, 6); track a.user.id) {
+                      <button type="button" class="person-btn away" (click)="store.personOpen.set(a.user)"
+                              [attr.aria-label]="'About ' + a.user.name + ', ' + a.cards + (a.cards === 1 ? ' card' : ' cards') + ', not here'"
+                              [title]="a.user.name + ': ' + a.cards + (a.cards === 1 ? ' card' : ' cards') + ', not here'"><app-avatar [user]="a.user" [size]="26" /></button>
+                    }
+                    @if (store.away().length > 6) { <span class="more">+{{ store.away().length - 6 }}</span> }
+                  </span>
+                }
               </div>
               @if (store.presence().length) {
-                <span class="presence-count">{{ store.presence().length }} here@if (store.watching().size) { · {{ store.watching().size }} watching }</span>
+                <span class="presence-count">{{ store.presence().length }} here@if (store.watching().size) { · {{ store.watching().size }} watching }@if (store.away().length) { · {{ store.away().length }} not here }</span>
               }
             </div>
           }
@@ -393,6 +404,16 @@ function readCardSize(): number {
                         [title]="u.name + (store.watching().has(u.id) ? ' (watching: no cards here yet)' : '')"><app-avatar [user]="u" [size]="26" /></button>
                   }
                   @if (store.presence().length > 6) { <span class="more">+{{ store.presence().length - 6 }}</span> }
+                  @if (store.away().length) {
+                    <span class="away-faces" role="group" aria-label="Wrote cards, not here">
+                      @for (a of store.away().slice(0, 4); track a.user.id) {
+                        <button type="button" class="person-btn away" (click)="store.personOpen.set(a.user)"
+                                [attr.aria-label]="'About ' + a.user.name + ', ' + a.cards + (a.cards === 1 ? ' card' : ' cards') + ', not here'"
+                                [title]="a.user.name + ': ' + a.cards + (a.cards === 1 ? ' card' : ' cards') + ', not here'"><app-avatar [user]="a.user" [size]="26" /></button>
+                      }
+                      @if (store.away().length > 4) { <span class="more">+{{ store.away().length - 4 }}</span> }
+                    </span>
+                  }
                 </div>
               }
             </div>

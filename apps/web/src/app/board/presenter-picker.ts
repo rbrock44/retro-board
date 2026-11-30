@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import type { UserDto } from '@retro/shared';
 import { Avatar } from '../shared/avatar';
 import { Modal } from '../shared/modal';
+import { AuthService } from '../core/auth.service';
 import { BoardStore } from './board.store';
 import { accept, pass, pickNext, type Rotation } from './presenter-rotation';
 import { Icon } from '../shared/icon';
@@ -20,7 +21,7 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
       @if (current(); as u) {
         <div class="presenter-pick">
           <app-avatar [user]="u" [size]="96" />
-          <p class="presenter-ask"><strong>{{ u.name }}</strong>, you're up! {{ columnTitle() ? 'Will you go over this column?' : 'Will you present next?' }}</p>
+          <p class="presenter-ask"><strong>{{ u.name }}</strong>@if (isAway(u)) { <span class="muted small">(not here)</span> }, you're up! {{ columnTitle() ? 'Will you go over this column?' : 'Will you present next?' }}</p>
           @if (skipped().length) {
             <p class="muted small skipped">Not right now:
               @for (m of skipped(); track m.id) {
@@ -33,7 +34,15 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
             <button type="button" class="btn ghost" (click)="notNow(u)" title="They can't right now (driving, away…). Ask someone else; they stay on the list for later">Not Right Now</button>
             <button type="button" class="btn primary" (click)="yes(u)" autofocus>Yes, I'll Go</button>
           </div>
-          <p class="muted small">{{ goneCount() }} of {{ members().length }} have gone this round</p>
+          <p class="muted small">{{ goneCount() }} of {{ members().length }} have gone this round
+            @if (goneCount() && !confirmFresh()) { · <button type="button" class="link-btn" (click)="confirmFresh.set(true)">Start Fresh</button> }</p>
+          @if (confirmFresh()) {
+            <div class="fresh-confirm stack-tight" role="alert">
+              <p class="small">Start a fresh round? Who has gone so far is forgotten, and everyone can be picked again.</p>
+              <div class="row"><button type="button" class="btn small primary" (click)="startFresh()">Start Fresh</button>
+                <button type="button" class="btn small ghost" (click)="confirmFresh.set(false)">Cancel</button></div>
+            </div>
+          }
         </div>
       } @else {
         <div class="presenter-pick">
@@ -57,6 +66,7 @@ const storageKey = (teamId: string) => `retro.presenters.${teamId}`;
 })
 export class PresenterPicker {
   private store = inject(BoardStore);
+  private auth = inject(AuthService);
   /** The column to go over; null picks who presents next on the board */
   readonly columnTitle = input<string | null>(null);
   readonly closed = output<void>();
@@ -96,13 +106,30 @@ export class PresenterPicker {
     this.current.set(this.members().find(x => x.id === m.id) ?? null);
   }
 
+  /** Start Fresh: asked first, then everyone is owed a turn again */
+  protected confirmFresh = signal(false);
+  protected startFresh() {
+    this.confirmFresh.set(false);
+    this.rotation.set({ done: [], passed: [] });
+    this.save();
+    this.next();
+  }
+
   protected askAgain() {
     this.rotation.update(r => ({ ...r, passed: [] }));
     this.next();
   }
 
+  /** Who's on the board now (Who's Here on): they're asked first; people who wrote cards but left come after */
+  private hereIds = computed(() => new Set(this.store.presence().map(u => u.id)));
+  protected isAway(u: UserDto) { return this.auth.on('presence') && !this.hereIds().has(u.id); }
+
   private next() {
-    const id = pickNext(this.memberIds(), this.rotation());
+    // people here who haven't gone (or passed) yet come first; once they're all done, everyone (the absent too)
+    const r = this.rotation();
+    const hereLeft = this.auth.on('presence')
+      ? this.memberIds().filter(id => this.hereIds().has(id) && !r.done.includes(id) && !r.passed.includes(id)) : [];
+    const id = hereLeft.length ? pickNext(hereLeft, r) : pickNext(this.memberIds(), r);
     this.current.set(this.members().find(m => m.id === id) ?? null);
   }
 

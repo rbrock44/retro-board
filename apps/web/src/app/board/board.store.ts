@@ -150,6 +150,13 @@ export class BoardStore {
     return [...out.values()];
   });
   /** Who's here but only watching: no named card on this board (yet). A viewer always is; anyone else stops at their first card */
+  /** People with named cards here who aren't on the board right now, with how many cards each (anonymous ones never count) */
+  readonly away = computed(() => {
+    const here = new Set(this.presence().map(u => u.id));
+    const counts = new Map<string, number>();
+    for (const c of this.cards()) if (!c.anonymous && c.author) counts.set(c.author.id, (counts.get(c.author.id) ?? 0) + 1);
+    return this.contributors().filter(u => !here.has(u.id)).map(u => ({ user: u, cards: counts.get(u.id) ?? 0 }));
+  });
   readonly watching = computed<ReadonlySet<string>>(() => {
     const added = new Set(this.contributors().map(u => u.id));
     return new Set(this.presence().filter(u => !added.has(u.id)).map(u => u.id));

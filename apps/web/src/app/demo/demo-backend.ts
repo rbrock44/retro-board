@@ -261,6 +261,7 @@ export class DemoBackend {
       mine: c.authorId === this.state.meId, status: c.status,
       likes: likes.length,
       liked: likes.some(v => v.userId === this.state.meId),
+      likedBy: likes.map(v => this.user(v.userId)?.name || 'Someone'),
       attachments: this.attachmentsFor(c.attachmentIds),
       reactions: this.reactionsFor('card', c.id),
       replies: this.state.replies.filter(r => r.cardId === c.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(r => this.replyDto(r)),

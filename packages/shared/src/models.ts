@@ -326,6 +326,8 @@ export interface CardDto {
   likes: number;
   /** Whether the viewer likes it */
   liked: boolean;
+  /** Who likes it, by name, in the order they liked it */
+  likedBy: string[];
   attachments: AttachmentDto[];
   reactions: ReactionSummary[];
   replies: ReplyDto[];

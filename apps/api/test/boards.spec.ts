@@ -196,6 +196,7 @@ describe('boards, columns and cards', () => {
 
     await member.client.post(`/api/cards/${x.id}/vote`);
     expect(await likesOf(member.client)).toMatchObject({ likes: 2, liked: true });
+    expect((await likesOf(owner.client)).likedBy).toEqual(['Owner', 'member person']);
 
     expect((await owner.client.del(`/api/cards/${x.id}/vote`)).status).toBe(200);
     expect((await owner.client.del(`/api/cards/${x.id}/vote`)).status).toBe(200);

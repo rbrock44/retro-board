@@ -3,7 +3,7 @@ import { applyEvent, boardTabTitle, groupLikes } from './board.store';
 
 const card = (id: string, extra: Partial<CardDto> = {}): CardDto => ({
   id, boardId: 'b', columnId: 'c1', parentId: null, groupTitle: null, position: 'a0', body: id, anonymous: false,
-  author: null, mine: false, status: 'none', likes: 0, liked: false, attachments: [], reactions: [], replies: [],
+  author: null, mine: false, status: 'none', likes: 0, liked: false, likedBy: [], attachments: [], reactions: [], replies: [],
   carriedFrom: null, createdAt: '', editedAt: null, ...extra,
 });
 

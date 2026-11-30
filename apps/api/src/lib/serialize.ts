@@ -79,7 +79,7 @@ export async function loadCards(db: Db, boardId: string, cardIds?: string[]): Pr
   const carriedMap = new Map(carried.map(c => [c.id, c]));
 
   const people = await usersById(db, [
-    ...cardRows.map(c => c.authorId), ...replyRows.map(r => r.authorId), ...reactionRows.map(r => r.userId),
+    ...cardRows.map(c => c.authorId), ...replyRows.map(r => r.authorId), ...reactionRows.map(r => r.userId), ...likeRows.map(v => v.userId),
   ]);
 
   return (viewerId: string) => cardRows.map(c => {
@@ -116,6 +116,7 @@ export async function loadCards(db: Db, boardId: string, cardIds?: string[]): Pr
       status: c.status,
       likes: cardLikes.length,
       liked: cardLikes.some(v => v.userId === viewerId),
+      likedBy: cardLikes.map(v => people.get(v.userId)?.name || 'Someone'),
       attachments: cardAttach.filter(a => a.cardId === c.id).map(attachmentDto),
       reactions: summarizeReactions(reactionRows.filter(x => x.targetType === 'card' && x.targetId === c.id), viewerId, people),
       replies: replyDtos,

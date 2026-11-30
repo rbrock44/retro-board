@@ -147,7 +147,8 @@ import { Icon } from '../shared/icon';
         }
       </div>
 
-      @if (auth.on('replies')) {
+      <!-- read only (an archived board, or a viewer) with no replies: nothing to open, so no bar -->
+      @if (auth.on('replies') && (canWrite() || card().replies.length)) {
         <!-- A wide bar, not a small icon, so opening replies doesn't take careful aim -->
         <button type="button" class="replies-toggle no-print" [class.open]="repliesOpen()" (click)="store.toggleReplies(card().id)"
                 [attr.aria-expanded]="repliesOpen()" [attr.aria-label]="repliesLabel()" [title]="repliesLabel()">

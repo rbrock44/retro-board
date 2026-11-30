@@ -474,6 +474,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .side-rail { flex: 0 0 auto; align-self: flex-start; display: flex; flex-direction: column; gap: 0.5rem;
   /* stacked, so each tip shows to the left of its button rather than over the next one */
   .add-column::after { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); } }
+.actions-glyph { display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .actions-btn { font-size: 1.05rem; font-weight: 700;
   &.on { border-style: solid; border-color: var(--accent); color: var(--accent); }
   .badge { position: absolute; top: -7px; right: -8px; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; border-radius: 999px;

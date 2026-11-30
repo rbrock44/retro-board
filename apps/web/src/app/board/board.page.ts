@@ -322,7 +322,9 @@ function readCardSize(): number {
                   <!-- Action Items, with the number still open; the popup grows out of this button and shrinks back into it -->
                   <button type="button" class="add-column actions-btn" [class.on]="sidebar()" (click)="toggleActions($any($event.currentTarget))"
                           [attr.aria-label]="'Action Items, ' + store.openActions().length + ' open'" [attr.aria-expanded]="sidebar()" data-tip="Action Items">
-                    A
+                    <!-- the same checklist as full screen's Action Items button -->
+                    <svg class="actions-glyph" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5" /></svg>
                     @if (store.openActions().length) { <span class="badge" aria-hidden="true">{{ store.openActions().length }}</span> }
                   </button>
                 }

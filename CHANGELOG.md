@@ -19,7 +19,7 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 
 ### On the board
 
-- Hover a reaction to see who gave it
+- Hover a reaction, or a card's 👍, to see who gave it
 - Each column has its own button to open or close all its replies, beside the one for the whole board
 - Minimize a group of cards down to its header; the board remembers it in your browser
 - A card with no likes shows just 👍, no 0, and a group with none leaves the count off

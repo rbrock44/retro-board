@@ -110,14 +110,6 @@ function readCardSize(): number {
               @for (st of statuses; track st) { @if (st !== 'carry_over' || auth.on('carryOver')) { <option [value]="st">{{ labels[st] }}</option> } }
             </select>
           </label>
-          <!-- this viewer's card size: bigger cards read easier; on a wide screen smaller ones sit two or three to a row -->
-          <label class="filter-field card-size hide-sm" title="Card size (just for you)">
-            <span class="sr-only">Card size</span>
-            <span class="size-glyph small" aria-hidden="true">A</span>
-            <input type="range" min="1" max="5" step="1" [value]="cardSize()" (input)="setCardSize(+$any($event.target).value)"
-                   aria-label="Card size" [attr.aria-valuetext]="cardSizeNames[cardSize() - 1]">
-            <span class="size-glyph large" aria-hidden="true">A</span>
-          </label>
           <label class="filter-field">Sort
             <select [ngModel]="store.sortChoice()" (ngModelChange)="store.setSort($event)">
               <!-- the board's own order, named for what it is; Custom once anyone rearranges cards -->
@@ -126,6 +118,14 @@ function readCardSize(): number {
               @if (store.arrangement() !== 'newest') { <option value="newest">Newest First</option> }
               @if (auth.on('likes')) { <option value="likes">Most Liked</option> }
             </select>
+          </label>
+          <!-- this viewer's card size: bigger cards read easier; on a wide screen smaller ones sit two or three to a row -->
+          <label class="filter-field card-size hide-sm" title="Card size (just for you)">
+            <span class="sr-only">Card size</span>
+            <span class="size-glyph small" aria-hidden="true">A</span>
+            <input type="range" min="1" max="5" step="1" [value]="cardSize()" (input)="setCardSize(+$any($event.target).value)"
+                   aria-label="Card size" [attr.aria-valuetext]="cardSizeNames[cardSize() - 1]">
+            <span class="size-glyph large" aria-hidden="true">A</span>
           </label>
           <!-- pick who presents next, for teams that go over the board without the full-screen view -->
           <span class="pick-presenter">

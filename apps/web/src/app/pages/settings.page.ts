@@ -43,9 +43,11 @@ import { PasswordReveal } from '../shared/password-reveal';
                                           (change)="setComposerStyle(o.value)"> <span><strong>{{ o.label }}</strong> <span class="muted small">{{ o.hint }}</span></span></label>
             }
           </fieldset>
-          <label class="check"><input type="checkbox" [checked]="me.prefs.replyBoxOpen !== false" (change)="setReplyBox($any($event.target).checked)">
-            Show the reply box as soon as a thread opens</label>
-          <p class="muted small">Off: it waits behind <strong>↩ Reply</strong> until you want it. Full screen always tucks it away.</p>
+          <label class="check"><input type="checkbox" [checked]="me.prefs.replyBoxOpen === false" (change)="setReplyBox(!$any($event.target).checked)">
+            Tuck the reply box behind a Reply button</label>
+          <p class="muted small">On: an open thread shows <strong>↩ Reply</strong>, and the box opens when you click it. Off: the
+            <strong>Write a reply…</strong> box is there as soon as a thread opens. Either way, Cancel folds it back to ↩ Reply.
+            Full screen always tucks it away.</p>
         </section>
 
         @if (me.guest) {

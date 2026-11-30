@@ -180,15 +180,15 @@ import { Icon } from '../shared/icon';
               <app-reply [reply]="r" [boardId]="boardId()" (replyTo)="replyingTo.set($event)" />
             }
             @if (canWrite()) {
-              @if (foldReply() && !writingReply() && !replyingTo()) {
-                <!-- full screen (replying is rare there) or Settings > Board says so: the box waits behind a small button -->
+              @if (!replyBoxShown()) {
+                <!-- folded: full screen (replying is rare there), Settings > Board says so, or the box was cancelled -->
                 <button type="button" class="reply-open" (click)="writingReply.set(true)"><app-icon name="reply" /> Reply</button>
               } @else {
                 @if (replyingTo(); as to) {
                   <p class="meta">Replying to {{ to.author?.name ?? 'reply' }} <button type="button" class="link-btn" (click)="replyingTo.set(null)">cancel</button></p>
                 }
                 <app-composer [boardId]="boardId()" placeholder="Write a reply…" submitLabel="Reply" (submitted)="sendReply($event)"
-                              [cancellable]="foldReply()" [autofocus]="foldReply()" (cancelled)="writingReply.set(false); replyingTo.set(null)" />
+                              [cancellable]="true" [autofocus]="foldReply() || writingReply() === true" (cancelled)="writingReply.set(false); replyingTo.set(null)" />
               }
             }
           </section>
@@ -206,9 +206,11 @@ export class Card {
   readonly nested = input(false);
   /** Full-screen column view: the reply box stays folded away behind "Reply" until wanted */
   readonly compactReply = input(false);
-  protected writingReply = signal(false);
-  /** The reply box starts folded: always in full screen, elsewhere when turned off in Settings > Board */
+  /** Opened with ↩ Reply (true) or closed with Cancel (false); null: as the setting says */
+  protected writingReply = signal<boolean | null>(null);
+  /** The reply box starts folded: always in full screen, elsewhere when Settings > Board says to tuck it away */
   protected foldReply = computed(() => this.compactReply() || this.auth.me()?.prefs.replyBoxOpen === false);
+  protected replyBoxShown = computed(() => !!this.replyingTo() || (this.writingReply() ?? !this.foldReply()));
 
   protected labels = CARD_STATUS_LABELS;
   protected statuses: CardStatus[] = CARD_STATUSES;
@@ -311,7 +313,8 @@ export class Card {
   async sendReply(r: ComposerResult) {
     await this.store.reply(this.card().id, r.body, this.replyingTo()?.id ?? null, r.attachmentIds);
     this.replyingTo.set(null);
-    this.writingReply.set(false);
+    // folded by default: fold again once sent; open by default: stay open for the next one
+    if (this.foldReply()) this.writingReply.set(null);
   }
 
   makeAction() {

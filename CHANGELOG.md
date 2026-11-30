@@ -30,12 +30,20 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - The team's name on a board opens its settings (for team admins)
 - A card size slider (just for you), and on wide screens two or three cards sit side by side in a column when
   there's room
+- Cards in wide columns pack together, so a tall card or group doesn't leave gaps beside the others
+- Full screen has Show, Sort and card size too, and a card there can be minimized to a small square on the left
+  (click it to bring the card back, or Show All for every one)
+- Archiving starts the fresh board with the team's Columns for New Boards, once the team picked some
+- A reply box always has Cancel; a setting tucks it behind ↩ Reply for those who prefer it
+- Fixed: checkboxes did nothing in full screen, so action items couldn't be marked done there
 
 ### Action items
 
 - Each one can have a description and a progress log: what was done and the day it was done, then Mark Done
 - Sorted by due date, soonest first, with done items below the open ones
 - A round check that shows its ✓ on hover, a "done" tag, and a note confirming the change
+- A notes field right under each title
+- Done during a board, an item stays on it (struck through) until the board is archived
 
 ### Teams
 
@@ -47,10 +55,14 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - A private board's copied link can skip its password: it carries a key, not the password, and stops working when
   the password changes
 - Making a board private, or visible again, asks first
+- A team's current board can't be made private, so a team never ends up with two current boards
+- Each person can pick card colors for themselves (each person's or the column's), or follow the team
+- The team page has an address per tab: /teams/…/boards, /actions, /members and /settings
 
 ### On phones
 
 - A ＋ button at the bottom of the board adds a card to the column you're looking at
+- Action Items (with its count), Archive and Settings are icons at the right of the board's tools
 - Menus and dialogs open as sheets from the bottom of the screen, within reach of your thumb
 - Column buttons are one ⋯ menu with names, instead of three bare icons
 - The top bar tucks away as you scroll down and comes back when you scroll up; the demo banner and board buttons

@@ -372,6 +372,13 @@ function readCardSize(): number {
                     <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
                     <path d="M17 4.5h4.5V9M21.5 4.5l-5 5M17 14.5h4.5V19M21.5 19l-3-3" /></svg>
                 </button>
+                <!-- minimized cards (the squares on the left) all come back at once; minimizing is one card at a time -->
+                <button type="button" class="icon-btn restore-all" (click)="restoreAll()" [disabled]="!miniCards().length"
+                        [attr.aria-label]="'Show all minimized cards (' + miniCards().length + ')'"
+                        [title]="miniCards().length ? 'Show all ' + miniCards().length + ' minimized cards' : 'No cards minimized'">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+                  @if (miniCards().length) { <span class="tool-badge" aria-hidden="true">{{ miniCards().length }}</span> }
+                </button>
                 @if (presenter(); as p) {
                   @if (p.columnId === fc.col.id) {
                     <span class="presenter-chip" title="Going over this column"><app-avatar [user]="p.user" [size]="22" /> {{ p.user.name }}</span>
@@ -418,12 +425,34 @@ function readCardSize(): number {
           <div class="focus-body">
             @if (focused(); as fc) {
               @if (fc.col.description) { <p class="col-desc">{{ fc.col.description }}</p> }
+              <div class="focus-main">
+              @if (miniCards().length) {
+                <!-- minimized cards: small squares (like Add column and Action Items on the board); a click brings one back -->
+                <div class="mini-rail no-print" role="group" aria-label="Minimized cards">
+                  @for (card of miniCards(); track card.id) {
+                    <button type="button" class="add-column mini-card" (click)="restoreCard(card.id)"
+                            [attr.aria-label]="'Show card: ' + snippet(card.body)" [attr.data-tip]="snippet(card.body)">
+                      @if (card.author) { <app-avatar [user]="card.author" [size]="24" /> } @else { ? }
+                    </button>
+                  }
+                </div>
+              }
               <div class="focus-cards" appMasonry [style.--card-min.px]="cardSizes[cardSize() - 1].min + 10" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
                 @for (card of fc.cards; track card.id) {
-                  <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" />
+                  @if (!minimized().has(card.id)) {
+                    <div class="focus-card">
+                      <button type="button" class="icon-btn small minimize-card no-print" (click)="minimizeCard(card.id)"
+                              aria-label="Minimize this card" title="Minimize: tuck it into a square on the left"><app-icon name="minus" /></button>
+                      <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" />
+                    </div>
+                  }
                 } @empty {
                   <p class="empty-col">No cards yet</p>
                 }
+                @if (fc.cards.length && miniCards().length === fc.cards.length) {
+                  <p class="empty-col">Every card is minimized. Click a square on the left, or Show All, to bring them back.</p>
+                }
+              </div>
               </div>
             } @else {
               <div class="focus-actions">
@@ -715,6 +744,21 @@ export class BoardPage implements OnDestroy {
   }
 
   private shades = inject(PersonShades);
+
+  /** Full screen: cards this viewer minimized to squares, one at a time; all come back with one button */
+  protected minimized = signal<ReadonlySet<string>>(new Set());
+  protected miniCards = computed(() => (this.focused()?.cards ?? []).filter(c => this.minimized().has(c.id)));
+  protected minimizeCard(id: string) { this.minimized.update(s => new Set([...s, id])); }
+  protected restoreCard(id: string) { this.minimized.update(s => new Set([...s].filter(x => x !== id))); }
+  protected restoreAll() {
+    const shown = new Set(this.miniCards().map(c => c.id));
+    this.minimized.update(s => new Set([...s].filter(x => !shown.has(x))));
+  }
+  /** A card's first words, for its square's tip */
+  protected snippet(body: string) {
+    const text = body.replace(/[*_`#>~\[\]()!]/g, '').replace(/\s+/g, ' ').trim();
+    return text.length > 60 ? text.slice(0, 57) + '…' : text || 'A card';
+  }
   /** Cards in their column's color: this person's choice (Settings > Board) if they made one, else the team's */
   protected byColumn = computed(() => (this.auth.me()?.prefs.cardColors ?? this.store.board()?.settings.cardColors) === 'column');
 

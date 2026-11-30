@@ -163,12 +163,6 @@ function readCardSize(): number {
             <button type="button" class="btn ghost hide-sm" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()">
               Action Items ({{ store.openActions().length }})
             </button>
-            <!-- phones: the icon, with the number still open on it -->
-            <button type="button" class="icon-btn show-sm tool-icon" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()"
-                    [attr.aria-label]="'Action Items, ' + store.openActions().length + ' open'" data-tip="Action Items">
-              <app-icon name="list-checks" />
-              @if (store.openActions().length) { <span class="tool-badge" aria-hidden="true">{{ store.openActions().length }}</span> }
-            </button>
           }
           @if (s.board.status !== 'open' && auth.on('export') && s.permissions.role === 'admin') {
           <span class="menu-wrap" (clickOutside)="exportOpen.set(false)">
@@ -186,13 +180,23 @@ function readCardSize(): number {
             <button type="button" class="btn primary hide-sm" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive<span class="hide-sm"> Board</span></span></button>
           }
           @if (perm().canFacilitate) { <button type="button" class="btn hide-sm" data-tour="board-settings" (click)="openSettings()"><app-icon name="settings" /><span><span class="hide-sm">Board </span>Settings</span></button> }
-          <!-- phones: Archive and Settings as icons, so the tools fit on one line (press and hold names them) -->
-          @if (perm().canFacilitate) {
-            @if (s.board.status === 'open') {
-              <button type="button" class="icon-btn show-sm tool-icon" data-tour="archive" (click)="openArchive()" aria-label="Archive Board" data-tip="Archive Board"><app-icon name="archive" /></button>
+          <!-- phones: Action Items (with the number still open), Archive and Settings as icons at the right end, so the
+               tools fit on one line (press and hold names them) -->
+          <span class="tool-icons show-sm">
+            @if (auth.on('actions')) {
+              <button type="button" class="icon-btn tool-icon" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()"
+                      [attr.aria-label]="'Action Items, ' + store.openActions().length + ' open'" data-tip="Action Items">
+                <app-icon name="list-checks" />
+                @if (store.openActions().length) { <span class="tool-badge" aria-hidden="true">{{ store.openActions().length }}</span> }
+              </button>
             }
-            <button type="button" class="icon-btn show-sm tool-icon" data-tour="board-settings" (click)="openSettings()" aria-label="Board Settings" data-tip="Board Settings"><app-icon name="settings" /></button>
-          }
+            @if (perm().canFacilitate) {
+              @if (s.board.status === 'open') {
+                <button type="button" class="icon-btn tool-icon" data-tour="archive" (click)="openArchive()" aria-label="Archive Board" data-tip="Archive Board"><app-icon name="archive" /></button>
+              }
+              <button type="button" class="icon-btn tool-icon" data-tour="board-settings" (click)="openSettings()" aria-label="Board Settings" data-tip="Board Settings"><app-icon name="settings" /></button>
+            }
+          </span>
         </div>
 
         @if (store.arrangeMode()) {

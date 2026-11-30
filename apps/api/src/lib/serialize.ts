@@ -132,7 +132,7 @@ export async function loadActions(db: Db, where: SQL | undefined): Promise<Actio
     .leftJoin(boards, eq(boards.id, actionItems.boardId))
     .where(where)
     .orderBy(actionItems.createdAt);
-  const owners = await usersById(db, rows.map(r => r.a.ownerId));
+  const owners = await usersById(db, rows.flatMap(r => [r.a.ownerId, ...(r.a.progress ?? []).map(p => p.authorId)]));
   return rows.map(({ a, boardTitle }) => {
     const owner = a.ownerId ? owners.get(a.ownerId) : undefined;
     return {
@@ -147,6 +147,11 @@ export async function loadActions(db: Db, where: SQL | undefined): Promise<Actio
       status: a.status,
       createdAt: a.createdAt.toISOString(),
       completedAt: iso(a.completedAt),
+      description: a.description ?? null,
+      progress: (a.progress ?? []).map(p => {
+        const author = p.authorId ? owners.get(p.authorId) : undefined;
+        return { id: p.id, body: p.body, doneOn: p.doneOn, author: author ? toUserDto(author) : null, createdAt: p.createdAt };
+      }),
     };
   });
 }

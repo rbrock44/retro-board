@@ -1,6 +1,6 @@
 import {
   BUILT_IN_TEMPLATES, CURRENT_BOARD_TITLE, DEFAULT_BOARD_SETTINGS, positionAfter,
-  type ActionStatus, type AttachmentDto, type BoardSettings, type BoardStatus, type CardStatus, type ColumnDto,
+  type ActionProgressEntry, type ActionStatus, type AttachmentDto, type BoardSettings, type BoardStatus, type CardStatus, type ColumnDto,
   type InstanceSettings, type InviteDto, type TeamRole, type TeamSettings, type TemplateDto, type UserDto, type UserPrefs,
 } from '@retro/shared';
 import { DEMO_GIFS, PARTY_GIF } from './demo-gifs';
@@ -42,6 +42,7 @@ export interface DemoState {
   actions: {
     id: string; teamId: string; boardId: string | null; cardId: string | null; title: string; ownerId: string | null;
     dueDate: string | null; status: ActionStatus; createdAt: string; completedAt: string | null;
+    description?: string | null; progress?: ActionProgressEntry[];
   }[];
   /** How many cards the pretend teammates have added, so the live demo doesn't fill up forever */
   botCards: number;

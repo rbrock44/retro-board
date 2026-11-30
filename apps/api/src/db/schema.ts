@@ -3,7 +3,7 @@ import {
   boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import type {
-  ActionStatus, AttachmentKind, BoardSettings, BoardStatus, CardStatus, ColumnSpec, InstanceRole, TeamRole,
+  ActionProgressEntry, ActionStatus, AttachmentKind, BoardSettings, BoardStatus, CardStatus, ColumnSpec, InstanceRole, TeamRole,
   TeamSettings, UserPrefs,
 } from '@retro/shared';
 
@@ -215,6 +215,8 @@ export const actionItems = pgTable('action_items', {
   createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: createdAt(),
   completedAt: timestamp('completed_at', { withTimezone: true }),
+  description: text('description'),
+  progress: jsonb('progress').$type<ActionProgressEntry[]>().notNull().default(sql`'[]'::jsonb`),
 }, t => [index('action_items_team_idx').on(t.teamId, t.status)]);
 
 export type User = typeof users.$inferSelect;

@@ -1,7 +1,8 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import type { ActionItemDto, UserDto } from '@retro/shared';
+import type { ActionItemDto, ActionProgressDto, UserDto } from '@retro/shared';
+import { AuthService } from '../core/auth.service';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { Avatar } from './avatar';
@@ -45,7 +46,49 @@ import { Icon } from './icon';
               @if (showBoard() && a.boardId) { <a [routerLink]="['/boards', a.boardId]">{{ a.boardTitle }}</a> }
               @if (overdue(a)) { <span class="tag danger">overdue</span> }
               @if (a.status === 'done') { <span class="tag done-tag">done</span> }
+              <button type="button" class="link-btn details-toggle" (click)="toggleOpen(a.id)" [attr.aria-expanded]="isOpen(a.id)">
+                {{ isOpen(a.id) ? 'Hide details' : 'Details' }}@if (a.progress.length) { · {{ a.progress.length }} {{ a.progress.length === 1 ? 'update' : 'updates' }}}</button>
             </div>
+            @if (a.description && !isOpen(a.id)) { <p class="muted small action-desc">{{ a.description }}</p> }
+
+            <!-- details: what it's about, then what's been done and when, then done -->
+            @if (isOpen(a.id)) {
+              <div class="action-details stack-tight">
+                @if (canEdit()) {
+                  <label class="small">Description
+                    <textarea rows="2" [value]="a.description ?? ''" (change)="setDescription(a, $event)" maxlength="4000"
+                              placeholder="What this is about, and what done looks like"></textarea></label>
+                } @else if (a.description) {
+                  <p class="action-desc-full">{{ a.description }}</p>
+                }
+                <div class="small strong-label">Progress</div>
+                @if (a.progress.length) {
+                  <ol class="progress-log">
+                    @for (p of a.progress; track p.id) {
+                      <li>
+                        <time class="progress-date" [attr.datetime]="p.doneOn">{{ day(p.doneOn) }}</time>
+                        <span class="grow">{{ p.body }} @if (p.author) { <span class="muted small">· {{ p.author.name }}</span> }</span>
+                        @if (canEdit() && p.author?.id === auth.me()?.id) {
+                          <button type="button" class="icon-btn small" (click)="removeProgress(a, p)" [attr.aria-label]="'Remove ' + p.body" title="Remove this update"><app-icon name="x" /></button>
+                        }
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <p class="muted small">Nothing logged yet.</p>
+                }
+                @if (canEdit()) {
+                  <form class="row wrap progress-add" (ngSubmit)="addProgress(a, $any($event.target))">
+                    <input type="date" name="doneOn" [value]="today()" aria-label="When it was done" required>
+                    <input name="body" class="grow" placeholder="What you did…" maxlength="2000" aria-label="What was done" required>
+                    <button type="submit" class="btn small">Log It</button>
+                  </form>
+                  @if (a.status !== 'done') {
+                    <div><button type="button" class="btn primary small" (click)="toggle(a)"><app-icon name="check" /> Mark Done</button></div>
+                  }
+                }
+              </div>
+            }
           </div>
           @if (canEdit()) { <button class="icon-btn" type="button" (click)="remove(a)" [attr.aria-label]="'Delete ' + a.title"><app-icon name="trash" /></button> }
         </li>
@@ -58,6 +101,43 @@ import { Icon } from './icon';
 export class ActionList {
   private api = inject(Api);
   private toast = inject(ToastService);
+  protected auth = inject(AuthService);
+
+  /** Items showing their details (this viewer only) */
+  private open = signal<ReadonlySet<string>>(new Set());
+  protected isOpen(id: string) { return this.open().has(id); }
+  protected toggleOpen(id: string) {
+    const next = new Set(this.open());
+    if (!next.delete(id)) next.add(id);
+    this.open.set(next);
+  }
+  /** Today in this browser's time zone, as YYYY-MM-DD */
+  protected today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  protected day(iso: string) {
+    return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date().getFullYear() === +iso.slice(0, 4) ? undefined : 'numeric' });
+  }
+
+  setDescription(a: ActionItemDto, e: Event) {
+    const description = (e.target as HTMLTextAreaElement).value.trim() || null;
+    if (description !== a.description) return this.run(this.api.patch(`/api/actions/${a.id}`, { description }));
+    return undefined;
+  }
+
+  async addProgress(a: ActionItemDto, form: HTMLFormElement) {
+    const data = new FormData(form);
+    const body = String(data.get('body') ?? '').trim();
+    if (!body) return;
+    if (await this.run(this.api.post(`/api/actions/${a.id}/progress`, { body, doneOn: String(data.get('doneOn') || '') || undefined }))) {
+      (form.elements.namedItem('body') as HTMLInputElement).value = '';
+    }
+  }
+
+  removeProgress(a: ActionItemDto, p: ActionProgressDto) {
+    return this.run(this.api.delete(`/api/actions/${a.id}/progress/${p.id}`));
+  }
 
   readonly actions = input.required<ActionItemDto[]>();
   readonly members = input<UserDto[]>([]);

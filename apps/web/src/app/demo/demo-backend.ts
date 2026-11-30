@@ -271,6 +271,8 @@ export class DemoBackend {
       id: a.id, teamId: a.teamId, boardId: a.boardId, cardId: a.cardId, title: a.title, owner: this.user(a.ownerId),
       dueDate: a.dueDate, status: a.status, createdAt: a.createdAt, completedAt: a.completedAt,
       boardTitle: a.boardId ? this.state.boards.find(b => b.id === a.boardId)?.title ?? null : null,
+      description: a.description ?? null,
+      progress: (a.progress ?? []).map(p => ({ id: p.id, body: p.body, doneOn: p.doneOn, author: this.user(p.authorId), createdAt: p.createdAt })),
     };
   }
 
@@ -1095,6 +1097,27 @@ export class DemoBackend {
       if (b.ownerId !== undefined) a.ownerId = b.ownerId;
       if (b.dueDate !== undefined) a.dueDate = b.dueDate;
       if (b.status && b.status !== a.status) { a.status = b.status; a.completedAt = b.status === 'done' ? nowIso() : null; }
+      if (b.description !== undefined) a.description = String(b.description ?? '').trim().slice(0, 4000) || null;
+      this.emitAction(a);
+      return this.actionDto(a);
+    }],
+    ['POST', /^\/api\/actions\/([^/]+)\/progress$/, ([id], b) => {
+      const a = this.state.actions.find(x => x.id === id) ?? notFound('Action');
+      this.requireTeam(a.teamId, 'member');
+      const body = String(b.body ?? '').trim().slice(0, 2000);
+      if (!body) fail(400, 'Say what was done');
+      const doneOn = /^\d{4}-\d{2}-\d{2}$/.test(b.doneOn ?? '') ? b.doneOn : nowIso().slice(0, 10);
+      a.progress = [...(a.progress ?? []), { id: newId(), body, doneOn, authorId: this.state.meId, createdAt: nowIso() }]
+        .sort((x, y) => x.doneOn.localeCompare(y.doneOn) || x.createdAt.localeCompare(y.createdAt));
+      this.emitAction(a);
+      return this.actionDto(a);
+    }],
+    ['DELETE', /^\/api\/actions\/([^/]+)\/progress\/([^/]+)$/, ([id, entryId]) => {
+      const a = this.state.actions.find(x => x.id === id) ?? notFound('Action');
+      this.requireTeam(a.teamId, 'member');
+      const entry = (a.progress ?? []).find(p => p.id === entryId) ?? notFound('Progress entry');
+      if (entry.authorId !== this.state.meId) this.requireTeam(a.teamId, 'admin');
+      a.progress = (a.progress ?? []).filter(p => p.id !== entryId);
       this.emitAction(a);
       return this.actionDto(a);
     }],

@@ -336,7 +336,24 @@ export interface ActionItemDto {
   status: ActionStatus;
   createdAt: string;
   completedAt: string | null;
+  /** What the item is about, in more words than its title */
+  description: string | null;
+  /** What's been done on it so far, in the order it happened */
+  progress: ActionProgressDto[];
 }
+
+/** One entry in an action item's progress: what was done, and the day it was done */
+export interface ActionProgressDto {
+  id: string;
+  body: string;
+  /** YYYY-MM-DD */
+  doneOn: string;
+  author: UserDto | null;
+  createdAt: string;
+}
+
+/** As kept on the action item */
+export interface ActionProgressEntry { id: string; body: string; doneOn: string; authorId: string | null; createdAt: string }
 
 export interface BoardPermissions {
   role: TeamRole;

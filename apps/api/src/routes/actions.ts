@@ -84,6 +84,7 @@ export async function actionRoutes(app: FastifyInstance, ctx: Ctx) {
       ownerId: zId.nullable().optional(),
       dueDate: zDue.optional(),
       status: z.enum(['open', 'done']).optional(),
+      description: z.string().trim().max(4000).nullable().optional(),
     }), req.body);
     await checkOwner(a.teamId, body.ownerId, privateBoard);
     const status = body.status ?? a.status;
@@ -93,7 +94,40 @@ export async function actionRoutes(app: FastifyInstance, ctx: Ctx) {
       dueDate: body.dueDate !== undefined ? body.dueDate : a.dueDate,
       status,
       completedAt: status === 'done' ? a.completedAt ?? new Date() : null,
+      description: body.description !== undefined ? body.description || null : a.description,
     }).where(eq(actionItems.id, a.id));
+    await broadcastAction(ctx, a.teamId, a.id);
+    return (await loadActions(db, eq(actionItems.id, a.id)))[0];
+  });
+
+  /** Logs progress: what was done, and the day (today unless given). Kept in the order it happened */
+  app.post('/api/actions/:actionId/progress', async req => {
+    const user = requireUser(req);
+    const [a] = await db.select().from(actionItems).where(eq(actionItems.id, (req.params as { actionId: string }).actionId));
+    if (!a) throw notFound('Action item');
+    await requireActions(user, a.teamId, a.boardId);
+    const body = parse(z.object({
+      body: z.string().trim().min(1, 'Say what was done').max(2000),
+      doneOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'use YYYY-MM-DD').optional(),
+    }), req.body);
+    const entry = { id: newId(), body: body.body, doneOn: body.doneOn ?? new Date().toISOString().slice(0, 10), authorId: user.id, createdAt: new Date().toISOString() };
+    const progress = [...(a.progress ?? []), entry].sort((x, y) => x.doneOn.localeCompare(y.doneOn) || x.createdAt.localeCompare(y.createdAt));
+    await db.update(actionItems).set({ progress }).where(eq(actionItems.id, a.id));
+    await broadcastAction(ctx, a.teamId, a.id);
+    return (await loadActions(db, eq(actionItems.id, a.id)))[0];
+  });
+
+  /** Takes a progress entry back out: whoever wrote it, or a team admin */
+  app.delete('/api/actions/:actionId/progress/:entryId', async req => {
+    const user = requireUser(req);
+    const { actionId, entryId } = req.params as { actionId: string; entryId: string };
+    const [a] = await db.select().from(actionItems).where(eq(actionItems.id, actionId));
+    if (!a) throw notFound('Action item');
+    await requireActions(user, a.teamId, a.boardId);
+    const entry = (a.progress ?? []).find(p => p.id === entryId);
+    if (!entry) throw notFound('Progress entry');
+    if (entry.authorId !== user.id) await requireTeam(db, user, a.teamId, 'admin');
+    await db.update(actionItems).set({ progress: a.progress.filter(p => p.id !== entryId) }).where(eq(actionItems.id, a.id));
     await broadcastAction(ctx, a.teamId, a.id);
     return (await loadActions(db, eq(actionItems.id, a.id)))[0];
   });

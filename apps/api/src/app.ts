@@ -131,8 +131,9 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
   if (opts.realtime !== false) {
     hubRef.current = createHub(app.server, ctx.db, async boardId => {
       if (!(await featureOn(ctx, 'presence'))) return false;
-      const [b] = await ctx.db.select({ settings: boards.settings }).from(boards).where(eq(boards.id, boardId));
-      return !offForTeam(b?.settings, 'presence');
+      // a socket can leave as the server shuts down: no database then, and nobody left to tell
+      const [b] = await ctx.db.select({ settings: boards.settings }).from(boards).where(eq(boards.id, boardId)).catch(() => [null]);
+      return !!b && !offForTeam(b.settings, 'presence');
     }, config.sessionSecret);
   }
 

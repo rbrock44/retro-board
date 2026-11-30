@@ -124,7 +124,7 @@ export function createHub(server: HttpServer, db: Db, presenceOn: (boardId: stri
 
     socket.on('disconnecting', () => {
       const boards = [...data.boards];
-      setTimeout(() => boards.forEach(b => void presence(b)), 0);
+      setTimeout(() => boards.forEach(b => void presence(b).catch(() => {})), 0);
     });
   });
 

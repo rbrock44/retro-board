@@ -22,7 +22,7 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - Hover a reaction to see who gave it
 - Each column has its own button to open or close all its replies, beside the one for the whole board
 - Minimize a group of cards down to its header; the board remembers it in your browser
-- Cards and groups with no likes show just 👍, no 0
+- A card with no likes shows just 👍, no 0, and a group with none leaves the count off
 - On an archived board, cards with no replies no longer show an empty replies bar
 - Pick a Presenter needs two or more people with named cards, and buttons that can't be used look it
 - "Who's here" shows a guest's name as soon as they give it

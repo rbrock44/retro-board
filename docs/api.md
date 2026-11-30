@@ -114,7 +114,7 @@ Lost both the password and that browser: `./launch.sh unlock <team>` on the serv
 |---|---|---|
 | PATCH | `/api/actions/:actionId` | `title?, ownerId?, dueDate?, status?: open\|done, description?: string \| null` |
 | POST | `/api/actions/:actionId/progress` | `body, doneOn?` (YYYY-MM-DD, default today): logs what was done; entries sort by `doneOn` |
-| DELETE | `/api/actions/:actionId/progress/:entryId` | | Its author, or a team admin |
+| DELETE | `/api/actions/:actionId/progress/:entryId` | Its author, or a team admin |
 | DELETE | `/api/actions/:actionId` | |
 
 ## Media

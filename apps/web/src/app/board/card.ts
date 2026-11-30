@@ -96,7 +96,7 @@ import { Icon } from '../shared/icon';
           <button type="button" class="likes" [class.on]="card().liked" [attr.aria-pressed]="card().liked"
                   [attr.aria-label]="(card().liked ? 'Unlike' : 'Like') + ' (' + likesLabel() + ')'"
                   [title]="card().liked ? 'You like this. Click to unlike' : 'Like this card'"
-                  (click)="store.toggleLike(card())">👍 {{ card().likes }}</button>
+                  (click)="store.toggleLike(card())">👍@if (card().likes) { {{ card().likes }}}</button>
         } @else if (card().likes) {
           <span class="likes" [class.on]="card().liked" [title]="likesLabel()">👍 {{ card().likes }}</span>
         }

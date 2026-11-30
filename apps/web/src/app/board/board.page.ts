@@ -230,9 +230,9 @@ const FOCUS_ACTIONS = '__actions__';
                             [attr.aria-label]="(colOpen ? 'Close replies in ' : 'Open replies in ') + col.title"
                             [title]="!colIds.length ? 'No replies in this column yet' : colOpen ? 'Close replies in just this column' : 'Open replies in just this column'">
                       @if (colOpen) {
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 11l5-5 5 5M7 18l5-5 5 5" /></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-5 5 5M7 18l5-5 5 5" /></svg>
                       } @else {
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 6l5 5 5-5M7 13l5 5 5-5" /></svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l5 5 5-5M7 13l5 5 5-5" /></svg>
                       }
                     </button>
                   }
@@ -255,7 +255,7 @@ const FOCUS_ACTIONS = '__actions__';
                         @if (auth.on('replies') && colReplyIds(col.id).length) {
                           @let colOpen = repliesOpen(colReplyIds(col.id));
                           <button type="button" role="menuitem" (click)="store.setReplies(colReplyIds(col.id), !colOpen)">
-                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path [attr.d]="colOpen ? 'M7 11l5-5 5 5M7 18l5-5 5 5' : 'M7 6l5 5 5-5M7 13l5 5 5-5'" /></svg>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="colOpen ? 'M7 11l5-5 5 5M7 18l5-5 5 5' : 'M7 6l5 5 5-5M7 13l5 5 5-5'" /></svg>
                             {{ colOpen ? 'Close Replies in This Column' : 'Open Replies in This Column' }}</button>
                         }
                         <button type="button" role="menuitem" (click)="focusColumn.set(col.id)"><app-icon name="maximize" /> Full Screen</button>

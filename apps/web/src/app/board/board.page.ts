@@ -134,8 +134,8 @@ const FOCUS_ACTIONS = '__actions__';
             <span class="reply-all">
               @let allOpen = boardReplyIds().length > 0 && !closedReplyIds().length;
               <button type="button" class="icon-btn" (click)="setAllReplies(!allOpen)" [disabled]="!boardReplyIds().length"
-                      [attr.aria-label]="allOpen ? 'Close all replies' : 'Open all replies'"
-                      [title]="!boardReplyIds().length ? 'No replies on this board yet' : allOpen ? 'Close all replies' : 'Open all replies'">
+                      [attr.aria-label]="allOpen ? 'Close all replies on the board' : 'Open all replies on the board'"
+                      [title]="!boardReplyIds().length ? 'No replies on this board yet' : allOpen ? 'Close all replies (every column)' : 'Open all replies (every column)'">
                 @if (allOpen) {
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11l5-5 5 5M7 18l5-5 5 5" /></svg>
                 } @else {
@@ -223,6 +223,19 @@ const FOCUS_ACTIONS = '__actions__';
                             [attr.aria-pressed]="store.arrangeMode()" aria-label="Arrange Mode" (click)="store.arrangeMode.set(!store.arrangeMode())"
                             [title]="store.arrangeMode() ? 'Arrange Mode is on. Click to lock the cards again (A)' : 'Arrange Mode: drag cards to move' + (auth.on('groups') ? ' or group' : '') + ' them (A)'"><app-icon name="move" /></button>
                   }
+                  @if (auth.on('replies')) {
+                    @let colIds = colReplyIds(col.id);
+                    @let colOpen = repliesOpen(colIds);
+                    <button type="button" class="icon-btn small no-print hide-sm" (click)="store.setReplies(colIds, !colOpen)" [disabled]="!colIds.length"
+                            [attr.aria-label]="(colOpen ? 'Close replies in ' : 'Open replies in ') + col.title"
+                            [title]="!colIds.length ? 'No replies in this column yet' : colOpen ? 'Close replies in just this column' : 'Open replies in just this column'">
+                      @if (colOpen) {
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 11l5-5 5 5M7 18l5-5 5 5" /></svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 6l5 5 5-5M7 13l5 5 5-5" /></svg>
+                      }
+                    </button>
+                  }
                   <button type="button" class="icon-btn small no-print hide-sm" (click)="focusColumn.set(col.id)"
                           [attr.aria-label]="'Focus on ' + col.title" title="Focus on this column (full screen)"><app-icon name="maximize" /></button>
                   @if (perm().canFacilitate) {
@@ -238,6 +251,12 @@ const FOCUS_ACTIONS = '__actions__';
                         @if (perm().canArrange) {
                           <button type="button" role="menuitem" (click)="store.arrangeMode.set(!store.arrangeMode())"><app-icon name="move" />
                             {{ store.arrangeMode() ? 'Lock the Cards Again' : 'Arrange Cards' }}</button>
+                        }
+                        @if (auth.on('replies') && colReplyIds(col.id).length) {
+                          @let colOpen = repliesOpen(colReplyIds(col.id));
+                          <button type="button" role="menuitem" (click)="store.setReplies(colReplyIds(col.id), !colOpen)">
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path [attr.d]="colOpen ? 'M7 11l5-5 5 5M7 18l5-5 5 5' : 'M7 6l5 5 5-5M7 13l5 5 5-5'" /></svg>
+                            {{ colOpen ? 'Close Replies in This Column' : 'Open Replies in This Column' }}</button>
                         }
                         <button type="button" role="menuitem" (click)="focusColumn.set(col.id)"><app-icon name="maximize" /> Full Screen</button>
                         @if (perm().canFacilitate) {
@@ -340,8 +359,8 @@ const FOCUS_ACTIONS = '__actions__';
                 @if (auth.on('replies')) {
                   <button type="button" class="icon-btn" (click)="toggleFocusReplies()" [disabled]="!focusReplyIds().length"
                           [attr.aria-pressed]="focusRepliesOpen()"
-                          [attr.aria-label]="focusRepliesOpen() ? 'Close all replies' : 'Open all replies'"
-                          [title]="!focusReplyIds().length ? 'No replies in this column yet' : focusRepliesOpen() ? 'Close all replies' : 'Open all replies'">
+                          [attr.aria-label]="focusRepliesOpen() ? 'Close replies in this column' : 'Open replies in this column'"
+                          [title]="!focusReplyIds().length ? 'No replies in this column yet' : focusRepliesOpen() ? 'Close replies in just this column' : 'Open replies in just this column'">
                     @if (focusRepliesOpen()) {
                       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11l5-5 5 5M7 18l5-5 5 5" /></svg>
                     } @else {
@@ -707,18 +726,21 @@ export class BoardPage implements OnDestroy {
   /** Picking at random takes at least two people who added a named card */
   protected canPick = computed(() => this.store.contributors().length > 1);
   protected readonly pickHint = 'Needs two or more people with named cards on this board';
-  /** Cards in the focused column, grouped ones too, that have replies to open */
-  protected focusReplyIds = computed(() => {
-    const f = this.focused();
-    if (!f) return [];
+  /** Cards in a column, grouped ones too, that have replies to open */
+  protected colReplyIds(columnId: string): string[] {
     const kids = this.store.childrenOf();
-    return f.cards.flatMap(c => [c, ...(kids.get(c.id) ?? [])]).filter(c => c.replies.length).map(c => c.id);
-  });
-  protected focusRepliesOpen = computed(() => {
-    const ids = this.focusReplyIds();
+    return (this.store.columnCards().get(columnId) ?? []).flatMap(c => [c, ...(kids.get(c.id) ?? [])]).filter(c => c.replies.length).map(c => c.id);
+  }
+  /** Every one of these threads is open */
+  protected repliesOpen(ids: string[]): boolean {
     const open = this.store.openReplies();
     return ids.length > 0 && ids.every(id => open.has(id));
+  }
+  protected focusReplyIds = computed(() => {
+    const f = this.focused();
+    return f ? this.colReplyIds(f.col.id) : [];
   });
+  protected focusRepliesOpen = computed(() => this.repliesOpen(this.focusReplyIds()));
 
   /** Every card on the board with replies, and the ones whose thread is closed */
   protected boardReplyIds = computed(() => this.store.cards().filter(c => c.replies.length).map(c => c.id));

@@ -21,8 +21,12 @@ import { Icon } from './icon';
     <ul class="action-list">
       @for (a of sorted(); track a.id) {
         <li [class.done]="a.status === 'done'">
-          <input type="checkbox" [checked]="a.status === 'done'" [disabled]="!canEdit()" (change)="toggle(a)"
-                 [attr.aria-label]="'Mark ' + a.title + (a.status === 'done' ? ' open' : ' done')">
+          <!-- a round check: shows its ✓ on hover, so it reads as "mark done" before it's clicked -->
+          <label class="done-check" [title]="!canEdit() ? (a.status === 'done' ? 'Done' : 'Open') : a.status === 'done' ? 'Done. Click to reopen' : 'Mark done'">
+            <input type="checkbox" [checked]="a.status === 'done'" [disabled]="!canEdit()" (change)="toggle(a)"
+                   [attr.aria-label]="'Mark ' + a.title + (a.status === 'done' ? ' open' : ' done')">
+            <app-icon name="check" />
+          </label>
           <div class="grow stack-tight">
             @if (canEdit()) {
               <input class="inline-edit" [value]="a.title" (change)="rename(a, $event)" aria-label="Action title">
@@ -40,6 +44,7 @@ import { Icon } from './icon';
               }
               @if (showBoard() && a.boardId) { <a [routerLink]="['/boards', a.boardId]">{{ a.boardTitle }}</a> }
               @if (overdue(a)) { <span class="tag danger">overdue</span> }
+              @if (a.status === 'done') { <span class="tag done-tag">done</span> }
             </div>
           </div>
           @if (canEdit()) { <button class="icon-btn" type="button" (click)="remove(a)" [attr.aria-label]="'Delete ' + a.title"><app-icon name="trash" /></button> }
@@ -74,12 +79,14 @@ export class ActionList {
     return a.status === 'open' && !!a.dueDate && a.dueDate < new Date().toISOString().slice(0, 10);
   }
 
-  private async run(p: Promise<unknown>) {
+  private async run(p: Promise<unknown>): Promise<boolean> {
     try {
       await p;
       this.changed.emit();
+      return true;
     } catch (err) {
       this.toast.error(err);
+      return false;
     }
   }
 
@@ -88,7 +95,10 @@ export class ActionList {
     this.title = '';
     return this.run(this.api.post(`/api/teams/${this.teamId()}/actions`, { title, boardId: this.boardId() }));
   }
-  toggle(a: ActionItemDto) { return this.run(this.api.patch(`/api/actions/${a.id}`, { status: a.status === 'done' ? 'open' : 'done' })); }
+  async toggle(a: ActionItemDto) {
+    const done = a.status !== 'done';
+    if (await this.run(this.api.patch(`/api/actions/${a.id}`, { status: done ? 'done' : 'open' }))) this.toast.show(done ? `Marked done: ${a.title}` : `Reopened: ${a.title}`);
+  }
   rename(a: ActionItemDto, e: Event) {
     const title = (e.target as HTMLInputElement).value.trim();
     if (title && title !== a.title) return this.run(this.api.patch(`/api/actions/${a.id}`, { title }));

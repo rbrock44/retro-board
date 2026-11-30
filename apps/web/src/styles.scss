@@ -251,6 +251,17 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
   &:hover { background: var(--surface-2); } }
 
 .board-list, .member-list, .invite-list, .template-list, .action-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+/* an action item's done check: a ring that previews its ✓ on hover and fills green once done */
+.done-check { position: relative; flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; cursor: pointer;
+  input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+  .icon { width: 1.5rem; height: 1.5rem; padding: 0.2rem; border-radius: 50%; border: 2px solid var(--muted); color: transparent;
+    transition: background 0.15s, border-color 0.15s, color 0.15s; }
+  &:hover .icon { border-color: var(--success); color: var(--success); }
+  input:checked + .icon { background: var(--success); border-color: var(--success); color: var(--surface); }
+  input:focus-visible + .icon { outline: 2px solid var(--accent); outline-offset: 2px; }
+  &:has(input:disabled) { cursor: default; &:hover .icon { border-color: var(--muted); color: transparent; } } }
+@media (pointer: coarse) { .done-check { width: 2.75rem; height: 2.75rem; margin: -0.6rem; } }
+.tag.done-tag { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
 .board-list li { padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
 .board-link { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; &:hover strong { color: var(--accent); } }
 .member-list li, .invite-list li, .template-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
@@ -274,7 +285,7 @@ tr.is-me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
 .action-add { margin-bottom: 0.6rem; }
 .action-list li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.5rem 0; border-bottom: 1px solid var(--border);
-  > input[type='checkbox'] { margin-top: 0.55rem; }
+  > .done-check { margin-top: 0.35rem; }
   &.done .inline-edit, &.done > .grow > span { text-decoration: line-through; color: var(--muted); }
   /* owner and due date side by side: the same height (browsers size date inputs taller on their own) */
   select, input[type='date'] { box-sizing: border-box; height: 1.9rem; padding: 0 0.4rem; font-size: 0.8rem; line-height: 1; } }
@@ -796,7 +807,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .info-btn { width: 44px; height: 44px; }
   .feature-row { grid-template-columns: 1.75rem 2.75rem 1fr; }
   input[type='checkbox'], input[type='radio'] { width: 1.5rem; height: 1.5rem; }
-  .action-list li { > input[type='checkbox'] { margin-top: 0.5rem; }
+  .action-list li { > .done-check { margin-top: 0.25rem; }
     select, input[type='date'] { height: 2.75rem; padding: 0 0.5rem; } }
   .link-btn { padding-block: 0.6rem; }
   .crumbs a { display: inline-block; padding-block: 0.6rem; }

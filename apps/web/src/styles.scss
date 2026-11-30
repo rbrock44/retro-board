@@ -447,6 +447,16 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 .col-bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--col); }
 .col-desc { margin: -0.3rem 0 0; font-size: 0.82rem; color: var(--muted); }
 .card-list { display: flex; flex-direction: column; gap: 0.5rem; min-height: 60px; }
+/* Wide screens: as many cards to a row as fit at --card-min (the viewer's card size), so an ultrawide shows two or
+   three side by side instead of stretching each one. Narrower columns keep one card to a row. */
+@media (min-width: 721px) {
+  .card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min, 310px)), 1fr)); align-items: start;
+    > .empty-col { grid-column: 1 / -1; } }
+  .card-list > .drag-wrap { zoom: var(--card-zoom, 1); }
+}
+.card-size { gap: 0.3rem;
+  input[type='range'] { width: 5.5rem; accent-color: var(--accent); padding: 0; }
+  .size-glyph { font-weight: 700; color: var(--muted); line-height: 1; &.small { font-size: 0.7rem; } &.large { font-size: 1.05rem; } } }
 .empty-col { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 0.75rem 0; }
 .typing { margin: -0.3rem 0 0; font-size: 0.75rem; color: var(--muted); font-style: italic; }
 /* to the right of the last column: Add Column, then Action Items */

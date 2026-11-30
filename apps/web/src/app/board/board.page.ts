@@ -33,6 +33,11 @@ import { Icon } from '../shared/icon';
 /** focusColumn's value while the popup shows the action items rather than a column */
 const FOCUS_ACTIONS = '__actions__';
 
+const CARD_SIZE_KEY = 'retro.cardSize';
+function readCardSize(): number {
+  try { const n = Number(localStorage.getItem(CARD_SIZE_KEY)); return n >= 1 && n <= 5 ? n : 3; } catch { return 3; }
+}
+
 @Component({
   selector: 'app-board-page',
   providers: [BoardStore],
@@ -104,6 +109,14 @@ const FOCUS_ACTIONS = '__actions__';
               <option value="all">All Cards</option>
               @for (st of statuses; track st) { @if (st !== 'carry_over' || auth.on('carryOver')) { <option [value]="st">{{ labels[st] }}</option> } }
             </select>
+          </label>
+          <!-- this viewer's card size: bigger cards read easier; on a wide screen smaller ones sit two or three to a row -->
+          <label class="filter-field card-size hide-sm" title="Card size (just for you)">
+            <span class="sr-only">Card size</span>
+            <span class="size-glyph small" aria-hidden="true">A</span>
+            <input type="range" min="1" max="5" step="1" [value]="cardSize()" (input)="setCardSize(+$any($event.target).value)"
+                   aria-label="Card size" [attr.aria-valuetext]="cardSizeNames[cardSize() - 1]">
+            <span class="size-glyph large" aria-hidden="true">A</span>
           </label>
           <label class="filter-field">Sort
             <select [ngModel]="store.sortChoice()" (ngModelChange)="store.setSort($event)">
@@ -211,7 +224,8 @@ const FOCUS_ACTIONS = '__actions__';
         }
 
         <div class="board-body">
-          <div class="columns" #columnsEl [class.arrange-mode]="store.arrangeMode()" [class.cards-by-column]="s.board.settings.cardColors === 'column'" cdkDropListGroup (scroll)="onColumnsScroll()">
+          <div class="columns" #columnsEl [style.--card-min.px]="cardSizes[cardSize() - 1].min" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom"
+               [class.arrange-mode]="store.arrangeMode()" [class.cards-by-column]="s.board.settings.cardColors === 'column'" cdkDropListGroup (scroll)="onColumnsScroll()">
             @for (col of s.columns; track col.id) {
               <section class="column" [style.--col]="col.color" [attr.aria-label]="col.title" [attr.data-col-id]="col.id">
                 <header class="column-head">
@@ -681,6 +695,17 @@ export class BoardPage implements OnDestroy {
   }
 
   private shades = inject(PersonShades);
+
+  /** Card size, 1 (small) to 5 (large): each card's narrowest width, and how big its insides are drawn */
+  protected readonly cardSizes = [
+    { min: 230, zoom: 0.88 }, { min: 270, zoom: 0.94 }, { min: 310, zoom: 1 }, { min: 370, zoom: 1.1 }, { min: 440, zoom: 1.22 },
+  ];
+  protected readonly cardSizeNames = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
+  protected cardSize = signal(readCardSize());
+  protected setCardSize(n: number) {
+    this.cardSize.set(Math.min(5, Math.max(1, Math.round(n) || 3)));
+    try { localStorage.setItem(CARD_SIZE_KEY, String(this.cardSize())); } catch { /* storage off: kept for this visit */ }
+  }
 
   constructor() {
     // Someone else archived the board: follow them to the fresh one.

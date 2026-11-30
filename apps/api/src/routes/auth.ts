@@ -251,6 +251,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
       avatarUrl: body.avatarUrl === undefined ? user.avatarUrl : body.avatarUrl,
       prefs,
     }).where(eq(users.id, user.id)).returning();
+    if (updated.name !== user.name || updated.avatarUrl !== user.avatarUrl) ctx.hub.userChanged(updated);
     return toMeDto(db, updated);
   });
 

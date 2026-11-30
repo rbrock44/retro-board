@@ -14,6 +14,8 @@ export interface Hub {
   emitUser(boardId: string, userId: string, event: BoardEvent): void;
   /** Checks every live connection's access again (after a removal, a password change, a sign-out, …) */
   recheck(): void;
+  /** Someone changed their name or picture: their live connections and everyone's "who's here" pick it up */
+  userChanged(user: Pick<User, 'id' | 'name' | 'avatarUrl'>): void;
   close(): Promise<void>;
 }
 
@@ -54,7 +56,7 @@ export function readCookie(header: string | undefined, name: string): string | u
 }
 
 export function noopHub(): Hub {
-  return { emitBoard() {}, emitUser() {}, recheck() {}, async close() {} };
+  return { emitBoard() {}, emitUser() {}, recheck() {}, userChanged() {}, async close() {} };
 }
 
 export function createHub(server: HttpServer, db: Db, presenceOn: () => Promise<boolean> = async () => true, cookieSecret = ''): Hub {
@@ -160,6 +162,18 @@ export function createHub(server: HttpServer, db: Db, presenceOn: () => Promise<
       if (recheckQueued) return;
       recheckQueued = true;
       setTimeout(() => { recheckQueued = false; void recheckAll().catch(() => {}); }, 50);
+    },
+    userChanged(user) {
+      const touched = new Set<string>();
+      for (const socket of io.of('/').sockets.values()) {
+        const data = socket.data as SocketData;
+        if (data.user?.id !== user.id) continue;
+        // the same object: its team keys are kept by it
+        data.user.name = user.name;
+        data.user.avatarUrl = user.avatarUrl;
+        for (const b of data.boards ?? []) touched.add(b);
+      }
+      for (const b of touched) void presence(b);
     },
     emitBoard(boardId, event) {
       if (typeof event !== 'function') {

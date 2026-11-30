@@ -143,6 +143,29 @@ describe('realtime', () => {
     for (const s of [a, b, rejected]) s.close();
   });
 
+  it('shows a new name in who’s here without reconnecting', async () => {
+    t = await makeApp({ realtime: true });
+    await t.app.listen({ port: 0, host: '127.0.0.1' });
+    const { port } = t.app.server.address() as { port: number };
+    const { owner, team, board } = await teamWithBoard(t.app);
+    const member = await addMember(t.app, owner.client, team.id, 'member', 'Sam');
+    const open = (cookie: string) => new Promise<Socket>((resolve, reject) => {
+      const s = connect(`http://127.0.0.1:${port}`, { path: '/socket.io', transports: ['websocket'], extraHeaders: { cookie } });
+      s.on('connect', () => s.emit(SOCKET_EVENTS.join, board.id, (r: { ok: boolean }) => (r.ok ? resolve(s) : reject(new Error('join')))));
+      s.on('connect_error', reject);
+    });
+    const a = await open(owner.client.cookie);
+    const b = await open(member.client.cookie);
+    const renamed = new Promise<BoardEvent>(resolve => {
+      const h = (e: BoardEvent) => { if (e.type === 'presence' && e.users.some(u => u.name === 'Greg U')) { a.off(SOCKET_EVENTS.event, h); resolve(e); } };
+      a.on(SOCKET_EVENTS.event, h);
+    });
+    await member.client.patch('/api/auth/me', { name: 'Greg U' });
+    const e = await renamed;
+    expect(e.type === 'presence' && e.users.map(u => u.name).sort()).toEqual(['Greg U', 'Owner']);
+    for (const s of [a, b]) s.close();
+  });
+
   it('stops live changes for someone who loses access while connected', async () => {
     t = await makeApp({ realtime: true });
     await t.app.listen({ port: 0, host: '127.0.0.1' });

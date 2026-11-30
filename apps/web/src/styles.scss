@@ -873,6 +873,8 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .update-notes { max-height: 18rem; overflow-y: auto; font-size: 0.9rem; h2 { font-size: 1rem; } h3 { font-size: 0.9375rem; margin: 0.5rem 0 0.2rem; } }
 .update-command { font-size: 0.95rem; padding: 0.35rem 0.6rem; }
 .update-progress { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+.private-confirm { padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); gap: 0.4rem;
+  p { margin: 0; } }
 .update-failed { padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
   background: color-mix(in srgb, var(--danger) 8%, var(--surface)); gap: 0.4rem;
   p { margin: 0; } summary { cursor: pointer; font-size: 0.9rem; } }

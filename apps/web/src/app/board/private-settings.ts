@@ -17,10 +17,29 @@ import { unlockLink } from '../core/unlock-link';
   imports: [PasswordReveal, FormsModule],
   template: `
     <section class="private-settings stack">
-      <label class="check stacked"><input type="checkbox" [checked]="board().private" [disabled]="busy()" (change)="setPrivate($any($event.target).checked)">
+      <label class="check stacked"><input type="checkbox" [checked]="board().private" [disabled]="busy() || confirming() !== null"
+          (change)="askPrivate($event)">
         <span><strong>Private board (hidden)</strong>
           <span class="muted small">Only you and people who open its link can see it, team admins included. It stays out of the
             team's board list, search, exports and action items for everyone else.</span></span></label>
+      <!-- one click on the box only asks: the change happens on the button, so a stray click can't hide or expose a board -->
+      @if (confirming() !== null) {
+        <div class="private-confirm stack-tight" role="alert">
+          @if (confirming()) {
+            <strong>Make this board private?</strong>
+            <p class="small">It disappears from the team's board list, search and exports. Only you and people you send its
+              link to can open it, team admins included.</p>
+          } @else {
+            <strong>Make this board visible to the whole team?</strong>
+            <p class="small">Everyone on the team sees it again. Its private link{{ board().hasPassword ? ' and password' : '' }} stop working.</p>
+          }
+          <div class="row wrap">
+            <button type="button" class="btn small" [class.primary]="confirming()" [class.danger]="!confirming()" [disabled]="busy()"
+                    (click)="setPrivate(confirming()!)">{{ confirming() ? 'Make Private' : 'Make Visible' }}</button>
+            <button type="button" class="btn small ghost" (click)="confirming.set(null)">Cancel</button>
+          </div>
+        </div>
+      }
       @if (board().private && link(); as code) {
         <div class="private-link">
           <code class="grow">{{ url(code) }}</code>
@@ -40,8 +59,8 @@ import { unlockLink } from '../core/unlock-link';
         @if (board().hasPassword) {
           <label class="check stacked"><input type="checkbox" [checked]="withKey()" (change)="withKey.set($any($event.target).checked)">
             <span>Copied link skips the password
-              <span class="muted small">The link opens the board without typing it. It carries a key, not the password, which is
-                taken out of the address bar as soon as the board opens, and it stops working when the password changes.</span></span></label>
+              <span class="muted small">Holds a key, not the password. It leaves the address bar once the board opens and stops
+                working when the password changes.</span></span></label>
         }
         <p class="muted small">{{ board().hasPassword ? (withKey() ? '🔒 Anyone with the copied link gets in without the password.' : '🔒 Everyone who opens the link types the password once; you never do.')
           : 'With a password, people who open the link also type it once.' }} Changing it asks everyone again.</p>
@@ -107,8 +126,18 @@ export class PrivateSettings {
     }
   }
 
+  /** The change the box asked for, waiting on its button (null: nothing asked) */
+  protected confirming = signal<boolean | null>(null);
+
+  protected askPrivate(event: Event) {
+    const box = event.target as HTMLInputElement;
+    const want = box.checked;
+    box.checked = !!this.board().private;
+    this.confirming.set(want);
+  }
+
   protected setPrivate(on: boolean) {
-    if (!on && !confirm('Make this board visible to the whole team again? Its link and password stop working.')) return;
+    this.confirming.set(null);
     void this.run(() => this.api.put(`/api/boards/${this.board().id}/private`, { private: on }),
       on ? 'Private: only its link opens it' : 'Visible to the team again');
   }

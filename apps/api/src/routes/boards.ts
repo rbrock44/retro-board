@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { hash, verify } from '@node-rs/argon2';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
@@ -174,7 +174,11 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       loadCards(db, board.id),
       // a private board shows only its own action items, and the team's other boards never show them
       loadActions(db, board.private ? eq(actionItems.boardId, board.id)
-        : and(eq(actionItems.teamId, board.teamId), or(eq(actionItems.status, 'open'), eq(actionItems.boardId, board.id)), notFromPrivate())),
+        : and(eq(actionItems.teamId, board.teamId), or(
+          eq(actionItems.status, 'open'), eq(actionItems.boardId, board.id),
+          // done while this was the current board: still listed (struck through) until it's archived
+          and(eq(actionItems.status, 'done'), gte(actionItems.completedAt, board.createdAt), board.closedAt ? lte(actionItems.completedAt, board.closedAt) : undefined),
+        ), notFromPrivate())),
       board.private ? privateBoardPeople(board)
         : db.select({ u: users, role: teamMembers.role }).from(teamMembers).innerJoin(users, eq(users.id, teamMembers.userId)).where(eq(teamMembers.teamId, board.teamId)),
     ]);

@@ -156,9 +156,12 @@ export class BoardStore {
   });
   readonly permissions = computed(() => this.state()?.permissions ?? null);
   readonly openActions = computed(() => this.actions().filter(a => a.status === 'open'));
+  /** Open ones, this board's own, and ones done while this was the current board (until it's archived) */
   readonly boardActions = computed(() => {
-    const id = this.board()?.id;
-    return this.actions().filter(a => a.boardId === id || a.status === 'open');
+    const b = this.board();
+    const doneHere = (a: ActionItemDto) => a.status === 'done' && !!a.completedAt && !!b
+      && a.completedAt >= b.createdAt && (!b.closedAt || a.completedAt <= b.closedAt);
+    return this.actions().filter(a => a.boardId === b?.id || a.status === 'open' || doneHere(a));
   });
 
   readonly childrenOf = computed(() => {

@@ -322,7 +322,8 @@ describe('carry over, actions and history', () => {
     expect((await state(owner.client, third.id)).columns[0].title).not.toBe('Carried Over');
 
     await owner.client.patch(`/api/actions/${action.id}`, { status: 'done' });
-    expect((await state(owner.client, third.id)).actions).toEqual([]);
+    // done while this is the current board: still listed here (struck through) until the board is archived
+    expect((await state(owner.client, third.id)).actions.map(x => [x.title, x.status])).toEqual([['Fix CI', 'done']]);
     const done = (await owner.client.get(`/api/teams/${team.id}/actions?status=done`)).body;
     expect(done[0].completedAt).toBeTruthy();
   });

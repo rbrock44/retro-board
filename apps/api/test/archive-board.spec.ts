@@ -6,6 +6,20 @@ let t: TestApp;
 afterEach(async () => t?.close());
 
 describe('saving a board and the current board', () => {
+  it('keeps action items done during a board on it until it is archived; the fresh board starts with the open ones', async () => {
+    t = await makeApp();
+    const { owner, team, board } = await teamWithBoard(t.app);
+    // made on the team page, not this board
+    const a = (await owner.client.post(`/api/teams/${team.id}/actions`, { title: 'follow up' })).body;
+    await owner.client.patch(`/api/actions/${a.id}`, { status: 'done' });
+    const titles = async (id: string) => ((await owner.client.get(`/api/boards/${id}`)).body as BoardStateDto).actions.map(x => x.title);
+    expect(await titles(board.id)).toContain('follow up');
+
+    const next = (await owner.client.post(`/api/boards/${board.id}/archive`, {})).body.board;
+    expect(await titles(next.id)).not.toContain('follow up');
+    expect(await titles(board.id)).toContain('follow up');
+  });
+
   it('files the board under the date and name, and starts a fresh one with only the carried cards', async () => {
     t = await makeApp();
     const { owner, team, board, state } = await teamWithBoard(t.app);

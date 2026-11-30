@@ -25,6 +25,8 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - A card with no likes shows just 👍, no 0, and a group with none leaves the count off
 - On an archived board, cards with no replies no longer show an empty replies bar
 - Pick a Presenter needs two or more people with named cards, and buttons that can't be used look it
+- Who's Here also shows, dimmed, the people who wrote cards but aren't on the board; Pick a Presenter asks the people
+  who are here first, and has Start Fresh (after a confirm) to begin a new round
 - "Who's here" shows a guest's name as soon as they give it
 - New template: Liked / Learned / Lacked
 - The team's name on a board opens its settings (for team admins)
@@ -36,6 +38,8 @@ To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuild
 - Archiving starts the fresh board with the team's Columns for New Boards, once the team picked some, or keeps the
   board's own columns if you tick that
 - A reply box always has Cancel; a setting tucks it behind ↩ Reply for those who prefer it
+- Full screen's header is one row, groups open there, cards get more room for its bigger type, and a reply's name and
+  time stay on one line
 - Fixed: checkboxes did nothing in full screen, so action items couldn't be marked done there
 
 ### Action items

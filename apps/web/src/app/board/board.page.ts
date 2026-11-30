@@ -401,6 +401,8 @@ function readCardSize(): number {
               @if (focused(); as fc) { <h2>{{ fc.col.title }}</h2><span class="count">{{ fc.cards.length }}</span> }
               @else { <h2>Action Items</h2><span class="count">{{ store.openActions().length }}</span> }
             </div>
+            <!-- right: Show, Sort and card size, then the arrows and close, all on the title's line -->
+            <div class="focus-right">
             @if (focused()) {
               <div class="focus-view no-print"><ng-container *ngTemplateOutlet="viewControls" /></div>
             }
@@ -420,6 +422,7 @@ function readCardSize(): number {
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
               <button type="button" class="icon-btn" (click)="focusColumn.set(null)" aria-label="Close" title="Close (Esc)">
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            </div>
             </div>
           </header>
           <div class="focus-body">

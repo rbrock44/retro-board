@@ -1131,12 +1131,15 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .column-focus { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--bg); cursor: auto;
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden;
   /* three columns, the outer two equal, so the title sits in the true center with the controls on the right */
-  .focus-head { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 0.5rem;
+  /* tools | title | view and arrows, on one line: each side at least as wide as what's in it, so nothing overlaps the
+     title; it stays centered while both sides fit in half the room, and gives way (…) when they don't */
+  .focus-head { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; gap: 0.75rem;
     padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface); position: relative;
     .focus-title { grid-column: 2; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
     h2 { margin: 0; font-size: 1.35rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .count { font-size: 0.8rem; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: 0.05rem 0.5rem; }
-    .focus-nav { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 0.25rem; }
+    .focus-right { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .focus-nav { display: flex; align-items: center; gap: 0.25rem; }
     .focus-tools { grid-column: 1; grid-row: 1; justify-self: start; display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
     .presenter-chip { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.35rem; padding: 0.15rem 0.6rem 0.15rem 0.2rem;
       border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-size: 0.85rem; font-weight: 600;
@@ -1166,10 +1169,20 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
       &:hover, &:focus-visible { opacity: 1; } }
     > app-card > .card, > app-card > .group-box { padding-right: 2.2rem; } }
   .restore-all { position: relative; }
-  /* Show, Sort and card size, on their own line under the title */
-  .focus-head .focus-view { grid-column: 1 / -1; grid-row: 2; justify-self: center; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-    label { flex-direction: row; align-items: center; gap: 0.4rem; font-weight: 400; color: var(--muted); font-size: 0.9rem; }
-    select { padding: 0.25rem 0.4rem; } }
+  /* Show, Sort and card size, on the title's line before the arrows, set off by a divider */
+  .focus-head .focus-view { display: flex; align-items: center; gap: 0.6rem; padding-right: 0.75rem; border-right: 1px solid var(--border);
+    label { flex-direction: row; align-items: center; gap: 0.35rem; font-weight: 400; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    select { padding: 0.2rem 0.35rem; font-size: 0.85rem; }
+    .card-size input[type='range'] { width: 4.5rem; } }
+  /* narrower screens: the words Show and Sort go (the dropdowns say what they are) */
+  @media (max-width: 1180px) { .focus-head .focus-view .filter-field:not(.card-size) { font-size: 0; gap: 0; select { font-size: 0.85rem; } }
+    /* and the card size and faces stay on the board, so the column's name keeps its room */
+    .focus-head .focus-view .card-size, .focus-head .focus-presence { display: none; } }
+  /* narrow windows (tablets): no room on the title's line, so Show and Sort take the line under it */
+  @media (max-width: 900px) {
+    .focus-head .focus-right { display: contents; }
+    .focus-head .focus-nav { grid-column: 3; grid-row: 1; justify-self: end; }
+    .focus-head .focus-view { grid-column: 1 / -1; grid-row: 2; justify-self: center; border-right: 0; padding-right: 0; } }
   .card, .group-box { font-size: 1.05rem; } }
 @media (max-width: 600px) { .column-focus .focus-head, .column-focus .focus-body { padding-left: 1rem; padding-right: 1rem; }
   /* no room to center the title between the tools and the arrows: it takes what's left */
@@ -1179,8 +1192,9 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .column-focus .focus-head { padding-block: 0.5rem; row-gap: 0.25rem;
     .focus-title { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
     .focus-tools { grid-row: 2; }
-    .focus-nav { grid-row: 2; }
-    .focus-view { grid-row: 3; }
+    .focus-right { display: contents; }
+    .focus-nav { grid-column: 3; grid-row: 2; justify-self: end; }
+    .focus-view { grid-column: 1 / -1; grid-row: 3; justify-self: center; border-right: 0; padding-right: 0; }
     h2 { font-size: 1.15rem; } }
   /* phones: the squares run across the top instead */
   .column-focus .focus-main { flex-direction: column; }

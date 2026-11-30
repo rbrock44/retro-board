@@ -209,6 +209,7 @@ export class BoardStore {
   async open(boardId: string) {
     this.close();
     this.boardId = boardId;
+    this.loadCollapsed();
     this.error.set(null);
     this.next.set(null);
     try {
@@ -270,6 +271,25 @@ export class BoardStore {
 
   toggleReplies(cardId: string) {
     this.setReplies([cardId], !this.openReplies().has(cardId));
+  }
+
+  /** Groups this viewer folded down to their header, remembered per board in this browser */
+  readonly collapsedGroups = signal<ReadonlySet<string>>(new Set());
+
+  toggleGroup(cardId: string) {
+    const next = new Set(this.collapsedGroups());
+    if (!next.delete(cardId)) next.add(cardId);
+    this.collapsedGroups.set(next);
+    try { localStorage.setItem(`retro.collapsed.${this.boardId}`, JSON.stringify([...next])); } catch { /* storage off: kept for this visit */ }
+  }
+
+  private loadCollapsed() {
+    try {
+      const v = JSON.parse(localStorage.getItem(`retro.collapsed.${this.boardId}`) ?? '[]');
+      this.collapsedGroups.set(new Set(Array.isArray(v) ? v.filter(x => typeof x === 'string') : []));
+    } catch {
+      this.collapsedGroups.set(new Set());
+    }
   }
 
   setReplies(cardIds: string[], open: boolean) {

@@ -31,6 +31,9 @@ import { Icon } from '../shared/icon';
                [class.drop-target]="isSpot('group')"
                (click)="onPickClick($event)" [attr.aria-label]="'Group: ' + groupName()">
         <header class="group-head" cdkDragHandle [title]="store.arrangeMode() ? 'Drag here to move the whole group' : ''">
+          <button type="button" class="icon-btn small group-fold no-print" [class.folded]="collapsed()" (click)="store.toggleGroup(card().id)"
+                  [attr.aria-expanded]="!collapsed()" [attr.aria-label]="(collapsed() ? 'Expand ' : 'Minimize ') + groupName()"
+                  [title]="collapsed() ? 'Show the cards in this group' : 'Minimize this group'"><app-icon name="chevron-down" /></button>
           @if (editingTitle()) {
             <input class="inline-edit" [value]="card().groupTitle ?? ''" placeholder="Name this group" (change)="saveTitle($event)"
                    (blur)="editingTitle.set(false)" (keydown.enter)="$any($event.target).blur()" autofocus aria-label="Group name">
@@ -41,7 +44,7 @@ import { Icon } from '../shared/icon';
           <span class="group-meta">{{ kids().length + 1 }} cards · 👍 {{ totalLikes() }}</span>
         </header>
         <!-- each card in the group drags on its own: to a new spot in the group, into another group, or out -->
-        <div class="group-cards" cdkDropList [id]="'grp-' + card().id" [cdkDropListData]="card().id"
+        <div class="group-cards" [hidden]="collapsed()" cdkDropList [id]="'grp-' + card().id" [cdkDropListData]="card().id"
              [cdkDropListEnterPredicate]="fromAGroup" [cdkDropListConnectedTo]="store.dropListIds()"
              (cdkDropListDropped)="dropInGroup($event)">
           @for (m of members(); track m.id) {
@@ -205,6 +208,8 @@ export class Card {
   protected kids = computed(() => (this.nested() ? [] : this.store.childrenOf().get(this.card().id) ?? []));
   /** The group's cards as shown: the leading card, then the rest */
   protected members = computed(() => [this.card(), ...this.kids()]);
+  /** This viewer minimized the group: just its header shows */
+  protected collapsed = computed(() => this.store.collapsedGroups().has(this.card().id));
 
   /** Group lists take cards dragged out of a group; loose cards and whole groups go between columns' cards. */
   protected fromAGroup = (drag: CdkDrag<CardDto>) => !!drag.dropContainer?.id?.startsWith('grp-');

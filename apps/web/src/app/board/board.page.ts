@@ -346,7 +346,7 @@ function readCardSize(): number {
       @if (focused() || focusOnActions()) {
         <!-- one column as a big popup, for going over it together. ‹ › (or the arrow keys) step through the columns,
              then the action items; clicking the dimmed margin around it closes it -->
-        <div class="column-focus-backdrop" (click)="$event.target === $event.currentTarget && focusColumn.set(null)">
+        <div class="column-focus-backdrop" (click)="closeFocusFromBackdrop($event)">
         <div class="column-focus" role="dialog" aria-modal="true" [attr.aria-label]="focused()?.col?.title ?? 'Action Items'"
              [style.--col]="focused()?.col?.color ?? 'var(--accent)'">
           <header class="focus-head">
@@ -704,6 +704,14 @@ export class BoardPage implements OnDestroy {
     if (!this.demo.active()) return;
     e.preventDefault();
     this.demo.exportBoard(this.store.board()!.id, format);
+  }
+
+  /**
+   * A click on the dimmed margin around full screen closes it. A method, not an inline `a && b`: a template handler
+   * that comes out false cancels the click, which stopped every checkbox inside full screen from ticking.
+   */
+  protected closeFocusFromBackdrop(e: MouseEvent) {
+    if (e.target === e.currentTarget) this.focusColumn.set(null);
   }
 
   private shades = inject(PersonShades);

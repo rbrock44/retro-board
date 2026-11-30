@@ -1,5 +1,5 @@
 /**
- * Links that open a team with a password without typing it: `…#unlock=<teamId>.<key>`. The key is in the fragment,
+ * Links that open a team (or a private board) with a password without typing it: `…#unlock=<id>.<key>`. The key is in the fragment,
  * so it never reaches a server log or a Referer. It's read once at start-up, kept for this tab only, and taken out
  * of the address bar right away, so bookmarking or reloading the page doesn't keep it; a page opened by hand asks
  * for the password as usual. The key itself is signed by the server for the current password, not the password.
@@ -23,7 +23,7 @@ export function captureUnlockLink() {
   history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
 }
 
-/** The key a link brought for this team, used once. */
+/** The key a link brought for this team or board, used once. */
 export function takeUnlockKey(teamId: string): string | null {
   const keys = read();
   const key = keys[teamId] ?? null;

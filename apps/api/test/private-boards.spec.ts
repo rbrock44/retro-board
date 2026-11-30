@@ -93,8 +93,22 @@ describe('private boards', () => {
     const stranger = await signUp(t.app, 'Stranger');
     expect((await stranger.client.post(`/api/boards/${secret.id}/unlock`, { password: 'hush' })).status).toBe(404);
 
+    // a link's key stands in for the password, for someone who has the link too
+    const { key } = (await owner.client.get(`/api/boards/${secret.id}/link-key`)).body as { key: string };
+    expect(key).toMatch(/^\d+\.[\w-]+$/);
+    expect(key).not.toContain('hush');
+    const linked = await signUp(t.app, 'Linked');
+    expect((await linked.client.post(`/api/boards/${secret.id}/unlock`, { key })).status).toBe(404);
+    await linked.client.post(`/api/private/${link}`);
+    expect((await linked.client.post(`/api/boards/${secret.id}/unlock`, { key: key + 'x' })).status).toBe(400);
+    expect((await linked.client.post(`/api/boards/${secret.id}/unlock`, { key })).status).toBe(200);
+    expect((await linked.client.get(`/api/boards/${secret.id}`)).status).toBe(200);
+    expect((await guest.client.get(`/api/boards/${secret.id}/link-key`)).status).toBe(403);
+
     // a new password: asked again
     await owner.client.put(`/api/boards/${secret.id}/password`, { password: 'quiet' });
+    expect((await linked.client.get(`/api/boards/${secret.id}`)).status).toBe(423);
+    expect((await linked.client.post(`/api/boards/${secret.id}/unlock`, { key })).status).toBe(400);
     expect((await guest.client.get(`/api/boards/${secret.id}`)).status).toBe(423);
     await owner.client.put(`/api/boards/${secret.id}/password`, { password: null });
     expect((await guest.client.get(`/api/boards/${secret.id}`)).status).toBe(200);

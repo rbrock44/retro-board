@@ -5,6 +5,7 @@ import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { PasswordReveal } from '../shared/password-reveal';
+import { unlockLink } from '../core/unlock-link';
 
 /**
  * Board Settings > Private board (hidden): kept out of the team's lists and opened by its link (plus by its
@@ -36,7 +37,13 @@ import { PasswordReveal } from '../shared/password-reveal';
             <button type="button" class="btn ghost danger" [disabled]="busy()" (click)="setPassword(null)">Remove Password</button>
           }
         </form>
-        <p class="muted small">{{ board().hasPassword ? '🔒 Everyone who opens the link types the password once; you never do.'
+        @if (board().hasPassword) {
+          <label class="check stacked"><input type="checkbox" [checked]="withKey()" (change)="withKey.set($any($event.target).checked)">
+            <span>Copied link skips the password
+              <span class="muted small">The link opens the board without typing it. It carries a key, not the password, which is
+                taken out of the address bar as soon as the board opens, and it stops working when the password changes.</span></span></label>
+        }
+        <p class="muted small">{{ board().hasPassword ? (withKey() ? '🔒 Anyone with the copied link gets in without the password.' : '🔒 Everyone who opens the link types the password once; you never do.')
           : 'With a password, people who open the link also type it once.' }} Changing it asks everyone again.</p>
       }
     </section>
@@ -62,12 +69,28 @@ export class PrivateSettings {
     return `${base}/b/${code}`;
   }
 
+  /** Copy Link adds a key that stands in for the password */
+  protected withKey = signal(false);
+
   protected async copy(code: string) {
+    let url = this.url(code);
+    let done = 'Link copied. Anyone with it can open this board';
+    if (this.board().hasPassword && this.withKey()) {
+      try {
+        const { key } = await this.api.get<{ key: string | null }>(`/api/boards/${this.board().id}/link-key`);
+        if (!key) throw new Error();
+        url = unlockLink('', url, this.board().id, key);
+        done = 'Link copied. It opens this board without the password';
+      } catch {
+        this.toast.show("Couldn't make the link. Reload and try again");
+        return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(this.url(code));
-      this.toast.show('Link copied. Anyone with it can open this board');
+      await navigator.clipboard.writeText(url);
+      this.toast.show(done);
     } catch {
-      prompt('Copy this link', this.url(code));
+      prompt('Copy this link', url);
     }
   }
 

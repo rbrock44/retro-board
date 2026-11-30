@@ -78,7 +78,8 @@ Lost both the password and that browser: `./launch.sh unlock <team>` on the serv
 | PUT | `/api/boards/:boardId/private` | `private`. On: hidden from the team, with a link code (`privateLink` in the board's state, for facilitators). Off: the link and password go. Returns `{ board, privateLink }` | facilitate |
 | POST | `/api/boards/:boardId/private/new-link` | | facilitate. A new code; everyone who came by the old one is cut off. `{ privateLink }` |
 | PUT | `/api/boards/:boardId/password` | `password` (min 4) or `null`. A private board's own password; everyone but its creator types the new one | facilitate |
-| POST | `/api/boards/:boardId/unlock` | `password`. Wrong: 400; too many tries: 429 | in the board: its creator, or someone who opened its link |
+| POST | `/api/boards/:boardId/unlock` | `password`, or `key` from a link (`#unlock=<boardId>.<key>`). Wrong (or a key from before the password changed): 400; too many tries: 429 | in the board: its creator, or someone who opened its link |
+| GET | `/api/boards/:boardId/link-key` | `{ key }` for a private board's link that skips its password: signed for the current password version, so a new password retires it. `null` with no password | facilitate |
 | POST | `/api/private/:code` | | signed in. Opens a private board's link for this person (until it's replaced): `{ boardId }`. Unknown or replaced: 404 |
 | POST | `/api/boards/:boardId/archive` | `name?, date? (YYYY-MM-DD)` | facilitate. Archives the board into the history as `date · name` (status `archived`) and starts a fresh current board with the same columns; carry-over cards move into same-named columns. Returns `{ saved, board }` and sends `board.next` to everyone on the old board |
 | DELETE | `/api/boards/:boardId` | | team admin |

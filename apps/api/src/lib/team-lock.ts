@@ -46,6 +46,15 @@ export function linkKey(secret: string, teamId: string, version: number): string
   return `${version}.${createHmac('sha256', secret).update(`link:${teamId}:${version}`).digest('base64url')}`;
 }
 
+/** The same for a private board's own password (signed apart from a team's, so one can't stand in for the other) */
+export function boardLinkKey(secret: string, boardId: string, version: number): string {
+  return `${version}.${createHmac('sha256', secret).update(`board-link:${boardId}:${version}`).digest('base64url')}`;
+}
+
+export function boardLinkKeyOpens(secret: string, board: { id: string; passwordVersion: number }, key: string): boolean {
+  return sameText(key, boardLinkKey(secret, board.id, board.passwordVersion));
+}
+
 /** Does this link key open the team at its current password? */
 export function linkKeyOpens(secret: string, team: Pick<Team, 'id' | 'passwordVersion'>, key: string): boolean {
   return sameText(key, linkKey(secret, team.id, team.passwordVersion));

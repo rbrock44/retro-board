@@ -16,7 +16,7 @@ import { inPrivateBoard, notFromPrivate, requireBoard, requireTeam } from '../li
 import { featureOn, getSettings, newBoardSettings, requireFeature, templateFor } from '../lib/instance';
 import { HttpError, badRequest, noContent, notFound, parse, requireUser, zColor, zPosition } from '../lib/http';
 import { newId, newToken } from '../lib/ids';
-import { guessAllowed, noteWrongGuess } from '../lib/team-lock';
+import { boardLinkKey, boardLinkKeyOpens, guessAllowed, noteWrongGuess } from '../lib/team-lock';
 import { boardDto, columnDto, loadActions, loadCards } from '../lib/serialize';
 import { teamBoardOverlay, teamPhotoUrl, teamSettings } from './teams';
 
@@ -263,17 +263,30 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     return dto;
   });
 
-  /** Typing a private board's password */
+  /** For its facilitators: the key for a link that opens the board without typing its password (null with no password) */
+  app.get('/api/boards/:boardId/link-key', async req => {
+    const user = requireUser(req);
+    const { board } = await requireBoard(db, user, (req.params as { boardId: string }).boardId, 'facilitate');
+    return { key: board.private && board.passwordHash ? boardLinkKey(ctx.config.sessionSecret, board.id, board.passwordVersion) : null };
+  });
+
+  /** Typing a private board's password, or bringing a link's key in its place */
   app.post('/api/boards/:boardId/unlock', async req => {
     const user = requireUser(req);
     const [board] = await db.select().from(boards).where(eq(boards.id, (req.params as { boardId: string }).boardId));
-    const { password } = parse(z.object({ password: z.string().max(200) }), req.body);
+    const { password, key } = parse(z.object({ password: z.string().max(200).optional(), key: z.string().max(200).optional() })
+      .refine(b => b.password !== undefined || b.key !== undefined, 'Type the password'), req.body);
     if (!board?.private || !board.passwordHash) throw notFound('Board');
     const guessKey = `board:${board.id}:${req.ip}`;
     if (!guessAllowed(guessKey)) throw new HttpError(429, 'Too many tries. Wait a minute and try again');
     // only someone in the board (but for the password) may try it
     if (!(await inPrivateBoard(db, user, board))) throw notFound('Board');
-    if (!(await verify(board.passwordHash, password))) {
+    if (key !== undefined) {
+      if (!boardLinkKeyOpens(ctx.config.sessionSecret, board, key)) {
+        noteWrongGuess(guessKey);
+        throw badRequest('That link is from before the password changed. Ask for a new one, or type the password');
+      }
+    } else if (!(await verify(board.passwordHash, password ?? ''))) {
       noteWrongGuess(guessKey);
       throw badRequest("That's not the password");
     }

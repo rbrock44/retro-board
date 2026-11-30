@@ -48,11 +48,12 @@ export class TeamUnlock implements OnInit {
   protected error = signal('');
 
   async ngOnInit() {
-    const key = this.team().board ? null : takeUnlockKey(this.team().id);
+    const t = this.team();
+    const key = takeUnlockKey(t.id);
     if (!key) return;
     this.viaLink.set(true);
     try {
-      await this.api.post(`/api/teams/${this.team().id}/unlock`, { key });
+      await this.api.post(t.board ? `/api/boards/${t.id}/unlock` : `/api/teams/${t.id}/unlock`, { key });
       location.reload();
     } catch (err) {
       // an old link (the password changed since): ask for the password, saying why

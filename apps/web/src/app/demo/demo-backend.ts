@@ -805,9 +805,15 @@ export class DemoBackend {
       this.emitBoard(id);
       return this.boardDto(board);
     }],
+    ['GET', /^\/api\/boards\/([^/]+)\/link-key$/, ([id]) => {
+      const { board } = this.requireBoard(id, 'facilitate');
+      return { key: board.private && board.passwordHash ? `0.demo-${board.id}` : null };
+    }],
     ['POST', /^\/api\/boards\/([^/]+)\/unlock$/, ([id], b) => {
       const board = this.state.boards.find(x => x.id === id) ?? notFound('Board');
-      if (board.passwordHash && board.passwordHash !== demoHash(id, String(b.password ?? ''))) fail(400, "That's not the password");
+      if (board.passwordHash && typeof b.key === 'string') {
+        if (b.key !== `0.demo-${board.id}`) fail(400, 'That link is from before the password changed. Ask for a new one, or type the password');
+      } else if (board.passwordHash && board.passwordHash !== demoHash(id, String(b.password ?? ''))) fail(400, "That's not the password");
       return { ok: true };
     }],
     ['PATCH', /^\/api\/boards\/([^/]+)$/, ([id], b) => {

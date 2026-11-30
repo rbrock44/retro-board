@@ -26,6 +26,7 @@ import { Composer, type ComposerResult } from './composer';
 import { ClickOutside } from '../shared/click-outside';
 import { PersonDetails } from './person-details';
 import { PersonShades } from '../core/person-shades.service';
+import { Masonry } from './masonry';
 import { PresenterPicker } from './presenter-picker';
 import { PrivateSettings } from './private-settings';
 import { Icon } from '../shared/icon';
@@ -43,7 +44,7 @@ function readCardSize(): number {
   providers: [BoardStore],
   imports: [Icon, TeamPhoto, ClickOutside, PrivateSettings,
     FormsModule, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder,
-    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker,
+    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker, Masonry,
   ],
   host: {
     '(document:keydown)': 'onKey($event)',
@@ -308,7 +309,7 @@ function readCardSize(): number {
                   <p class="typing">{{ store.typingIn(col.id).join(', ') }} typing…</p>
                 }
 
-                <div class="card-list" cdkDropList [cdkDropListData]="col.id" [id]="'col-' + col.id" [cdkDropListEnterPredicate]="columnTakes"
+                <div class="card-list" appMasonry cdkDropList [cdkDropListData]="col.id" [id]="'col-' + col.id" [cdkDropListEnterPredicate]="columnTakes"
                      [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
                   @for (card of store.columnCards().get(col.id) ?? []; track card.id) {
                     <div cdkDrag [cdkDragData]="card" [cdkDragDisabled]="!perm().canArrange || !store.arrangeMode()" class="drag-wrap"

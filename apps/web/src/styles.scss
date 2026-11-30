@@ -451,7 +451,11 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 /* Wide screens: as many cards to a row as fit at --card-min (the viewer's card size), so an ultrawide shows two or
    three side by side instead of stretching each one. Narrower columns keep one card to a row. */
 @media (min-width: 721px) {
-  .card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min, 310px)), 1fr)); align-items: start;
+  /* thin rows, each card spanning as many as it's tall (--rows, set by the masonry directive), so short cards tuck
+     up under the card above instead of leaving a gap beside a tall one */
+  .card-list { --masonry-gap: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min, 310px)), 1fr));
+    grid-auto-rows: 1px; row-gap: 0; column-gap: var(--masonry-gap); align-items: start;
+    > * { grid-row-end: span var(--rows, 80); }
     > .empty-col { grid-column: 1 / -1; } }
   .card-list > .drag-wrap { zoom: var(--card-zoom, 1); }
 }

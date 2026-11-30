@@ -16,6 +16,15 @@ async function privateBoard(password?: string) {
 }
 
 describe('private boards', () => {
+  it("won't make the team's current board private, so a team never ends up with two current boards", async () => {
+    t = await makeApp();
+    const { owner, board } = await teamWithBoard(t.app);
+    const r = await owner.client.put(`/api/boards/${board.id}/private`, { private: true });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toMatch(/current board/);
+    expect((await owner.client.get(`/api/boards/${board.id}`)).body.teamCurrent).toBe(true);
+  });
+
   it('are hidden from everyone on the team but the people in them, admins included', async () => {
     t = await makeApp();
     const { owner, team, board: current, secret, link } = await privateBoard();

@@ -818,6 +818,7 @@ export class DemoBackend {
         viewerIds: this.state.members.filter(m => m.teamId === team.id && m.role === 'viewer').map(m => m.userId),
         permissions: { role: ctx.role, canWrite: ctx.canWrite, canVote: ctx.canVote, canFacilitate: ctx.canFacilitate, canArrange: ctx.canArrange, canMark: ctx.canMark },
         privateLink: ctx.board.private && ctx.canFacilitate ? ctx.board.shareToken ?? null : null,
+        teamCurrent: !ctx.board.private && ctx.board.status === 'open' && !this.otherOpenBoard(ctx.board),
       };
     }],
     // private boards: in the demo you made them, so you're always let in
@@ -827,6 +828,7 @@ export class DemoBackend {
     }],
     ['PUT', /^\/api\/boards\/([^/]+)\/private$/, ([id], b) => {
       const { board } = this.requireBoard(id, 'facilitate');
+      if (b.private && !board.private && board.status === 'open' && !this.otherOpenBoard(board)) fail(400, "This is the team's current board, so it can't be private: the team would get a second current board. Start a private board with New Board (tick Private) instead");
       if (b.private) { board.private = true; board.shareToken ??= DemoBackend.linkCode(); }
       else { board.private = false; board.shareToken = null; board.passwordHash = null; }
       this.emitBoard(id);
@@ -1206,6 +1208,11 @@ export class DemoBackend {
     for (const r of rest) r.parentId = lead.id;
     card.groupTitle = null;
     return kids.map(k => k.id);
+  }
+
+  /** Same as the server: another open board the whole team can see (without one, this is the current board) */
+  private otherOpenBoard(board: { id: string; teamId: string }) {
+    return this.state.boards.some(x => x.teamId === board.teamId && x.id !== board.id && x.status === 'open' && !x.private);
   }
 
   /** Same as the server: a card in "Carried Over" belongs to the first real column it was in. */

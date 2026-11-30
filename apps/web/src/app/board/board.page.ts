@@ -551,7 +551,7 @@ function readCardSize(): number {
               <dt>Status</dt><dd>{{ s.board.status === 'open' ? 'Current' : 'Archived' }}</dd>
             </dl>
             <hr>
-            <app-private-settings [board]="s.board" [link]="s.privateLink" (changed)="store.reload()" />
+            <app-private-settings [board]="s.board" [link]="s.privateLink" [teamCurrent]="!!s.teamCurrent" (changed)="store.reload()" />
             <hr>
             <div class="row wrap">
               @if (s.permissions.role === 'admin') {

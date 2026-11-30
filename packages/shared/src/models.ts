@@ -392,6 +392,8 @@ export interface BoardStateDto {
   permissions: BoardPermissions;
   /** A private board's link code, for its facilitators to share (`/b/<code>`); null for the others */
   privateLink?: string | null;
+  /** The team's only open board everyone can see (its current board): it can't be made private */
+  teamCurrent?: boolean;
 }
 
 export interface SearchResultDto {

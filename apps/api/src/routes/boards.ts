@@ -189,8 +189,19 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
       viewerIds: memberRows.filter(r => r.role === 'viewer').map(r => r.u.id),
       permissions,
       privateLink: board.private && permissions.canFacilitate ? board.shareToken : null,
+      teamCurrent: !board.private && board.status === 'open' && !(await otherOpenBoard(board)),
     };
   });
+
+  /**
+   * Another open board everyone on the team can see. Without one, this board is the team's current board: making
+   * it private would leave the team none, and opening the team would start a second "Current" board.
+   */
+  async function otherOpenBoard(board: typeof boards.$inferSelect): Promise<boolean> {
+    const [other] = await db.select({ id: boards.id }).from(boards)
+      .where(and(eq(boards.teamId, board.teamId), eq(boards.status, 'open'), eq(boards.private, false), sql`${boards.id} <> ${board.id}`)).limit(1);
+    return !!other;
+  }
 
   /**
    * The people on a private board, for owners of action items and who presents next: its creator and everyone
@@ -225,6 +236,9 @@ export async function boardRoutes(app: FastifyInstance, ctx: Ctx) {
     const user = requireUser(req);
     const { board } = await requireBoard(db, user, (req.params as { boardId: string }).boardId, 'facilitate');
     const body = parse(z.object({ private: z.boolean() }), req.body);
+    if (body.private && !board.private && board.status === 'open' && !(await otherOpenBoard(board))) {
+      throw badRequest("This is the team's current board, so it can't be private: the team would get a second current board. Start a private board with New Board (tick Private) instead");
+    }
     const [updated] = await db.update(boards).set(body.private
       ? { private: true, shareToken: board.shareToken ?? newToken(18) }
       : { private: false, shareToken: null, linkVersion: board.linkVersion + 1, passwordHash: null, passwordVersion: board.passwordVersion + 1 })

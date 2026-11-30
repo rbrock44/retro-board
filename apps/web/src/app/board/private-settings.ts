@@ -17,11 +17,15 @@ import { unlockLink } from '../core/unlock-link';
   imports: [PasswordReveal, FormsModule],
   template: `
     <section class="private-settings stack">
-      <label class="check stacked"><input type="checkbox" [checked]="board().private" [disabled]="busy() || confirming() !== null"
+      <label class="check stacked"><input type="checkbox" [checked]="board().private" [disabled]="busy() || confirming() !== null || teamCurrent()"
           (change)="askPrivate($event)">
         <span><strong>Private board (hidden)</strong>
           <span class="muted small">Only you and people who open its link can see it, team admins included. It stays out of the
             team's board list, search, exports and action items for everyone else.</span></span></label>
+      @if (teamCurrent()) {
+        <p class="muted small">This is the team's current board, so it stays visible to the team. For a private retro, start one with
+          <strong>New Board</strong> on the team's page and tick Private.</p>
+      }
       <!-- one click on the box only asks: the change happens on the button, so a stray click can't hide or expose a board -->
       @if (confirming() !== null) {
         <div class="private-confirm stack-tight" role="alert">
@@ -73,6 +77,8 @@ export class PrivateSettings {
   private auth = inject(AuthService);
   private toast = inject(ToastService);
   readonly board = input.required<BoardDto>();
+  /** The team's current board (its only open board everyone sees): it can't be made private */
+  readonly teamCurrent = input(false);
   /** The link's code (only facilitators get it) */
   readonly link = input<string | null | undefined>(null);
   /** Something changed: the board page loads the board again */

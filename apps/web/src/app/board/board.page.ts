@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragPlaceholder, CdkDropList, CdkDropListGroup, type CdkDragDrop, type CdkDragMove } from '@angular/cdk/drag-drop';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, OnDestroy, signal, untracked, viewChild } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -44,7 +44,7 @@ function readCardSize(): number {
   providers: [BoardStore],
   imports: [Icon, TeamPhoto, ClickOutside, PrivateSettings,
     FormsModule, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder,
-    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker, Masonry,
+    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker, Masonry, NgTemplateOutlet,
   ],
   host: {
     '(document:keydown)': 'onKey($event)',
@@ -105,29 +105,7 @@ function readCardSize(): number {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
             @if (filtered) { <span class="filter-dot" aria-hidden="true"></span> }
           </button>
-          <label class="filter-field">Show
-            <select [ngModel]="store.statusFilter()" (ngModelChange)="store.statusFilter.set($event)">
-              <option value="all">All Cards</option>
-              @for (st of statuses; track st) { @if (st !== 'carry_over' || auth.on('carryOver')) { <option [value]="st">{{ labels[st] }}</option> } }
-            </select>
-          </label>
-          <label class="filter-field">Sort
-            <select [ngModel]="store.sortChoice()" (ngModelChange)="store.setSort($event)">
-              <!-- the board's own order, named for what it is; Custom once anyone rearranges cards -->
-              <option value="position">{{ arrangementLabel() }}</option>
-              @if (store.arrangement() !== 'oldest') { <option value="oldest">Oldest First</option> }
-              @if (store.arrangement() !== 'newest') { <option value="newest">Newest First</option> }
-              @if (auth.on('likes')) { <option value="likes">Most Liked</option> }
-            </select>
-          </label>
-          <!-- this viewer's card size: bigger cards read easier; on a wide screen smaller ones sit two or three to a row -->
-          <label class="filter-field card-size hide-sm" title="Card size (just for you)">
-            <span class="sr-only">Card size</span>
-            <span class="size-glyph small" aria-hidden="true">A</span>
-            <input type="range" min="1" max="5" step="1" [value]="cardSize()" (input)="setCardSize(+$any($event.target).value)"
-                   aria-label="Card size" [attr.aria-valuetext]="cardSizeNames[cardSize() - 1]">
-            <span class="size-glyph large" aria-hidden="true">A</span>
-          </label>
+          <ng-container *ngTemplateOutlet="viewControls" />
           <!-- pick who presents next, for teams that go over the board without the full-screen view -->
           <span class="pick-presenter">
             <button type="button" class="icon-btn" (click)="pickerOpen.set(true)" [disabled]="!canPick()"
@@ -416,6 +394,9 @@ function readCardSize(): number {
               @if (focused(); as fc) { <h2>{{ fc.col.title }}</h2><span class="count">{{ fc.cards.length }}</span> }
               @else { <h2>Action Items</h2><span class="count">{{ store.openActions().length }}</span> }
             </div>
+            @if (focused()) {
+              <div class="focus-view no-print"><ng-container *ngTemplateOutlet="viewControls" /></div>
+            }
             <div class="focus-nav">
               @if (auth.on('actions')) {
                 <button type="button" class="icon-btn focus-actions-btn" [class.on]="focusOnActions()" (click)="toggleActionsFocus()"
@@ -437,7 +418,7 @@ function readCardSize(): number {
           <div class="focus-body">
             @if (focused(); as fc) {
               @if (fc.col.description) { <p class="col-desc">{{ fc.col.description }}</p> }
-              <div class="focus-cards">
+              <div class="focus-cards" appMasonry [style.--card-min.px]="cardSizes[cardSize() - 1].min + 10" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
                 @for (card of fc.cards; track card.id) {
                   <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" />
                 } @empty {
@@ -455,6 +436,33 @@ function readCardSize(): number {
         </div>
         </div>
       }
+
+      <!-- Show, Sort and card size: in the board's tools and, for going over a column, in full screen's header too -->
+      <ng-template #viewControls>
+      <label class="filter-field">Show
+        <select [ngModel]="store.statusFilter()" (ngModelChange)="store.statusFilter.set($event)">
+          <option value="all">All Cards</option>
+          @for (st of statuses; track st) { @if (st !== 'carry_over' || auth.on('carryOver')) { <option [value]="st">{{ labels[st] }}</option> } }
+        </select>
+      </label>
+      <label class="filter-field">Sort
+        <select [ngModel]="store.sortChoice()" (ngModelChange)="store.setSort($event)">
+          <!-- the board's own order, named for what it is; Custom once anyone rearranges cards -->
+          <option value="position">{{ arrangementLabel() }}</option>
+          @if (store.arrangement() !== 'oldest') { <option value="oldest">Oldest First</option> }
+          @if (store.arrangement() !== 'newest') { <option value="newest">Newest First</option> }
+          @if (auth.on('likes')) { <option value="likes">Most Liked</option> }
+        </select>
+      </label>
+      <!-- this viewer's card size: bigger cards read easier; on a wide screen smaller ones sit two or three to a row -->
+      <label class="filter-field card-size hide-sm" title="Card size (just for you)">
+        <span class="sr-only">Card size</span>
+        <span class="size-glyph small" aria-hidden="true">A</span>
+        <input type="range" min="1" max="5" step="1" [value]="cardSize()" (input)="setCardSize(+$any($event.target).value)"
+               aria-label="Card size" [attr.aria-valuetext]="cardSizeNames[cardSize() - 1]">
+        <span class="size-glyph large" aria-hidden="true">A</span>
+      </label>
+      </ng-template>
 
       @if (store.personOpen(); as person) {
         <app-person-details [user]="person" (closed)="store.personOpen.set(null)" />

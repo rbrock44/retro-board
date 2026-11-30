@@ -160,8 +160,14 @@ function readCardSize(): number {
           }
           <div class="spacer"></div>
           @if (auth.on('actions')) {
-            <button type="button" class="btn ghost" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()">
+            <button type="button" class="btn ghost hide-sm" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()">
               Action Items ({{ store.openActions().length }})
+            </button>
+            <!-- phones: the icon, with the number still open on it -->
+            <button type="button" class="icon-btn show-sm tool-icon" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()"
+                    [attr.aria-label]="'Action Items, ' + store.openActions().length + ' open'" data-tip="Action Items">
+              <app-icon name="list-checks" />
+              @if (store.openActions().length) { <span class="tool-badge" aria-hidden="true">{{ store.openActions().length }}</span> }
             </button>
           }
           @if (s.board.status !== 'open' && auth.on('export') && s.permissions.role === 'admin') {
@@ -180,18 +186,12 @@ function readCardSize(): number {
             <button type="button" class="btn primary hide-sm" data-tour="archive" (click)="openArchive()" title="Move this board to the history and start a fresh one"><app-icon name="archive" /><span>Archive<span class="hide-sm"> Board</span></span></button>
           }
           @if (perm().canFacilitate) { <button type="button" class="btn hide-sm" data-tour="board-settings" (click)="openSettings()"><app-icon name="settings" /><span><span class="hide-sm">Board </span>Settings</span></button> }
-          <!-- phones: Archive and Settings fold into one menu, so the tools fit on one line -->
+          <!-- phones: Archive and Settings as icons, so the tools fit on one line (press and hold names them) -->
           @if (perm().canFacilitate) {
-            <span class="menu-wrap show-sm board-more" (clickOutside)="moreOpen.set(false)">
-              <button type="button" class="icon-btn" data-tour="archive board-settings" (click)="moreOpen.set(!moreOpen())"
-                      [attr.aria-expanded]="moreOpen()" aria-haspopup="menu" aria-label="Board options"><app-icon name="ellipsis" /></button>
-              @if (moreOpen()) {
-                <div class="menu right" role="menu" (click)="moreOpen.set(false)">
-                  @if (s.board.status === 'open') { <button type="button" role="menuitem" (click)="openArchive()"><app-icon name="archive" /> Archive Board</button> }
-                  <button type="button" role="menuitem" (click)="openSettings()"><app-icon name="settings" /> Board Settings</button>
-                </div>
-              }
-            </span>
+            @if (s.board.status === 'open') {
+              <button type="button" class="icon-btn show-sm tool-icon" data-tour="archive" (click)="openArchive()" aria-label="Archive Board" data-tip="Archive Board"><app-icon name="archive" /></button>
+            }
+            <button type="button" class="icon-btn show-sm tool-icon" data-tour="board-settings" (click)="openSettings()" aria-label="Board Settings" data-tip="Board Settings"><app-icon name="settings" /></button>
           }
         </div>
 
@@ -638,7 +638,6 @@ export class BoardPage implements OnDestroy {
   }
   protected exportOpen = signal(false);
   /** Phones: the board's ⋯ menu (Archive, Settings) */
-  protected moreOpen = signal(false);
   /** Phones: the column whose ⋯ menu is open */
   protected colMenu = signal<string | null>(null);
   /** Phones: whether Show and Sort are unfolded */

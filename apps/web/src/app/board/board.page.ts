@@ -151,6 +151,8 @@ function readCardSize(): number {
           <div class="spacer"></div>
           @if (auth.on('actions')) {
             <button type="button" class="btn ghost hide-sm" data-tour="actions" (click)="toggleActions($any($event.currentTarget))" [attr.aria-expanded]="sidebar()">
+              <svg class="actions-glyph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5" /></svg>
               Action Items ({{ store.openActions().length }})
             </button>
           }

@@ -9,9 +9,18 @@ import { EmojiPicker } from '../shared/emoji-picker';
   template: `
     <div class="reactions" [class.collapsed]="!expanded()">
       @for (r of items(); track r.emoji) {
+        <!-- hover (or focus) shows who reacted; on touch screens a long press reads data-tip -->
         <button type="button" class="reaction" [class.extra]="!top().has(r.emoji)" [class.mine]="r.mine" [disabled]="!enabled()" (click)="toggle.emit(r.emoji)"
-                [title]="r.users.join(', ')" [attr.aria-pressed]="r.mine" [attr.aria-label]="r.emoji + ' ' + r.count">
+                [attr.data-tip]="r.emoji + ' ' + r.users.join(', ')" [attr.aria-pressed]="r.mine"
+                [attr.aria-label]="r.emoji + ' ' + r.count + ': ' + r.users.join(', ')">
           {{ r.emoji }} <span>{{ r.count }}</span>
+          <span class="who-reacted" aria-hidden="true">
+            <span class="who-emoji">{{ r.emoji }}</span>
+            <span class="who-names">
+              @for (n of shown(r.users); track $index) { <span>{{ n }}</span> }
+              @if (r.users.length > maxNames) { <span class="muted">and {{ r.users.length - maxNames }} more</span> }
+            </span>
+          </span>
         </button>
       }
       <!-- phones: the two most used, and this for the rest, so a card's reactions stay on one line -->
@@ -54,6 +63,9 @@ export class Reactions {
   /** Phones: whether every reaction shows, or just the top two */
   protected expanded = signal(false);
   /** The two most used (earlier ones win ties): with ＋, "+N", edit and ⋯ that's all a phone-width card fits on a line */
+  /** The popover lists this many names, then "and N more" */
+  protected readonly maxNames = 12;
+  protected shown(users: string[]) { return users.slice(0, this.maxNames); }
   protected top = computed(() => new Set([...this.items()].sort((a, b) => b.count - a.count).slice(0, 2).map(r => r.emoji)));
   protected hidden = computed(() => Math.max(this.items().length - 2, 0));
 }

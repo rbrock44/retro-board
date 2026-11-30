@@ -1,6 +1,6 @@
 import {
   BUILT_IN_TEMPLATES, CARD_STATUS_LABELS, CARRIED_OVER_COLUMN, CURRENT_BOARD_TITLE, OLD_CURRENT_BOARD_TITLE, RENAMED_COLUMN_TITLES, isCarriedOverColumn, sameColumnTitle, DEFAULT_BOARD_SETTINGS, REACTION_EMOJI, byPosition, isEmoji,
-  COMPOSER_STYLES, canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, positionAfter, sanitizeTokens,
+  COMPOSER_STYLES, canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, positionAfter, positionBetween, sanitizeTokens,
   type ActionItemDto, type AttachmentDto, type AuthConfigDto, type BoardAccess, type BoardDto, type BoardEvent,
   type BoardSettings, type BoardStateDto, type BoardSummaryDto, type CardDto, type InviteDto, type MeDto, type ReactionSummary,
   ALL_FEATURES_ON, APP_VERSION, RELEASES_URL, TEAM_BOARD_SETTING_KEYS, exportSlug, formatExport, withFeatureDefaults, type ExportBoard, type ExportFormat, type InstanceSettings, type InstanceSettingsAdminDto, type ReplyDto, type SearchResultDto, type TeamDto, type TeamMemberDto, type TeamSettings, type TeamRole, type TemplateDto, type UpdateStatusDto, type UserDto,
@@ -48,6 +48,29 @@ export class DemoBackend {
     for (const b of state.boards) if (b.status === 'open' && b.title === OLD_CURRENT_BOARD_TITLE) b.title = CURRENT_BOARD_TITLE;
     // Boards used to be closable; those are archived now.
     for (const b of state.boards) if ((b.status as string) === 'closed') b.status = 'archived';
+    this.settleCarriedOver();
+  }
+
+  /**
+   * Demos saved before carried cards went back to their own columns had a "Carried Over" column on the live
+   * board. On open boards, move each of its cards to the top of the column it came from (when the board has one)
+   * and drop the column once it's empty. Boards in the history stay as they were.
+   */
+  private settleCarriedOver() {
+    const open = new Set(this.state.boards.filter(b => b.status === 'open').map(b => b.id));
+    for (const col of this.state.columns.filter(c => open.has(c.boardId) && isCarriedOverColumn(c.title))) {
+      const here = this.state.columns.filter(c => c.boardId === col.boardId && !isCarriedOverColumn(c.title));
+      // last first, each placed at the top, so they keep their order
+      const tops = this.state.cards.filter(c => c.columnId === col.id && !c.parentId).sort(byPosition).reverse();
+      for (const card of tops) {
+        const target = here.find(c => sameColumnTitle(c.title, this.originColumnTitle(card)));
+        if (!target) continue;
+        const first = this.state.cards.filter(c => c.columnId === target.id && !c.parentId).sort(byPosition)[0];
+        card.position = positionBetween(null, first?.position ?? null);
+        for (const c of this.state.cards) if (c.id === card.id || c.parentId === card.id) c.columnId = target.id;
+      }
+      if (!this.state.cards.some(c => c.columnId === col.id)) this.state.columns = this.state.columns.filter(c => c.id !== col.id);
+    }
   }
 
   static fresh(onChange: () => void) {

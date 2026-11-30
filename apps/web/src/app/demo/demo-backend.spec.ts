@@ -94,6 +94,24 @@ describe('demo backend', () => {
     await expect(other.handle('PUT', '/api/teams/t-platform/password', { password: 'other' })).rejects.toMatchObject({ status: 400 });
   });
 
+  it('moves cards out of the Carried Over column of an old saved demo into the columns they came from', async () => {
+    // a demo saved before the change: the live board's carried cards sat in their own column
+    const state = seedDemo();
+    const carriedCol = { id: 'col-carried', boardId: 'b-s42', title: 'Carried Over', color: '#8b5cf6', description: '', position: 'Zz' };
+    state.columns.push(carriedCol as typeof state.columns[number]);
+    const carried = state.cards.filter(c => c.boardId === 'b-s42' && c.carriedFromId);
+    const homes = new Map(carried.map(c => [c.id, c.columnId]));
+    for (const c of carried) c.columnId = carriedCol.id;
+
+    const b = new DemoBackend(state, () => {});
+    const live = (await b.handle('GET', '/api/boards/b-s42')) as BoardStateDto;
+    expect(live.columns.map(c => c.title)).toEqual(['Went Well', 'To Improve', 'Action Ideas']);
+    for (const c of carried) {
+      const inCol = live.cards.filter(x => x.columnId === homes.get(c.id) && !x.parentId).sort((x, y) => x.position.localeCompare(y.position));
+      expect(inCol[0].id).toBe(c.id);
+    }
+  });
+
   it('carries marked cards into the next retro once', async () => {
     const { b } = backend();
     const live = (await b.handle('GET', '/api/boards/b-s42')) as BoardStateDto;

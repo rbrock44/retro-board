@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import type { ActionItemDto, UserDto } from '@retro/shared';
@@ -19,7 +19,7 @@ import { Icon } from './icon';
       </form>
     }
     <ul class="action-list">
-      @for (a of actions(); track a.id) {
+      @for (a of sorted(); track a.id) {
         <li [class.done]="a.status === 'done'">
           <input type="checkbox" [checked]="a.status === 'done'" [disabled]="!canEdit()" (change)="toggle(a)"
                  [attr.aria-label]="'Mark ' + a.title + (a.status === 'done' ? ' open' : ' done')">
@@ -63,6 +63,11 @@ export class ActionList {
   readonly changed = output<void>();
 
   protected title = '';
+
+  /** Soonest due first; items with no due date after them, oldest first */
+  protected sorted = computed(() => [...this.actions()].sort((a, b) =>
+    a.dueDate && b.dueDate ? a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt)
+      : a.dueDate ? -1 : b.dueDate ? 1 : a.createdAt.localeCompare(b.createdAt)));
 
   overdue(a: ActionItemDto) {
     return a.status === 'open' && !!a.dueDate && a.dueDate < new Date().toISOString().slice(0, 10);

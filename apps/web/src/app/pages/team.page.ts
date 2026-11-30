@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { THEME_PRESETS, type ThemePreference,
   CARD_STATUS_LABELS, type ActionItemDto, type BoardSummaryDto, type ColumnSpec, type InviteDto, type SearchResultDto,
   type TeamDto, type TeamMemberDto, type TeamRole, type TemplateDto,
+  type CardColors,
 } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -201,6 +202,13 @@ import { Icon } from '../shared/icon';
                 <label class="check"><input type="checkbox" [(ngModel)]="edit.allowAnonymous"> Allow anonymous cards</label>
               }
               <label class="check"><input type="checkbox" [(ngModel)]="edit.locked"> Lock boards: no new or edited cards (likes and reactions still work)</label>
+              @if (auth.on('personShades')) {
+                <fieldset class="radio-group">
+                  <legend>Card colors</legend>
+                  <label class="check"><input type="radio" name="cardColors" value="person" [(ngModel)]="edit.cardColors"> Each person's color: everyone's cards carry their own shade</label>
+                  <label class="check"><input type="radio" name="cardColors" value="column" [(ngModel)]="edit.cardColors"> Column color: every card in a column looks the same</label>
+                </fieldset>
+              }
               <fieldset class="stack">
                 <legend>Colors</legend>
                 <label class="check"><input type="checkbox" [(ngModel)]="edit.themed"> Give this team's boards their own colors (everyone sees them)</label>
@@ -366,7 +374,7 @@ export class TeamPage {
   protected inviteRole: TeamRole = 'member';
   protected existingEmail = '';
   protected edit = {
-    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false,
+    name: '', description: '', defaultTemplateId: 'went-well', allowAnonymous: true, locked: false, cardColors: 'person' as CardColors,
     themed: false, theme: { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } } as ThemePreference,
   };
   protected tplName = '';
@@ -419,6 +427,7 @@ export class TeamPage {
         defaultTemplateId: team.settings.defaultTemplateId ?? 'went-well',
         allowAnonymous: team.settings.allowAnonymous ?? true,
         locked: !!team.settings.locked,
+        cardColors: team.settings.cardColors ?? 'person',
         themed: !!team.settings.theme,
         theme: team.settings.theme ? { preset: 'custom', tokens: team.settings.theme } : { preset: THEME_PRESETS[0].id, tokens: { ...THEME_PRESETS[0].tokens } },
       };
@@ -603,6 +612,7 @@ export class TeamPage {
           defaultTemplateId: this.edit.defaultTemplateId,
           ...(this.auth.on('anonymous') ? { allowAnonymous: this.edit.allowAnonymous } : {}),
           locked: this.edit.locked,
+          ...(this.auth.on('personShades') ? { cardColors: this.edit.cardColors } : {}),
           theme: this.edit.themed ? this.edit.theme.tokens : null,
         },
       }));

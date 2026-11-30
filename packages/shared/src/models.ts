@@ -187,10 +187,15 @@ export interface TeamSettings {
   theme?: ThemeTokens | null;
   /** Who presents next leaves out viewers, who can only watch (unset: off, everyone can be picked) */
   pickerSkipsViewers?: boolean;
+  /** Cards take their column's color, or each author's own (unset: each author's, while Color by Person is on) */
+  cardColors?: CardColors;
 }
 
+/** column: every card in a column shares its color · person: each author's cards carry their own color */
+export type CardColors = 'column' | 'person';
+
 /** The parts of TeamSettings that every board of the team carries */
-export const TEAM_BOARD_SETTING_KEYS = ['allowAnonymous', 'locked', 'theme'] as const;
+export const TEAM_BOARD_SETTING_KEYS = ['allowAnonymous', 'locked', 'theme', 'cardColors'] as const;
 
 export interface TeamMemberDto {
   user: UserDto;
@@ -231,6 +236,7 @@ export interface BoardSettings {
   allowAnonymous: boolean;
   locked: boolean;
   theme?: ThemeTokens | null;
+  cardColors?: CardColors;
 }
 
 export interface BoardSummaryDto {

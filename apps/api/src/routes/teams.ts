@@ -28,6 +28,7 @@ const zTeamSettings = z.object({
   locked: z.boolean().optional(),
   theme: z.record(z.string(), z.string()).nullable().optional(),
   pickerSkipsViewers: z.boolean().optional(),
+  cardColors: z.enum(['column', 'person']).optional(),
 });
 
 /** Only the settings teams still have; older rows may carry keys that are gone (like vote limits). */
@@ -39,6 +40,7 @@ export function teamSettings(stored: (TeamSettings & { anonymousByDefault?: bool
   if (stored?.locked !== undefined) out.locked = stored.locked;
   if (stored?.theme !== undefined) out.theme = stored.theme ? sanitizeTokens(stored.theme) : null;
   if (stored?.pickerSkipsViewers !== undefined) out.pickerSkipsViewers = stored.pickerSkipsViewers;
+  if (stored?.cardColors === 'column' || stored?.cardColors === 'person') out.cardColors = stored.cardColors;
   return out;
 }
 
@@ -62,6 +64,7 @@ export function teamBoardOverlay(stored: TeamSettings | null | undefined): Parti
   if (t.allowAnonymous !== undefined) out.allowAnonymous = t.allowAnonymous;
   if (t.locked !== undefined) out.locked = t.locked;
   if (t.theme !== undefined) out.theme = t.theme;
+  if (t.cardColors !== undefined) out.cardColors = t.cardColors;
   return out;
 }
 

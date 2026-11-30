@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragPlaceholder, CdkDropList, CdkDropListGroup, type CdkDragDrop, type CdkDragMove } from '@angular/cdk/drag-drop';
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, OnDestroy, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, OnDestroy, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -25,6 +25,7 @@ import { Card } from './card';
 import { Composer, type ComposerResult } from './composer';
 import { ClickOutside } from '../shared/click-outside';
 import { PersonDetails } from './person-details';
+import { PersonShades } from '../core/person-shades.service';
 import { PresenterPicker } from './presenter-picker';
 import { PrivateSettings } from './private-settings';
 import { Icon } from '../shared/icon';
@@ -210,7 +211,7 @@ const FOCUS_ACTIONS = '__actions__';
         }
 
         <div class="board-body">
-          <div class="columns" #columnsEl [class.arrange-mode]="store.arrangeMode()" cdkDropListGroup (scroll)="onColumnsScroll()">
+          <div class="columns" #columnsEl [class.arrange-mode]="store.arrangeMode()" [class.cards-by-column]="s.board.settings.cardColors === 'column'" cdkDropListGroup (scroll)="onColumnsScroll()">
             @for (col of s.columns; track col.id) {
               <section class="column" [style.--col]="col.color" [attr.aria-label]="col.title" [attr.data-col-id]="col.id">
                 <header class="column-head">
@@ -679,6 +680,8 @@ export class BoardPage implements OnDestroy {
     this.demo.exportBoard(this.store.board()!.id, format);
   }
 
+  private shades = inject(PersonShades);
+
   constructor() {
     // Someone else archived the board: follow them to the fresh one.
     effect(() => {
@@ -687,6 +690,9 @@ export class BoardPage implements OnDestroy {
       this.toast.show(`The board was archived as “${next.savedTitle}”. Moved you to the fresh board.`);
       void this.router.navigate(['/boards', next.boardId], { replaceUrl: true });
     });
+    // the team's card colors (column or person) for everything drawn on this board; off again when leaving it
+    effect(() => this.shades.columnColors.set(this.store.board()?.settings.cardColors === 'column'));
+    inject(DestroyRef).onDestroy(() => this.shades.columnColors.set(false));
     effect(() => {
       const id = this.boardId();
       void this.store.open(id).then(() => {

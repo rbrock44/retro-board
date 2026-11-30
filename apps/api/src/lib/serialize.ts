@@ -186,7 +186,7 @@ export async function boardDtos(db: Db, rows: Board[]): Promise<BoardDto[]> {
 /** Only the settings boards still have; older rows may carry keys that are gone (like vote limits). */
 export function boardSettings(stored: Partial<BoardSettings> | null | undefined): BoardSettings {
   const s = { ...DEFAULT_BOARD_SETTINGS, ...stored };
-  return { allowAnonymous: s.allowAnonymous, locked: s.locked, theme: s.theme ?? null };
+  return { allowAnonymous: s.allowAnonymous, locked: s.locked, theme: s.theme ?? null, cardColors: s.cardColors === 'column' ? 'column' : 'person' };
 }
 
 export async function boardDto(db: Db, b: Board): Promise<BoardDto> {

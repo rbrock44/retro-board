@@ -176,6 +176,7 @@ export class DemoBackend {
     if (raw.locked !== undefined) out.locked = raw.locked;
     if (raw.theme !== undefined) out.theme = raw.theme;
     if (raw.pickerSkipsViewers !== undefined) out.pickerSkipsViewers = raw.pickerSkipsViewers;
+    if (raw.cardColors === 'column' || raw.cardColors === 'person') out.cardColors = raw.cardColors;
     return out;
   }
 
@@ -200,7 +201,7 @@ export class DemoBackend {
     return {
       id: b.id, teamId: b.teamId, title: b.title, status: b.status, createdAt: b.createdAt, closedAt: b.closedAt,
       createdBy: this.user(b.createdBy),
-      settings: { allowAnonymous: b.settings.allowAnonymous, locked: b.settings.locked, theme: b.settings.theme ?? null },
+      settings: { allowAnonymous: b.settings.allowAnonymous, locked: b.settings.locked, theme: b.settings.theme ?? null, cardColors: b.settings.cardColors === 'column' ? 'column' : 'person' },
       cardCount: this.state.cards.filter(c => c.boardId === b.id).length,
       actionCount: this.state.actions.filter(a => a.boardId === b.id).length,
       private: !!b.private, hasPassword: !!b.passwordHash,

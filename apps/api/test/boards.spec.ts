@@ -202,6 +202,17 @@ describe('boards, columns and cards', () => {
     expect(await likesOf(owner.client)).toMatchObject({ likes: 1, liked: false });
   });
 
+  it('lets a team admin color cards by column instead of by person, on its current board', async () => {
+    const { owner, team, board } = await teamWithBoard(t.app);
+    expect((await owner.client.get(`/api/boards/${board.id}`)).body.board.settings.cardColors).toBe('person');
+    const member = await addMember(t.app, owner.client, team.id);
+    expect((await member.client.patch(`/api/teams/${team.id}`, { settings: { cardColors: 'column' } })).status).toBe(403);
+    expect((await owner.client.patch(`/api/teams/${team.id}`, { settings: { cardColors: 'rainbow' } })).status).toBe(400);
+    const saved = (await owner.client.patch(`/api/teams/${team.id}`, { settings: { cardColors: 'column' } })).body;
+    expect(saved.settings.cardColors).toBe('column');
+    expect((await owner.client.get(`/api/boards/${board.id}`)).body.board.settings.cardColors).toBe('column');
+  });
+
   it('locks writing but keeps likes, and closes boards fully', async () => {
     const { owner, team, board, state: s } = await teamWithBoard(t.app);
     const member = await addMember(t.app, owner.client, team.id);

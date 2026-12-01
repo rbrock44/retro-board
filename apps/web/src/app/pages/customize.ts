@@ -261,7 +261,8 @@ type Key = keyof InstanceSettings;
           }
         </section>
 
-        <div class="row end sticky-save">
+        <!-- floats over the page only while there is something to save; otherwise it waits at the end -->
+        <div class="row end sticky-save" [class.floating]="dirty() || saving()">
           <button type="button" class="btn primary" (click)="save()" [disabled]="saving() || !dirty()">Save Changes</button>
         </div>
       </div>

@@ -91,12 +91,16 @@ input:not([type='checkbox']):not([type='radio']):not([type='color']), textarea, 
   border-radius: var(--radius-sm);
   padding: 0.45rem 0.6rem;
   min-width: 0;
+  /* typed text stays regular weight, even inside a (medium weight) label */
+  font-weight: 400;
   &:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 }
 textarea { resize: vertical; width: 100%; }
 label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 500; font-size: 0.9rem; }
+/* a field under its label types at the page's size, like every other field, not the label's smaller one */
+label > :is(input, select, textarea) { font-size: 0.9375rem; }
 label.check { flex-direction: row; align-items: center; gap: 0.45rem; font-weight: 400; cursor: pointer; }
-input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); width: 1rem; height: 1rem; flex: none; /* never squeezed by a long, wrapping label */ }
 fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0; }
 legend { font-weight: 600; padding: 0 0.3rem; }
 
@@ -180,10 +184,12 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 .crumbs { margin: 0; font-size: 0.85rem; color: var(--muted); a { color: inherit; } }
 
 .tabs {
-  display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); margin: 1rem 0; overflow-x: auto;
+  /* the base line is an inset shadow, so the active underline sits on it without spilling past the box
+     (which gave phones a stray vertical scrollbar); swipes sideways when the tabs don't fit, with no scrollbar */
+  display: flex; gap: 0.25rem; box-shadow: inset 0 -1px 0 var(--border); margin: 1rem 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
   button {
     border: 0; background: none; padding: 0.6rem 0.9rem; cursor: pointer; color: var(--muted); font-weight: 500;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+    border-bottom: 2px solid transparent; white-space: nowrap;
     &.active { color: var(--text); border-bottom-color: var(--accent); }
   }
 }
@@ -275,7 +281,9 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
   input:focus-visible + .icon { outline: 2px solid var(--accent); outline-offset: 2px; }
   &:has(input:disabled) { cursor: default; &:hover .icon { border-color: var(--muted); color: transparent; } } }
 @media (pointer: coarse) { .done-check { width: 2.75rem; height: 2.75rem; margin: -0.6rem; } }
-.details-toggle { font-size: 0.85rem; }
+.details-toggle { font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.15rem;
+  .icon { width: 0.9rem; height: 0.9rem; transition: transform 0.15s; }
+  &[aria-expanded='true'] .icon { transform: rotate(180deg); } }
 .team-features .check.stacked > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .action-list .action-notes { resize: none; overflow: hidden; min-height: 0; field-sizing: content; font-size: 0.88rem; line-height: 1.4;
   font-weight: 400; color: var(--muted); margin-top: -0.15rem;
@@ -294,6 +302,8 @@ section.card-surface.stack > .check + p.small { margin-top: -0.55rem; }
 .board-link { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; &:hover strong { color: var(--accent); } }
 .member-list li, .invite-list li, .template-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 /* The signed-in person in any list of people: tinted, an accent bar, and a "You" pill by their name */
+.member-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3;
+  .member-name, .member-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .member-list li.is-me { margin-inline: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
 tr.is-me td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -316,7 +326,9 @@ tr.is-me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   > .done-check { margin-top: 0.35rem; }
   &.done .inline-edit:not(.action-notes), &.done > .grow > span { text-decoration: line-through; color: var(--muted); }
   /* owner and due date side by side: the same height (browsers size date inputs taller on their own) */
-  select, input[type='date'] { box-sizing: border-box; height: 1.9rem; padding: 0 0.4rem; font-size: 0.8rem; line-height: 1; } }
+  select, input[type='date'] { box-sizing: border-box; height: 1.9rem; padding: 0 0.4rem; font-size: 0.8rem; line-height: 1; }
+  /* a long name in the owner list doesn't push the date onto a line of its own in the narrow Action Items panel */
+  select { max-width: 7.5rem; } input[type='date'] { width: 7.5rem; } }
 .inline-edit { border-color: transparent !important; background: transparent !important; padding: 0.2rem 0.3rem !important; width: 100%;
   &:hover, &:focus { border-color: var(--border) !important; background: var(--surface) !important; } }
 
@@ -351,6 +363,7 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   .team-head .team-crumbs { font-size: 1.35rem; }
   .team-head > .spacer { flex-basis: 100%; height: 0; }
 }
+.nowrap { white-space: nowrap; }
 .team-crumbs { overflow-wrap: anywhere;
   a { color: var(--muted); text-decoration: none; font-weight: 600;
     &:hover, &:focus-visible { color: var(--text); text-decoration: underline; } }
@@ -399,9 +412,13 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
 
 .board-root { background: var(--bg); color: var(--text); min-height: calc(100dvh - var(--topbar-h)); display: flex; flex-direction: column; }
 .board-bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem 0.25rem; flex-wrap: wrap; }
+/* tablets: the faces stay up on the right, beside the title, rather than wrapping under it */
+@media (min-width: 721px) {
+  .board-bar { flex-wrap: nowrap; align-items: flex-start; > .board-title { flex: 1 1 auto; min-width: 0; } > .presence-wrap { flex: none; } } }
 .board-title { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
   /* level with the heading's letters, not its line box: a title with no descenders reads lower than the box's middle */
-  > .status, > .tag { position: relative; top: 0.11rem; }
+  .board-title-line { display: contents; }
+  > .board-title-line > .status, > .board-title-line > .tag { position: relative; top: 0.11rem; }
   .crumbs { width: 100%; }
   /* the team's photo with its name and History link centered beside it */
   .board-crumbs { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;
@@ -444,9 +461,14 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   background: color-mix(in srgb, var(--col) 7%, var(--surface-2));
   border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem; display: flex; flex-direction: column; gap: 0.6rem;
 }
+.column { container-type: inline-size; }
 .column-head { display: flex; align-items: center; gap: 0.5rem;
   h2 { font-size: 1rem; }
   .count { font-size: 0.75rem; color: var(--muted); background: var(--surface); border-radius: 999px; padding: 0 0.45rem; } }
+/* a narrow column (tablets, small card size): tighter header buttons, so a short title keeps to one line */
+@media (pointer: fine) {
+  @container (max-width: 320px) {
+    .column-head { gap: 0.3rem; .icon-btn.small { min-width: 1.6rem; padding: 0; } } } }
 .col-bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--col); }
 .col-desc { margin: -0.3rem 0 0; font-size: 0.82rem; color: var(--muted); }
 .card-list { display: flex; flex-direction: column; gap: 0.5rem; min-height: 60px; }
@@ -574,7 +596,8 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
    out from this retro's cards in whatever column it lands in. The left edge still shows column and status. */
 .card.is-carried { border-top-color: color-mix(in srgb, var(--carry) 55%, var(--border));
   border-right-color: color-mix(in srgb, var(--carry) 55%, var(--border)); border-bottom-color: color-mix(in srgb, var(--carry) 55%, var(--border)); }
-.carried { display: flex; align-items: baseline; gap: 0.3rem; margin: -0.6rem -0.7rem 0; padding: 0.3rem 0.7rem;
+.carried { display: flex; align-items: baseline; gap: 0.3rem;
+  > strong { flex: none; white-space: nowrap; } margin: -0.6rem -0.7rem 0; padding: 0.3rem 0.7rem;
   border-bottom: 1px solid color-mix(in srgb, var(--carry) 30%, var(--border)); border-radius: 0 var(--radius-sm) 0 0;
   background: color-mix(in srgb, var(--carry) 14%, var(--surface)); color: color-mix(in srgb, var(--carry) 70%, var(--text));
   font-size: 0.75rem; text-decoration: none; overflow-wrap: anywhere;
@@ -607,7 +630,12 @@ app-team-photo { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
   &.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); } }
 button.likes { cursor: pointer;
   &:hover { border-color: var(--accent); } }
-.card-actions { display: flex; align-items: center; gap: 0.3rem; }
+.card-actions { display: flex; align-items: center; gap: 0.3rem;
+  > app-reactions { min-width: 0; } }
+/* a narrow column (tablets): rather than squeezing the reactions into a thin stack beside Edit and the menu, they take
+   the card's full width and the buttons drop to the right of the line under them */
+@container (max-width: 320px) { .card-actions { flex-wrap: wrap; > app-reactions { flex-basis: 100%; } } }
+.card-buttons { display: flex; align-items: center; gap: 0.3rem; flex: none; margin-left: auto; }
 /* Big, easy targets: the card menu, and a full-width bar for replies */
 .card-menu-btn { min-width: 44px; height: 32px; padding: 0 0.5rem; border: 0; border-radius: var(--radius-sm); background: none;
   color: var(--muted); font-size: 1.05rem; line-height: 1; cursor: pointer;
@@ -736,6 +764,8 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .show-sm { display: none !important; }
 .menu .menu-note { margin: 0; padding: 0.4rem 0.7rem 0.5rem; font-size: 0.8rem; color: var(--muted); max-width: 16rem; }
 .menu > button app-icon, .menu > a app-icon { margin-right: 0.35rem; color: var(--muted); }
+/* a drawn glyph (the replies chevrons) lines up with the icon-font ones above and below it */
+.menu > button > svg, .menu > a > svg { flex: none; width: 1.15em; height: 1.15em; margin-right: 0.35rem; color: var(--muted); }
 .topbar { transition: transform 0.2s ease; }
 
 /* Column tabs: phones only, where one column shows at a time */
@@ -812,10 +842,13 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
   .topbar.tucked { transform: translateY(-100%); }
   :root:has(.topbar.tucked) .col-jump { top: env(safe-area-inset-top, 0px); }
   .col-jump { transition: top 0.2s ease; }
-  /* Board header: faces beside the team name rather than on a line of their own */
-  .board-bar { position: relative; }
-  .board-title .crumbs { padding-right: 7.5rem; }
-  .presence-wrap { position: absolute; top: 0.85rem; right: 1rem; }
+  /* Board header: faces beside the team name (however many there are), the title on the line under both */
+  .board-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; row-gap: 0.35rem;
+    > .spacer { display: none; } }
+  .board-title { display: contents;
+    .crumbs { grid-column: 1; grid-row: 1; width: auto; min-width: 0; }
+    .board-title-line { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; } }
+  .presence-wrap { grid-column: 2; grid-row: 1; }
   .presence-count { display: none; }
   .board-tools > .tool-icons { display: inline-flex !important; align-items: center; gap: 0.5rem; flex: 0 0 auto; margin-left: auto; }
 
@@ -954,7 +987,7 @@ emoji-picker { flex: 1; width: 100%; height: 100%;
 .swatch-row:has(.col-chip) { flex-wrap: wrap; gap: 0.35rem; }
 .new-template { border: 1px dashed var(--border); border-radius: 10px; padding: 0.5rem 0.75rem;
   summary { cursor: pointer; font-weight: 600; } > .stack { margin-top: 0.6rem; } }
-.sticky-save { position: sticky; bottom: 0.75rem; z-index: 5; }
+.sticky-save.floating { position: sticky; bottom: 0.75rem; z-index: 5; .btn { box-shadow: var(--shadow-lg); } }
 /* Customize → Updates: a newer version, its notes, and the command that installs it */
 .update-available { padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
   background: color-mix(in srgb, var(--accent) 8%, var(--surface)); gap: 0.5rem;

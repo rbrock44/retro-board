@@ -10,9 +10,9 @@ import { AuthService } from '../core/auth.service';
     <div class="auth-page">
       <div class="auth-card card-surface stack">
         @if (error()) {
-          <h1>Invite Problem</h1>
+          <h1>That invite doesn't work</h1>
           <p class="error" role="alert">{{ error() }}</p>
-          <a class="btn" routerLink="/">Go Home</a>
+          <a class="btn" routerLink="/">Go to Your Teams</a>
         } @else if (info(); as i) {
           <h1>Join {{ i.teamName }}</h1>
           <p>You've been invited as a <strong>{{ i.role }}</strong>.</p>

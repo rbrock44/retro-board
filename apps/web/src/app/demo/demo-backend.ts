@@ -561,7 +561,7 @@ export class DemoBackend {
     }],
     ['DELETE', /^\/api\/auth\/rejoin-link$/, () => { this.state.rejoinCode = null; return undefined; }],
     ['POST', /^\/api\/auth\/rejoin$/, (_p, b) => {
-      if (!this.state.rejoinCode || b.code !== this.state.rejoinCode) fail(404, 'That rejoin link not found');
+      if (!this.state.rejoinCode || b.code !== this.state.rejoinCode) fail(404, 'That rejoin link was not found');
       return this.meDto();
     }],
     ['PATCH', /^\/api\/auth\/me$/, (_p, b) => {
@@ -823,7 +823,7 @@ export class DemoBackend {
     }],
     // private boards: in the demo you made them, so you're always let in
     ['POST', /^\/api\/private\/([^/]+)$/, ([token]) => {
-      const board = this.state.boards.find(b => b.private && b.shareToken === token) ?? fail(404, 'That link not found');
+      const board = this.state.boards.find(b => b.private && b.shareToken === token) ?? fail(404, 'That link was not found');
       return { boardId: board.id };
     }],
     ['PUT', /^\/api\/boards\/([^/]+)\/private$/, ([id], b) => {

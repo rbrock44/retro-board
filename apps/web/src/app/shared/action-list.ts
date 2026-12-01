@@ -50,11 +50,11 @@ import { Icon } from './icon';
                 @if (a.owner) { <span class="row"><app-avatar [user]="a.owner" [size]="18" /> {{ a.owner.name }}</span> }
                 @if (a.dueDate) { <span>due {{ a.dueDate }}</span> }
               }
-              @if (showBoard() && a.boardId) { <a [routerLink]="['/boards', a.boardId]">{{ a.boardTitle }}</a> }
-              @if (overdue(a)) { <span class="tag danger">overdue</span> }
-              @if (a.status === 'done') { <span class="tag done-tag">done</span> }
+              @if (showBoard() && a.boardId) { <span>From <a [routerLink]="['/boards', a.boardId]">{{ a.boardTitle }}</a></span> }
+              @if (overdue(a)) { <span class="tag danger">Overdue</span> }
+              @if (a.status === 'done') { <span class="tag done-tag">Done</span> }
               <button type="button" class="link-btn details-toggle" (click)="toggleOpen(a.id)" [attr.aria-expanded]="isOpen(a.id)">
-                {{ isOpen(a.id) ? 'Hide progress' : 'Progress' }}@if (a.progress.length && !isOpen(a.id)) { · {{ a.progress.length }} {{ a.progress.length === 1 ? 'update' : 'updates' }}}</button>
+                {{ isOpen(a.id) ? 'Hide progress' : 'Progress' }}@if (a.progress.length && !isOpen(a.id)) { · {{ a.progress.length }} {{ a.progress.length === 1 ? 'update' : 'updates' }}}<app-icon name="chevron-down" /></button>
             </div>
 
             <!-- progress: what's been done and when, then done -->

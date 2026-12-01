@@ -49,8 +49,8 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
           <app-team-photo class="page-head-photo" [team]="t" [size]="56" />
           <!-- the team's name as the title, with the way back to all teams in front of it; its description right under -->
           <div class="team-head-text">
-            <h1 class="team-crumbs"><a routerLink="/">Teams</a> <span class="sep" aria-hidden="true">/</span> {{ t.name }}
-              <app-favorite-star [teamId]="t.id" [name]="t.name" /></h1>
+            <h1 class="team-crumbs"><a routerLink="/">Teams</a> <span class="sep" aria-hidden="true">/</span> {{ nameHead(t.name) }}<!-- the last word and the star never part, so the star can't sit alone on a line
+              --><span class="nowrap">{{ nameTail(t.name) }}<app-favorite-star [teamId]="t.id" [name]="t.name" /></span></h1>
             @if (t.description) { <p class="muted team-desc">{{ t.description }}</p> }
           </div>
           <div class="spacer"></div>
@@ -98,7 +98,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
                   <a [routerLink]="['/boards', b.id]" class="board-link">
                     <strong>{{ b.title }}</strong>
                     <span class="status" [attr.data-status]="b.status">{{ b.status }}</span>
-                    @if (b.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> private</span> }
+                    @if (b.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> Private</span> }
                   </a>
                   <span class="meta">{{ b.cardCount }} cards · {{ b.actionCount }} actions · {{ b.createdAt | ago }}
                     @if (b.createdBy) { · by {{ b.createdBy.name }} }</span>
@@ -112,7 +112,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
           @case ('actions') {
             <div class="row filters">
               @for (f of actionFilters; track f) {
-                <button type="button" class="chip" [class.active]="actionFilter() === f" (click)="actionFilter.set(f)">{{ f }}</button>
+                <button type="button" class="chip" [class.active]="actionFilter() === f" (click)="actionFilter.set(f)">{{ f === 'open' ? 'Open' : f === 'done' ? 'Done' : 'All' }}</button>
               }
             </div>
             <app-action-list [actions]="filteredActions()" [members]="memberUsers()" [teamId]="t.id"
@@ -124,11 +124,12 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
                 @for (m of members(); track m.user.id) {
                   <li [class.is-me]="m.user.id === auth.me()?.id">
                     <app-avatar [user]="m.user" />
-                    <span class="grow">{{ m.user.name }} @if (m.user.id === auth.me()?.id) { <span class="me-tag">You</span> }
-                      @if (m.user.email) { <span class="muted">· {{ m.user.email }}</span> }</span>
+                    <!-- name over email, each cut short with … rather than wrapping under the role picker -->
+                    <span class="grow member-who"><span class="member-name">{{ m.user.name }} @if (m.user.id === auth.me()?.id) { <span class="me-tag">You</span> }</span>
+                      @if (m.user.email) { <span class="muted small member-email">{{ m.user.email }}</span> }</span>
                     @if (isAdmin()) {
                       <select [ngModel]="m.role" (ngModelChange)="setRole(m, $event)" [attr.aria-label]="'Role for ' + m.user.name">
-                        @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+                        @for (r of roles; track r) { <option [value]="r">{{ roleLabel(r) }}</option> }
                       </select>
                       <button class="btn ghost danger" type="button" (click)="remove(m)">Remove</button>
                     } @else {
@@ -159,7 +160,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
                     <input name="email" type="email" [(ngModel)]="inviteEmail" placeholder="Email (optional, locks the link to one person)" class="grow">
                   }
                   <select name="role" [(ngModel)]="inviteRole" aria-label="Role">
-                    @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+                    @for (r of roles; track r) { <option [value]="r">{{ roleLabel(r) }}</option> }
                   </select>
                   <button class="btn primary" type="submit">Create Invite Link</button>
                 </form>
@@ -393,6 +394,10 @@ export class TeamPage {
     { id: 'all' as const, label: 'All' }, { id: 'open' as const, label: 'Current' }, { id: 'archived' as const, label: 'Archived' },
   ];
   protected actionFilters = ['open', 'done', 'all'] as const;
+  /** The team name up to (and with the space before) its last word, and that last word */
+  protected nameHead(name: string) { const i = name.lastIndexOf(' '); return i < 0 ? '' : name.slice(0, i + 1); }
+  protected nameTail(name: string) { return name.slice(name.lastIndexOf(' ') + 1); }
+  protected roleLabel(r: string) { return r.charAt(0).toUpperCase() + r.slice(1); }
 
   protected query = '';
   protected inviteEmail = '';

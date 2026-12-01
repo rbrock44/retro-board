@@ -58,6 +58,8 @@ function readCardSize(): number {
           <div class="board-title">
             <p class="crumbs board-crumbs"><app-team-photo [team]="s.team" [size]="32" /><span><a class="team-link" [routerLink]="['/teams', s.team.id, s.permissions.role === 'admin' ? 'settings' : 'boards']"
               [title]="s.permissions.role === 'admin' ? 'Team settings' : 'The team'">{{ s.team.name }}</a> · <a [routerLink]="['/teams', s.team.id, 'boards']">History</a></span></p>
+            <!-- the title and its tags: part of the row above on wide screens; its own line under the team and faces on phones -->
+            <div class="board-title-line">
             @if (editingTitle()) {
               <input class="title-edit" [value]="s.board.title" (change)="rename($event)" (blur)="editingTitle.set(false)"
                      (keydown.enter)="$any($event.target).blur()" autofocus aria-label="Board title">
@@ -69,6 +71,7 @@ function readCardSize(): number {
             @if (s.board.private) { <span class="tag" title="Hidden from the team: only its link opens it"><app-icon name="eye-off" /> private</span> }
             @if (s.board.settings.locked) { <span class="tag" title="Only facilitators can add or edit cards; voting still works"><app-icon name="lock" /> locked</span> }
             @if (!store.connected()) { <span class="tag danger" title="Reconnecting for live updates">offline</span> }
+            </div>
           </div>
           <div class="spacer"></div>
           @if (auth.on('presence')) {
@@ -581,7 +584,7 @@ function readCardSize(): number {
               <label class="check"><input type="checkbox" name="keepColumns" [(ngModel)]="keepColumns">
                 Keep this board's columns on the fresh board</label>
             }
-            <label>Name <span class="muted">(optional)</span>
+            <label>Name (optional)
               <input name="archiveName" [(ngModel)]="archiveName" maxlength="80" placeholder="e.g. Sprint 42" autofocus>
             </label>
             <p class="muted">Filed as <strong>{{ today }}{{ archiveName.trim() ? ' · ' + archiveName.trim() : '' }}</strong></p>

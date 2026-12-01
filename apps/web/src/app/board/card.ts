@@ -125,7 +125,8 @@ import { Icon } from '../shared/icon';
         @if (auth.on('reactions')) {
           <app-reactions [items]="card().reactions" [enabled]="canVote()" (toggle)="store.react('card', card().id, $event)" />
         }
-        <div class="spacer"></div>
+        <!-- the buttons stay together on the right, on the reactions' line or (narrow cards) the line under them -->
+        <span class="card-buttons">
         @if (minimizable() && !nested()) {
           <!-- full screen: tuck this card into a square on the left (with the card's other buttons, so it never sits on its top) -->
           <button type="button" class="card-edit-btn" (click)="minimize.emit()" aria-label="Minimize this card" title="Minimize: tuck it into a square on the left"><app-icon name="minus" /></button>
@@ -168,6 +169,7 @@ import { Icon } from '../shared/icon';
             }
           </span>
         }
+        </span>
       </div>
 
       <!-- read only (an archived board, or a viewer) with no replies: nothing to open, so no bar -->

@@ -10,6 +10,7 @@ import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { FavoriteStar } from '../shared/favorite-star';
 import { ToastService } from '../core/toast.service';
+import { DemoService } from '../demo/demo.service';
 import { ActionList } from '../shared/action-list';
 import { ExportDialog } from '../shared/export-dialog';
 import { ThemeEditor } from '../shared/theme-editor';
@@ -306,6 +307,19 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
                 }
               </form>
 
+              @if (auth.on('export')) {
+                <h2 id="team-file">Team File</h2>
+                @if (demo.active()) {
+                  <p class="muted small">Team files aren't available in the demo: its data lives in this browser.</p>
+                } @else {
+                  <p class="muted small">The whole team in one file: every board and its history, cards, replies, likes, reactions,
+                    action items, templates, members and uploads. Import it from <strong>New Team</strong> on this or another
+                    Retro Board to move the team or make a copy. Passwords, private links and who wrote anonymous cards stay here.
+                    For a file to read, use <strong>Export</strong> on the team's boards.</p>
+                  <div class="row wrap"><a class="btn" [href]="'/api/teams/' + t.id + '/team-file'" download>Download Team File</a></div>
+                }
+              }
+
               <h2 class="danger-text">Danger Zone</h2>
               <button class="btn danger" type="button" (click)="deleteTeam()">Delete Team and All Its Boards</button>
             </section>
@@ -360,6 +374,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
 })
 export class TeamPage {
   protected auth = inject(AuthService);
+  protected demo = inject(DemoService);
   private api = inject(Api);
   private router = inject(Router);
   private toast = inject(ToastService);

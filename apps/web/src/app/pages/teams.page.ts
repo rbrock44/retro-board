@@ -5,6 +5,7 @@ import type { TeamDto } from '@retro/shared';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
+import { DemoService } from '../demo/demo.service';
 import { Modal } from '../shared/modal';
 
 import { FavoriteStar } from '../shared/favorite-star';
@@ -65,6 +66,18 @@ import { Icon } from '../shared/icon';
           <label>Description <textarea name="desc" [(ngModel)]="description" maxlength="500" rows="3"></textarea></label>
           <div class="row end"><button class="btn primary" type="submit" [disabled]="!name.trim()">Create Team</button></div>
         </form>
+        <!-- or bring one in whole, from a team file (another team's Team Settings > Team File) -->
+        <div class="import-team stack-tight">
+          <h3>Import a Team</h3>
+          @if (demo.active()) {
+            <p class="muted small">Importing a team isn't available in the demo: its data lives in this browser.</p>
+          } @else {
+            <p class="muted small">Made from a team file, downloaded from a team's Team Settings on this or another Retro Board.
+              It brings every board, card, reply and action item, and its members, matched to accounts here by email.</p>
+            <div class="row"><label class="btn" [class.disabled]="importing()">{{ importing() ? 'Importing…' : 'Choose Team File…' }}
+              <input type="file" accept=".gz,.tgz,application/gzip" hidden [disabled]="importing()" (change)="importTeam($event)"></label></div>
+          }
+        </div>
       </app-modal>
     }
   `,
@@ -74,6 +87,7 @@ export class TeamsPage {
   private api = inject(Api);
   private router = inject(Router);
   private toast = inject(ToastService);
+  protected demo = inject(DemoService);
   protected teams = signal<TeamDto[] | null>(null);
   protected creating = signal(false);
   protected showAll = signal(false);
@@ -91,6 +105,25 @@ export class TeamsPage {
   toggleAll() {
     this.showAll.update(v => !v);
     void this.load();
+  }
+
+  protected importing = signal(false);
+  /** A new team from a team file; it opens once it's in */
+  async importTeam(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.importing.set(true);
+    try {
+      const r = await this.api.upload<{ teamId: string; boards: number; people: number; files: number }>('/api/teams/import', file);
+      this.toast.show(`Team imported: ${r.boards} ${r.boards === 1 ? 'board' : 'boards'}` + (r.people ? `, ${r.people} new ${r.people === 1 ? 'person' : 'people'}` : ''));
+      await this.router.navigate(['/teams', r.teamId]);
+    } catch (err) {
+      this.toast.error(err);
+    } finally {
+      this.importing.set(false);
+    }
   }
 
   async create() {

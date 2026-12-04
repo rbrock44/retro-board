@@ -20,6 +20,13 @@ import {
 import { newId, newToken } from '../lib/ids';
 import { acceptInvite, findValidInvite } from '../lib/invites';
 import { boardDto, boardDtos, loadActions } from '../lib/serialize';
+import { importTeam, teamExportStream } from '../lib/team-transfer';
+import { requireFeature, requireTeamFeature } from '../lib/instance';
+import { createWriteStream } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 
 const zRole = z.enum(TEAM_ROLES as [string, ...string[]]).transform(r => r as (typeof TEAM_ROLES)[number]);
 const zTeamSettings = z.object({
@@ -199,6 +206,36 @@ export async function teamRoutes(app: FastifyInstance, ctx: Ctx) {
     const [team] = await db.insert(teams).values({ id: newId(), name: body.name, description: body.description, createdBy: user.id }).returning();
     await db.insert(teamMembers).values({ teamId: team.id, userId: user.id, role: 'admin' });
     return teamDto(ctx, team, user);
+  });
+
+  // ---- Team File: the whole team in one file, to move it to another site or make a copy ----
+
+  app.get('/api/teams/:teamId/team-file', async (req, reply) => {
+    const user = requireUser(req);
+    await requireFeature(ctx, 'export');
+    const { team } = await requireTeam(db, user, (req.params as { teamId: string }).teamId, 'admin');
+    await requireTeamFeature(ctx, team.settings, 'export');
+    const slug = team.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'team';
+    reply.header('content-type', 'application/gzip');
+    reply.header('content-disposition', `attachment; filename="${slug}-${new Date().toISOString().slice(0, 10)}.retro-team.tar.gz"`);
+    reply.header('cache-control', 'no-store');
+    return reply.send(await teamExportStream(ctx, team.id));
+  });
+
+  /** A new team from a team file; whoever imports it is its admin */
+  app.post('/api/teams/import', async req => {
+    const user = requireUser(req);
+    const file = await req.file({ limits: { fileSize: 20 * 1024 ** 3, files: 1 } });
+    if (!file) throw badRequest('No file was sent');
+    const dir = await mkdtemp(join(tmpdir(), 'retro-team-import-'));
+    try {
+      const path = join(dir, 'team.tar.gz');
+      await pipeline(file.file, createWriteStream(path));
+      if (file.file.truncated) throw new HttpError(413, 'That file is too big');
+      return await importTeam(ctx, path, user);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   app.get('/api/teams/:teamId', async req => {

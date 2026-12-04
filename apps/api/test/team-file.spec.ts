@@ -91,6 +91,9 @@ describe('team file: export a whole team, import it as a new team', () => {
     expect(r.body.people).toBe(0);
     // the original is untouched
     expect((await owner.client.get(`/api/teams/${team.id}`)).body.name).toBe('Platform');
+    // only site admins import: a team admin who doesn't run the site can't
+    const teamAdmin = await addMember(t.app, owner.client, team.id, 'admin');
+    expect((await post(t.app, teamAdmin.client.cookie, '/api/teams/import', 'team.tar.gz', file)).status).toBe(403);
     const bad = await post(t.app, owner.client.cookie, '/api/teams/import', 'x.tar.gz', Buffer.from('nope'));
     expect(bad.status).toBe(400);
   });

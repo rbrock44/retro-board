@@ -222,9 +222,9 @@ export async function teamRoutes(app: FastifyInstance, ctx: Ctx) {
     return reply.send(await teamExportStream(ctx, team.id));
   });
 
-  /** A new team from a team file; whoever imports it is its admin */
+  /** A new team from a team file, for site admins (it can make accounts and add people to the team); the importer is its admin */
   app.post('/api/teams/import', async req => {
-    const user = requireUser(req);
+    const user = requireAdmin(req);
     const file = await req.file({ limits: { fileSize: 20 * 1024 ** 3, files: 1 } });
     if (!file) throw badRequest('No file was sent');
     const dir = await mkdtemp(join(tmpdir(), 'retro-team-import-'));

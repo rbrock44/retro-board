@@ -67,6 +67,7 @@ import { Icon } from '../shared/icon';
           <div class="row end"><button class="btn primary" type="submit" [disabled]="!name.trim()">Create Team</button></div>
         </form>
         <!-- or bring one in whole, from a team file (another team's Team Settings > Team File) -->
+        @if (auth.isAdmin()) {
         <div class="import-team stack-tight">
           <h3>Import a Team</h3>
           @if (demo.active()) {
@@ -78,6 +79,7 @@ import { Icon } from '../shared/icon';
               <input type="file" accept=".gz,.tgz,application/gzip" hidden [disabled]="importing()" (change)="importTeam($event)"></label></div>
           }
         </div>
+        }
       </app-modal>
     }
   `,

@@ -313,7 +313,7 @@ const TEAM_FEATURE_INFO: Partial<Record<FeatureKey, string>> = {
                   <p class="muted small">Team files aren't available in the demo: its data lives in this browser.</p>
                 } @else {
                   <p class="muted small">The whole team in one file: every board and its history, cards, replies, likes, reactions,
-                    action items, templates, members and uploads. Import it from <strong>New Team</strong> on this or another
+                    action items, templates, members and uploads. A site admin imports it from <strong>New Team</strong> on this or another
                     Retro Board to move the team or make a copy. Passwords, private links and who wrote anonymous cards stay here.
                     For a file to read, use <strong>Export</strong> on the team's boards.</p>
                   <div class="row wrap"><a class="btn" [href]="'/api/teams/' + t.id + '/team-file'" download>Download Team File</a></div>

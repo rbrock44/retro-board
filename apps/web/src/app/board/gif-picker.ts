@@ -5,11 +5,12 @@ import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { AuthService } from '../core/auth.service';
 import { Modal } from '../shared/modal';
+import { Still } from '../shared/still';
 
 /** GIF search through Giphy or Tenor, shown only when the server has GIPHY_API_KEY or TENOR_API_KEY. */
 @Component({
   selector: 'app-gif-picker',
-  imports: [FormsModule, Modal],
+  imports: [FormsModule, Modal, Still],
   template: `
     <app-modal heading="Add a GIF" [wide]="true" (closed)="closed.emit()">
       <form class="row" (ngSubmit)="search()">
@@ -19,7 +20,7 @@ import { Modal } from '../shared/modal';
       @if (loading()) { <p class="muted">Searching…</p> }
       <div class="gif-grid">
         @for (g of results(); track g.id) {
-          <button type="button" class="gif-cell" (click)="pick(g)" [title]="g.title"><img [src]="g.previewUrl" [alt]="g.title" loading="lazy"></button>
+          <button type="button" class="gif-cell" (click)="pick(g)" [title]="g.title"><img [src]="g.previewUrl" [alt]="g.title" loading="lazy" appStill></button>
         } @empty { @if (!loading()) { <p class="muted">No GIFs found.</p> } }
       </div>
       <p class="muted small gif-credit">{{ credit() }}</p>

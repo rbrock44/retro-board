@@ -8,6 +8,7 @@ import { Api, ApiError, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { GifPicker } from './gif-picker';
+import { Still } from '../shared/still';
 import { Icon } from '../shared/icon';
 
 interface PendingUpload {
@@ -34,7 +35,7 @@ let hintCount = 0;
 
 @Component({
   selector: 'app-composer',
-  imports: [Icon, FormsModule, DecimalPipe, GifPicker],
+  imports: [Icon, FormsModule, DecimalPipe, GifPicker, Still],
   template: `
     <form class="composer" [class.drag-over]="dragOver()" (ngSubmit)="submit()"
           (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
@@ -47,7 +48,7 @@ let hintCount = 0;
           @for (a of attachments(); track a.id) {
             <div class="thumb">
               @if (a.kind === 'video') { <video [src]="a.url" muted preload="metadata"></video> }
-              @else { <img [src]="a.thumbUrl ?? a.url" [alt]="a.name ?? 'attachment'"> }
+              @else { <img [src]="a.thumbUrl ?? a.url" [alt]="a.name ?? 'attachment'" [appStill]="a.kind === 'gif'"> }
               <button type="button" class="thumb-x" (click)="removeAttachment(a)" aria-label="Remove attachment"><app-icon name="x" /></button>
             </div>
           }

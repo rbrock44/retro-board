@@ -575,6 +575,7 @@ export class DemoBackend {
         this.state.prefs.focusRepliesOpen = b.prefs.focusRepliesOpen;
       }
       if (typeof b.prefs?.replyBoxOpen === 'boolean') this.state.prefs.replyBoxOpen = b.prefs.replyBoxOpen;
+      if (typeof b.prefs?.autoplay === 'boolean') this.state.prefs.autoplay = b.prefs.autoplay;
       if (b.prefs?.favoriteTeamId === null) delete this.state.prefs.favoriteTeamId;
       else if (typeof b.prefs?.favoriteTeamId === 'string') this.state.prefs.favoriteTeamId = b.prefs.favoriteTeamId;
       if (b.prefs?.cardColors === null) delete this.state.prefs.cardColors;

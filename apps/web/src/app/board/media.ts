@@ -3,11 +3,12 @@ import { FEATURE_FOR_ATTACHMENT, type AttachmentDto } from '@retro/shared';
 import { AuthService } from '../core/auth.service';
 import { Lightbox } from './lightbox';
 import { Icon } from '../shared/icon';
+import { Still } from '../shared/still';
 
 /** Attachment thumbnails on a card or reply; clicking opens the lightbox. */
 @Component({
   selector: 'app-media',
-  imports: [Icon, Lightbox],
+  imports: [Icon, Lightbox, Still],
   template: `
     @if (shown().length) {
       <div class="media-grid" [class.single]="shown().length === 1">
@@ -17,7 +18,7 @@ import { Icon } from '../shared/icon';
               <video [src]="a.url" controls preload="metadata" playsinline></video>
             } @else {
               <button type="button" class="media-open" (click)="open.set(a)" [attr.aria-label]="'Open ' + (a.name ?? 'image')">
-                <img [src]="a.thumbUrl ?? a.url" [alt]="a.name ?? ''" loading="lazy"
+                <img [src]="a.thumbUrl ?? a.url" [alt]="a.name ?? ''" loading="lazy" [appStill]="a.kind === 'gif'"
                      [attr.width]="a.width" [attr.height]="a.height">
               </button>
             }

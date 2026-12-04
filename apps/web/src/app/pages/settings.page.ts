@@ -10,6 +10,7 @@ import { ThemeEditor } from '../shared/theme-editor';
 import { ExportDialog } from '../shared/export-dialog';
 import { QrCode } from '../shared/qr-code';
 import { PasswordReveal } from '../shared/password-reveal';
+import { AutoplayService } from '../core/autoplay.service';
 
 @Component({
   selector: 'app-settings-page',
@@ -57,6 +58,11 @@ import { PasswordReveal } from '../shared/password-reveal';
           <p class="muted small">On: an open thread shows <strong>↩ Reply</strong>, and the box opens when you click it. Off: the
             <strong>Write a reply…</strong> box is there as soon as a thread opens. Either way, Cancel folds it back to ↩ Reply.
             Full screen always tucks it away.</p>
+          @if (auth.on('gifs')) {
+            <label class="check"><input type="checkbox" [checked]="autoplay.on()" (change)="autoplay.set($any($event.target).checked)">
+              Play GIFs on their own</label>
+            <p class="muted small">Off: each GIF shows a still until you hover it or open it. Also on the board, beside the other board buttons.</p>
+          }
         </section>
 
         @if (me.guest) {
@@ -140,6 +146,7 @@ export class SettingsPage {
   /** Exports are for team admins, so the section shows only to someone who admins a team */
   protected adminSomewhere = signal(false);
   protected auth = inject(AuthService);
+  protected autoplay = inject(AutoplayService);
   protected theme = inject(ThemeService);
   private api = inject(Api);
   private toast = inject(ToastService);

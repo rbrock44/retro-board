@@ -232,6 +232,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
         theme: z.object({ preset: z.string().max(40), tokens: z.record(z.string(), z.string()) }).nullable().optional(),
         focusRepliesOpen: z.boolean().optional(),
         replyBoxOpen: z.boolean().optional(),
+        autoplay: z.boolean().optional(),
         composerStyle: z.enum(['full', 'compact', 'button']).optional(),
         favoriteTeamId: z.string().max(64).nullable().optional(),
         cardColors: z.enum(['column', 'person']).nullable().optional(),
@@ -244,6 +245,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     }
     if (typeof body.prefs?.focusRepliesOpen === 'boolean') prefs.focusRepliesOpen = body.prefs.focusRepliesOpen;
     if (typeof body.prefs?.replyBoxOpen === 'boolean') prefs.replyBoxOpen = body.prefs.replyBoxOpen;
+    if (typeof body.prefs?.autoplay === 'boolean') prefs.autoplay = body.prefs.autoplay;
     if (body.prefs?.composerStyle) prefs.composerStyle = body.prefs.composerStyle;
     if (body.prefs?.favoriteTeamId === null) delete prefs.favoriteTeamId;
     else if (body.prefs?.favoriteTeamId) prefs.favoriteTeamId = body.prefs.favoriteTeamId;

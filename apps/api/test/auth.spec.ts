@@ -89,6 +89,15 @@ describe('local accounts', () => {
     expect((await client.patch('/api/auth/me', { prefs: { cardColors: null } })).body.prefs.cardColors).toBeUndefined();
   });
 
+  it('keeps the GIF autoplay choice with the person', async () => {
+    t = await makeApp();
+    const { client } = await signUp(t.app, 'Ada');
+    expect((await client.patch('/api/auth/me', { prefs: { autoplay: false } })).body.prefs.autoplay).toBe(false);
+    expect((await client.get('/api/auth/me')).body.prefs.autoplay).toBe(false);
+    expect((await client.patch('/api/auth/me', { prefs: { autoplay: 'no' } })).status).toBe(400);
+    expect((await client.patch('/api/auth/me', { prefs: { autoplay: true } })).body.prefs.autoplay).toBe(true);
+  });
+
   it('pins a favorite team to the top bar, only while the person is on it', async () => {
     t = await makeApp();
     const { owner, team } = await teamWithBoard(t.app);

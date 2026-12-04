@@ -30,6 +30,7 @@ import { Masonry } from './masonry';
 import { PresenterPicker } from './presenter-picker';
 import { PrivateSettings } from './private-settings';
 import { Icon } from '../shared/icon';
+import { AutoplayService } from '../core/autoplay.service';
 
 /** focusColumn's value while the popup shows the action items rather than a column */
 const FOCUS_ACTIONS = '__actions__';
@@ -150,6 +151,15 @@ function readCardSize(): number {
                 }
               </button>
             </span>
+          }
+          @if (auth.on('gifs')) {
+            <!-- GIFs play on their own, or sit still until hovered (saved with the person) -->
+            <button type="button" class="icon-btn autoplay-toggle" (click)="autoplay.set(!autoplay.on())" [attr.aria-pressed]="!autoplay.on()"
+                    [attr.aria-label]="autoplay.on() ? 'Pause GIFs' : 'Play GIFs'"
+                    [title]="autoplay.on() ? 'Pause GIFs: they sit still until you hover one' : 'Play GIFs on their own'">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" />
+                @if (autoplay.on()) { <path d="M10 9.5v5M14 9.5v5" /> } @else { <path d="M10 9l5 3-5 3z" /> }</svg>
+            </button>
           }
           <div class="spacer"></div>
           @if (auth.on('actions')) {
@@ -657,6 +667,7 @@ export class BoardPage implements OnDestroy {
   private toast = inject(ToastService);
   private demo = inject(DemoService);
   protected auth = inject(AuthService);
+  protected autoplay = inject(AutoplayService);
   readonly boardId = input.required<string>();
 
   protected labels = CARD_STATUS_LABELS;

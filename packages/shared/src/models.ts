@@ -52,6 +52,8 @@ export interface UserPrefs {
   favoriteTeamId?: string;
   /** Card colors just for this person, on every board; unset: each team's choice (Team Settings > Card colors) */
   cardColors?: CardColors;
+  /** GIFs play on their own; off: a still until hovered or opened (unset: on, unless the device asks for reduced motion) */
+  autoplay?: boolean;
 }
 
 /** full: always open · compact: a one-line "+ Add a card" that opens on click · button: just a + in the column header */

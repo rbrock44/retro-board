@@ -6,6 +6,34 @@ on GitHub, and `./launch.sh check` prints the sections newer than the version yo
 To upgrade: `./launch.sh update` (it backs up, pulls the new version and rebuilds). See
 [docs/deployment.md](docs/deployment.md#upgrades).
 
+## v1.0.0 - 2026-12-06
+
+The first stable release.
+
+### Teams
+
+- Team admins can download the whole team as one file (Team Settings → Team File): every board and its history,
+  cards, replies, likes, reactions, action items, templates, members and uploads. A site admin imports it from
+  **New Team** on this or another Retro Board, to move the team or make a copy. People are matched to accounts there
+  by email. Passwords, private links and who wrote anonymous cards stay behind
+- The readable export (Markdown or spreadsheet) is still there for reading and sharing boards
+
+### On the board
+
+- A button beside the board's tools pauses GIFs: each shows a still marked GIF, and plays when you hover it or open
+  it. Saved with you, so it holds after a refresh and on other devices (also in Settings). Devices set to reduce
+  motion start with GIFs paused
+- The Action Items button and square use the checklist icon
+
+### Look and feel
+
+- A pass over every page on phones, tablets and desktops: nothing overlaps or gets squeezed, checkboxes keep their
+  size, typed text matches across fields, and labels use title case throughout
+- On tablets, column titles stay on one line and reactions get the card's full width
+- On phones, the faces of who's here sit beside the team name instead of over the History link
+- The member list shows each person's email under their name
+- Save Changes in Admin only floats over the page when there's something to save
+
 ## v0.2.0 - 2026-11-30
 
 ### Upgrading

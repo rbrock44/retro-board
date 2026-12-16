@@ -56,6 +56,24 @@ describe('demo backend', () => {
     expect(state.board.settings).toEqual({ allowAnonymous: true, locked: false, theme: null, cardColors: 'person', featuresOff: [] });
   });
 
+  it("treats 👍 on a card as its like, and turns a saved demo's 👍 reactions into likes", async () => {
+    const seed = seedDemo();
+    const old = seed.cards.find(c => c.boardId === 'b-s42' && !c.parentId)!;
+    const someone = seed.users.find(u => u.id !== DEMO_ME && !seed.votes.some(v => v.cardId === old.id && v.userId === u.id))!;
+    seed.reactions = seed.reactions.filter(r => r.targetId !== old.id);
+    seed.reactions.push({ boardId: 'b-s42', targetType: 'card', targetId: old.id, userId: someone.id, emoji: '👍' });
+    const before = seed.votes.filter(v => v.cardId === old.id).length;
+    const b = new DemoBackend(seed, () => {});
+    const cardOf = async (id: string) => ((await b.handle('GET', '/api/boards/b-s42')) as BoardStateDto).cards.find(c => c.id === id)!;
+    expect(await cardOf(old.id)).toMatchObject({ likes: before + 1, reactions: [] });
+
+    const fresh = ((await b.handle('GET', '/api/boards/b-s42')) as BoardStateDto).cards.find(c => !c.liked && !c.parentId)!;
+    expect(await b.handle('POST', '/api/reactions', { targetType: 'card', targetId: fresh.id, emoji: '👍' })).toEqual({ active: true });
+    expect(await cardOf(fresh.id)).toMatchObject({ likes: fresh.likes + 1, liked: true });
+    expect(await b.handle('POST', '/api/reactions', { targetType: 'card', targetId: fresh.id, emoji: '👍' })).toEqual({ active: false });
+    expect(await cardOf(fresh.id)).toMatchObject({ likes: fresh.likes, liked: false });
+  });
+
   it('adds cards, plays events back to the board, and reports changes', async () => {
     const { b, changes } = backend();
     const events: BoardEvent[] = [];

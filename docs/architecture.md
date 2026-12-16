@@ -100,7 +100,9 @@ Notes:
 - **Grouping** is one level: a card's `parent_id` points at the group head. Dropping a group onto another card
   moves the whole group under the new head. The head holds the group's name (`group_title`)
 - **Likes** are one per person per card: `POST /vote` inserts the `(card, user)` row if it isn't there,
-  `DELETE /vote` removes it. There is no budget or per-card cap. The table is still called `votes`
+  `DELETE /vote` removes it. There is no budget or per-card cap. The table is still called `votes`. On a card, 👍 is
+  the like: `POST /api/reactions` with 👍 on a card toggles the `votes` row, and the web shows the like as the first
+  reaction. Replies have no likes, so 👍 there is an ordinary reaction, as it is on boards whose team turned likes off
 - **Carry over**: creating a board copies every team card marked `carry_over` whose `carried_to_board_id` is
   still empty into the column with the same title it came from (a card already sitting in "Carried Over" is traced
   back through `carried_from_id` to its first real column). Cards whose column the new board lacks go into a

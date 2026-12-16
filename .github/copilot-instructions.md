@@ -31,7 +31,8 @@ behavior changes; `docs/api.md` lists every endpoint.
 - Board state on the web lives in `BoardStore` (one per board page); `applyEvent()` stays pure
 - Styles use theme tokens only (`var(--bg)`, `var(--surface)`, `var(--accent)`, …), never literal colors
 - Likes: one per person per card, a toggle (`POST` / `DELETE /api/cards/:id/vote`, rows in `votes` with count 1).
-  No budget, cap or setting; cards carry `likes` and `liked`
+  No budget, cap or setting; cards carry `likes` and `liked`. On a card 👍 *is* the like (`LIKE_EMOJI`): the
+  reactions route and the demo backend toggle the vote for it, and the web shows it as the card's first reaction
 - Uploads are type-checked from bytes (sharp / magic numbers), never from names or claimed MIME types
 - Sign-in providers implement `AuthProvider` (`start`/`finish`) in `apps/api/src/auth/`; config in `config/auth.yaml`
 - **Setup is a top priority.** `launch.sh` (POSIX sh: test with dash and BusyBox, no bashisms) and `launch.ps1`

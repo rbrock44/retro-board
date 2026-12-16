@@ -1,13 +1,13 @@
 import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { CARD_STATUSES, byPosition, isEmoji, positionAfter, type CardStatus } from '@retro/shared';
+import { CARD_STATUSES, LIKE_EMOJI, byPosition, isEmoji, positionAfter, type CardStatus } from '@retro/shared';
 import type { Ctx } from '../context';
 import type { Db } from '../db';
 import { attachments, cards, columns, reactions, replies, votes, type User } from '../db/schema';
 import { canEditOwn, loadCard, loadReply, requireBoard } from '../lib/access';
 import { badRequest, forbidden, noContent, notFound, parse, requireNamed, requireUser, zBody, zId, zPosition } from '../lib/http';
-import { requireFeature, requireTeamFeature } from '../lib/instance';
+import { requireFeature, requireTeamFeature, teamFeatureOn } from '../lib/instance';
 import { attachmentFiles, dropUnusedFiles } from '../lib/file-cleanup';
 import { newId } from '../lib/ids';
 import { loadCards } from '../lib/serialize';
@@ -247,7 +247,6 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
 
   app.post('/api/reactions', async req => {
     const user = requireUser(req);
-    await requireFeature(ctx, 'reactions');
     const body = parse(z.object({
       targetType: z.enum(['card', 'reply']),
       targetId: zId,
@@ -257,6 +256,15 @@ export async function cardRoutes(app: FastifyInstance, ctx: Ctx) {
     const cardId = body.targetType === 'card' ? body.targetId : (await loadReply(db, body.targetId)).cardId;
     const card = await loadCard(db, cardId);
     const { board: rb } = await requireBoard(db, user, card.boardId, 'vote');
+    // with likes on, 👍 on a card is its like: toggle that instead (even when reactions are off)
+    if (body.targetType === 'card' && body.emoji === LIKE_EMOJI && await teamFeatureOn(ctx, rb.settings, 'likes')) {
+      const mine = and(eq(votes.cardId, card.id), eq(votes.userId, user.id));
+      const [liked] = await db.select().from(votes).where(mine);
+      if (liked) await db.delete(votes).where(mine);
+      else await db.insert(votes).values({ boardId: card.boardId, cardId: card.id, userId: user.id, count: 1 }).onConflictDoNothing();
+      await emit(card.boardId, [card.id]);
+      return { active: !liked };
+    }
     await requireTeamFeature(ctx, rb.settings, 'reactions');
     const match = and(eq(reactions.targetType, body.targetType), eq(reactions.targetId, body.targetId),
       eq(reactions.userId, user.id), eq(reactions.emoji, body.emoji));

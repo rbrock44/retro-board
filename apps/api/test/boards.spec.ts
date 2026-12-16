@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { sql } from 'drizzle-orm';
 import type { BoardStateDto, CardDto } from '@retro/shared';
 import { positionAfter } from '@retro/shared';
+import { reactions } from '../src/db/schema';
+import { newId } from '../src/lib/ids';
 import { addMember, makeApp, signUp, teamWithBoard, type TestApp } from './helpers';
 
 let t: TestApp;
@@ -277,6 +282,62 @@ describe('boards, columns and cards', () => {
     for (const bad of ['hello', '👍👍', '<b>', ' 👍', '']) expect((await react(bad)).status, bad).toBe(400);
     const st = (await owner.client.get(`/api/boards/${board.id}`)).body as BoardStateDto;
     expect(st.cards[0].reactions.map(r => r.emoji)).toEqual(expect.arrayContaining(['🌮', '👍🏽', '🇺🇸']));
+  });
+
+  it("makes 👍 on a card its like, and leaves 👍 a reaction on replies and where likes are off", async () => {
+    const { owner, team, board, state: s } = await teamWithBoard(t.app);
+    const card = (await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: s.columns[0].id, body: 'x' })).body;
+    const thumb = (targetType: 'card' | 'reply', targetId: string) => owner.client.post('/api/reactions', { targetType, targetId, emoji: '👍' });
+    expect((await thumb('card', card.id)).body).toEqual({ active: true });
+    let c = (await state(owner.client, board.id)).cards[0];
+    expect(c).toMatchObject({ likes: 1, liked: true, likedBy: ['Owner'], reactions: [] });
+    expect((await thumb('card', card.id)).body).toEqual({ active: false });
+    expect((await state(owner.client, board.id)).cards[0]).toMatchObject({ likes: 0, liked: false });
+    // a like given the old way shows up as 👍 being on
+    await owner.client.post(`/api/cards/${card.id}/vote`);
+    expect((await thumb('card', card.id)).body).toEqual({ active: false });
+
+    const r = (await owner.client.post(`/api/cards/${card.id}/replies`, { body: 'hi' })).body;
+    await thumb('reply', r.id);
+    c = (await state(owner.client, board.id)).cards[0];
+    expect(c.replies[0].reactions.map(x => x.emoji)).toEqual(['👍']);
+
+    await owner.client.patch(`/api/teams/${team.id}`, { settings: { featuresOff: ['likes'] } });
+    await thumb('card', card.id);
+    c = (await state(owner.client, board.id)).cards[0];
+    expect(c.reactions.map(x => x.emoji)).toEqual(['👍']);
+    expect(c.likes).toBe(0);
+  });
+
+  it('migration 0013 turns 👍 reactions on cards into likes, except where likes are off', async () => {
+    const { owner, board, state: s } = await teamWithBoard(t.app);
+    const other = await signUp(t.app, 'Other');
+    const a = (await owner.client.post(`/api/boards/${board.id}/cards`, { columnId: s.columns[0].id, body: 'a' })).body;
+    const r = (await owner.client.post(`/api/cards/${a.id}/replies`, { body: 'hi' })).body;
+    await owner.client.post(`/api/cards/${a.id}/vote`);
+    // as an older version left things: 👍 reactions on the card (one from someone who also liked it), and on a reply
+    const thumb = (targetType: 'card' | 'reply', targetId: string, userId: string, boardId = board.id) =>
+      ({ id: newId(), boardId, targetType, targetId, userId, emoji: '👍' });
+    await t.ctx.db.insert(reactions).values([thumb('card', a.id, owner.user.id), thumb('card', a.id, other.user.id), thumb('reply', r.id, owner.user.id),
+      { ...thumb('card', a.id, other.user.id), emoji: '🎉' }]);
+    // a second team, with likes off, keeps its 👍
+    const t2 = (await owner.client.post('/api/teams', { name: 'No likes' })).body;
+    await owner.client.patch(`/api/teams/${t2.id}`, { settings: { featuresOff: ['likes'] } });
+    const b2 = (await owner.client.post(`/api/teams/${t2.id}/boards`, { title: 'Sprint 1', templateId: 'start-stop-continue' })).body;
+    const s2 = await state(owner.client, b2.id);
+    const kept = (await owner.client.post(`/api/boards/${b2.id}/cards`, { columnId: s2.columns[0].id, body: 'k' })).body;
+    await t.ctx.db.insert(reactions).values(thumb('card', kept.id, owner.user.id, b2.id));
+
+    const migration = readFileSync(join(__dirname, '../drizzle/0013_likes_from_thumbs.sql'), 'utf8');
+    for (const statement of migration.split('--> statement-breakpoint')) await t.ctx.db.execute(sql.raw(statement));
+
+    const c = (await state(owner.client, board.id)).cards[0];
+    expect(c.likes).toBe(2);
+    expect(c.reactions.map(x => x.emoji)).toEqual(['🎉']);
+    expect(c.replies[0].reactions.map(x => x.emoji)).toEqual(['👍']);
+    const k = (await state(owner.client, b2.id)).cards[0];
+    expect(k.reactions.map(x => x.emoji)).toEqual(['👍']);
+    expect(k.likes).toBe(0);
   });
 
   it('threads replies one level deep and toggles reactions', async () => {

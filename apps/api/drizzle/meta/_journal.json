@@ -92,6 +92,13 @@
       "when": 1796059757854,
       "tag": "0012_action_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797447482713,
+      "tag": "0013_likes_from_thumbs",
+      "breakpoints": true
     }
   ]
 }

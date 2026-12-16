@@ -102,7 +102,7 @@ Lost both the password and that browser: `./launch.sh unlock <team>` on the serv
 | POST | `/api/cards/:cardId/arrange` | `order: cardId[]`: the group's cards in order, the first leads it; a card listed from elsewhere leaves there and joins | write |
 | POST | `/api/cards/:cardId/ungroup` | | write |
 | POST / DELETE | `/api/cards/:cardId/vote` | | vote (like). POST likes the card, DELETE unlikes it; one like per person per card, so repeating either is harmless. Returns `{ ok: true }`; the card arrives as `card.upsert` |
-| POST | `/api/reactions` | `targetType: card\|reply, targetId, emoji` | vote. Toggles |
+| POST | `/api/reactions` | `targetType: card\|reply, targetId, emoji` | vote. Toggles. Returns `{ active }`. With likes on, 👍 on a card toggles the card's like instead (works even with reactions off) |
 | POST | `/api/cards/:cardId/replies` | `body, parentId?, attachmentIds?` | write |
 | PATCH / DELETE | `/api/replies/:replyId` | PATCH: `body` | write + author or facilitator |
 

@@ -105,7 +105,7 @@ its default template), so people always land in the right place.
   scale at the top right shows how far it's zoomed. It never fills the screen, so a click around it always closes it
 - `Replies` -  opens a thread on any card. Replies support markdown, media and reactions, and can be answered
   one level deep. The arrow button after `Sort` opens every thread on the board, or closes them all once they are all open
-- `Reactions` - Emoji reactions on cards and replies, separate from likes. `+` offers a quick row;  opens every
+- `Reactions` - Emoji reactions on cards and replies. On a card the thumbs up is its like (when likes are on). `+` offers a quick row;  opens every
   emoji with search, categories, skin tones and your most used
 - `People` - Click someone's face or name on a card or reply for their details: email (shown to team admins), team
   role, when they joined, their named cards and likes on this board, and whether they're here now
@@ -119,7 +119,8 @@ its default template), so people always land in the right place.
 
 ### Likes, Grouping and Marking
 
-- `Like` -  on a card likes it, click again to unlike. Everyone can like every card, once. No budget, no limits
+- `Like` - The thumbs up, first in a card's reactions, is its like: click it (or pick it from the reactions) to like the
+  card, click again to unlike. Everyone can like every card, once. No budget, no limits
 - `Arrange` - Cards are locked in place until you click `✥` in any column header (or press `A`) for Arrange Mode:
   a strip explains it, cards show a grab cursor, and where you'd drop lights up as you drag. Drop on a card's top or
   bottom edge to place it there (across columns too), on its middle to group with it, or on an empty part of a

@@ -37,9 +37,9 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Click ＋ Add a card (or press N) to write in markdown, paste or drag in images, GIFs and videos, and tick Anonymous to hide your name. Everyone sees it appear instantly. Settings can keep the box always open, or tuck it into a ＋ by the column name.',
   },
   {
-    route: '/teams/t-platform', target: 'button.likes',
+    route: '/teams/t-platform', target: '.reaction.like',
     title: 'Likes',
-    body: 'Everyone can like every card, once. Sort by "Most Liked" to see what the team cares about.',
+    body: 'The 👍 on a card is its like. Everyone can like every card, once. Sort by "Most Liked" to see what the team cares about.',
   },
   {
     route: '/teams/t-platform', target: '.group-box',

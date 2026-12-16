@@ -1,5 +1,5 @@
 import {
-  BUILT_IN_TEMPLATES, CARD_STATUS_LABELS, CARRIED_OVER_COLUMN, CURRENT_BOARD_TITLE, OLD_CURRENT_BOARD_TITLE, RENAMED_COLUMN_TITLES, isCarriedOverColumn, sameColumnTitle, DEFAULT_BOARD_SETTINGS, REACTION_EMOJI, byPosition, isEmoji,
+  BUILT_IN_TEMPLATES, CARD_STATUS_LABELS, CARRIED_OVER_COLUMN, CURRENT_BOARD_TITLE, OLD_CURRENT_BOARD_TITLE, RENAMED_COLUMN_TITLES, isCarriedOverColumn, sameColumnTitle, DEFAULT_BOARD_SETTINGS, LIKE_EMOJI, REACTION_EMOJI, byPosition, isEmoji,
   COMPOSER_STYLES, teamFeaturesOff, canArrangeBoard, canFacilitate, canMarkBoard, canVoteBoard, canWriteBoard, positionAfter, positionBetween, sanitizeTokens,
   type ActionItemDto, type AttachmentDto, type AuthConfigDto, type BoardAccess, type BoardDto, type BoardEvent,
   type BoardSettings, type BoardStateDto, type BoardSummaryDto, type CardDto, type InviteDto, type MeDto, type ReactionSummary,
@@ -49,6 +49,20 @@ export class DemoBackend {
     // Boards used to be closable; those are archived now.
     for (const b of state.boards) if ((b.status as string) === 'closed') b.status = 'archived';
     this.settleCarriedOver();
+    this.likesFromThumbs();
+  }
+
+  /** On a card, 👍 is its like (as the server's 0013 migration): demos saved before then turn those reactions into likes. */
+  private likesFromThumbs() {
+    const thumbs = this.state.reactions.filter(r => r.targetType === 'card' && r.emoji === LIKE_EMOJI && this.likesOn(r.boardId));
+    for (const r of thumbs) this.like(r.boardId, r.targetId, r.userId);
+    this.state.reactions = this.state.reactions.filter(r => !thumbs.includes(r));
+  }
+
+  /** Likes on for the site and the board's team */
+  private likesOn(boardId: string): boolean {
+    const b = this.state.boards.find(x => x.id === boardId);
+    return this.site().features.likes && !!b && !teamFeaturesOff(b.settings).includes('likes');
   }
 
   /**
@@ -440,7 +454,7 @@ export class DemoBackend {
     if (roll < 0.7) {
       if (!this.like(boardId, target.id, who.id)) return;
     } else if (roll < 0.9) {
-      const emoji = pick(REACTION_EMOJI);
+      const emoji = pick(REACTION_EMOJI.filter(e => e !== LIKE_EMOJI));
       if (this.state.reactions.some(r => r.targetId === target.id && r.userId === who.id && r.emoji === emoji)) return;
       this.state.reactions.push({ boardId, targetType: 'card', targetId: target.id, userId: who.id, emoji });
     } else {
@@ -1060,6 +1074,13 @@ export class DemoBackend {
       const c = this.card(cardId);
       this.requireBoard(c.boardId, 'vote');
       if (typeof b.emoji !== 'string' || !isEmoji(b.emoji)) fail(400, 'Pick an emoji');
+      // with likes on, 👍 on a card is its like
+      if (b.targetType === 'card' && b.emoji === LIKE_EMOJI && this.likesOn(c.boardId)) {
+        const liked = !this.like(c.boardId, c.id, this.state.meId);
+        if (liked) this.state.votes = this.state.votes.filter(v => !(v.cardId === c.id && v.userId === this.state.meId));
+        this.emitCards(c.boardId, [c.id]);
+        return { active: !liked };
+      }
       const i = this.state.reactions.findIndex(r => r.targetType === b.targetType && r.targetId === b.targetId && r.userId === this.state.meId && r.emoji === b.emoji);
       if (i >= 0) this.state.reactions.splice(i, 1);
       else this.state.reactions.push({ boardId: c.boardId, targetType: b.targetType, targetId: b.targetId, userId: this.state.meId, emoji: b.emoji });

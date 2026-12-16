@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDragHandle, CdkDragPlaceholder, CdkDropList, moveItemInArray, type CdkDragDrop, type CdkDragMove } from '@angular/cdk/drag-drop';
 import { CARD_STATUSES, CARD_STATUS_LABELS, type AttachmentDto, type CardDto, type CardStatus, type ReplyDto } from '@retro/shared';
@@ -25,7 +24,7 @@ import { Icon } from '../shared/icon';
 @Component({
   selector: 'app-card',
   imports: [Icon, ClickOutside, FormsModule, RouterLink, Avatar, MarkdownPipe, RelativeTimePipe, Composer, Media, Reactions, Reply,
-    CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder, NgTemplateOutlet],
+    CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder],
   template: `
     @if (kids().length) {
       <section class="group-box" [attr.data-card-id]="card().id" [class.pick-target]="picking() && !sourceInGroup()"
@@ -97,33 +96,13 @@ import { Icon } from '../shared/icon';
         </span>
         <div class="spacer"></div>
         @if (card().status !== 'none') { <span class="status-badge" [attr.data-status]="card().status">{{ labels[card().status] }}</span> }
-        @if (!auth.on('likes')) {
-        } @else if (canVote()) {
-          <!-- hover shows who liked it, like a reaction does; with none yet, a plain tooltip says what a click does -->
-          <button type="button" class="likes" [class.on]="card().liked" [attr.aria-pressed]="card().liked"
-                  [attr.aria-label]="(card().liked ? 'Unlike' : 'Like') + ' (' + likesLabel() + (card().likedBy.length ? ': ' + card().likedBy.join(', ') : '') + ')'"
-                  [attr.title]="card().likes ? null : 'Like this card'" [attr.data-tip]="card().likedBy.length ? '👍 ' + card().likedBy.join(', ') : null"
-                  (click)="store.toggleLike(card())">👍@if (card().likes) { {{ card().likes }}}
-            @if (card().likedBy.length) { <ng-container *ngTemplateOutlet="whoLiked" /> }</button>
-        } @else if (card().likes) {
-          <span class="likes" [class.on]="card().liked" tabindex="0" [attr.aria-label]="likesLabel() + ': ' + card().likedBy.join(', ')"
-                [attr.data-tip]="'👍 ' + card().likedBy.join(', ')">👍 {{ card().likes }}
-            <ng-container *ngTemplateOutlet="whoLiked" /></span>
-        }
-        <ng-template #whoLiked>
-          <span class="who-reacted" aria-hidden="true">
-            <span class="who-emoji">👍</span>
-            <span class="who-names">
-              @for (n of card().likedBy.slice(0, 12); track $index) { <span>{{ n }}</span> }
-              @if (card().likedBy.length > 12) { <span class="muted">and {{ card().likedBy.length - 12 }} more</span> }
-            </span>
-          </span>
-        </ng-template>
       </footer>
 
       <div class="card-actions">
-        @if (auth.on('reactions')) {
-          <app-reactions [items]="card().reactions" [enabled]="canVote()" (toggle)="store.react('card', card().id, $event)" />
+        <!-- the like is the card's 👍, first among the reactions -->
+        @if (auth.on('likes') || auth.on('reactions')) {
+          <app-reactions [items]="auth.on('reactions') ? card().reactions : []" [enabled]="canVote()" [picker]="auth.on('reactions')"
+                         [like]="auth.on('likes') ? like() : null" (liked)="store.toggleLike(card())" (toggle)="store.react('card', card().id, $event)" />
         }
         <!-- the buttons stay together on the right, on the reactions' line or (narrow cards) the line under them -->
         <span class="card-buttons">
@@ -284,7 +263,7 @@ export class Card {
     if (this.repliesOpen()) return 'Hide replies';
     return n ? `Show ${n} ${n === 1 ? 'reply' : 'replies'}` : 'Reply';
   });
-  protected likesLabel = computed(() => `${this.card().likes} ${this.card().likes === 1 ? 'like' : 'likes'}`);
+  protected like = computed(() => ({ count: this.card().likes, mine: this.card().liked, users: this.card().likedBy }));
   protected canWrite = computed(() => !!this.store.permissions()?.canWrite);
   protected canVote = computed(() => !!this.store.permissions()?.canVote);
   protected canMark = computed(() => !!this.store.permissions()?.canMark);

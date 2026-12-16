@@ -115,6 +115,9 @@ export const DEFAULT_BOARD_SETTINGS = {
 /** The quick row in the reaction picker; the full picker (with search) offers every emoji */
 export const REACTION_EMOJI = ['👍', '❤️', '😂', '🎉', '🤔', '😢', '🔥', '👀'];
 
+/** On a card, with likes on, this reaction is the card's like (stored in `votes`): the two are one thing */
+export const LIKE_EMOJI = '👍';
+
 /**
  * Exactly one emoji, as Unicode lists them (skin tones, ZWJ families and flags included). Built at run time because
  * the `v` flag is newer than the compile target; where a browser lacks it, a looser single-pictograph check is used.

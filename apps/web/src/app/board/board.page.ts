@@ -27,6 +27,7 @@ import { ClickOutside } from '../shared/click-outside';
 import { PersonDetails } from './person-details';
 import { PersonShades } from '../core/person-shades.service';
 import { Masonry } from './masonry';
+import { Lanes } from './lanes';
 import { PresenterPicker } from './presenter-picker';
 import { PrivateSettings } from './private-settings';
 import { Icon } from '../shared/icon';
@@ -45,7 +46,7 @@ function readCardSize(): number {
   providers: [BoardStore],
   imports: [Icon, TeamPhoto, ClickOutside, PrivateSettings,
     FormsModule, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder,
-    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker, Masonry, NgTemplateOutlet,
+    Card, Composer, Avatar, ActionList, Modal, ColorPicker, DatePipe, PersonDetails, PresenterPicker, Masonry, Lanes, NgTemplateOutlet,
   ],
   host: {
     '(document:keydown)': 'onKey($event)',
@@ -467,29 +468,34 @@ function readCardSize(): number {
             @if (focused(); as fc) {
               @if (fc.col.description) { <p class="col-desc">{{ fc.col.description }}</p> }
               <div class="focus-main">
-              @if (miniCards().length) {
-                <!-- minimized cards: small squares (like Add column and Action Items on the board); a click brings one back -->
-                <div class="mini-rail no-print" role="group" aria-label="Minimized cards">
+              <!-- minimized cards: small squares (like Add column and Action Items on the board); a click brings one back.
+                   The rail keeps its room even when empty, so the first square doesn't narrow the cards and reflow them -->
+              <div class="mini-rail no-print" [class.no-minis]="!miniCards().length" [attr.aria-hidden]="miniCards().length ? null : true" role="group" aria-label="Minimized cards">
                   @for (card of miniCards(); track card.id) {
                     <button type="button" class="add-column mini-card" (click)="restoreCard(card.id)"
                             [attr.aria-label]="'Show card: ' + snippet(card.body)" [attr.data-tip]="snippet(card.body)">
                       @if (card.author) { <app-avatar [user]="card.author" [size]="24" /> } @else { ? }
                     </button>
                   }
-                </div>
-              }
-              <div class="focus-cards" appMasonry [style.--card-min.px]="focusCardMin()" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
-                @for (card of fc.cards; track card.id) {
-                  @if (!minimized().has(card.id)) {
-                    <div class="focus-card">
-                      <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" [minimizable]="true" (minimize)="minimizeCard(card.id)" />
+              </div>
+              <!-- cards keep their lane: minimizing one closes the gap in its own lane and leaves the others as they were -->
+              <div class="focus-cards" [appLanes]="focusCardMin()" (lanes)="focusLaneCount.set($event)" [style.--card-zoom]="cardSizes[cardSize() - 1].zoom">
+                @if (!fc.cards.length) {
+                  <p class="empty-col">No cards yet</p>
+                } @else if (miniCards().length === fc.cards.length) {
+                  <p class="empty-col">Every card is minimized. Click a square on the left, or Show All, to bring them back.</p>
+                } @else {
+                  @for (lane of focusLanes(); track $index) {
+                    <div class="focus-lane">
+                      @for (card of lane; track card.id) {
+                        @if (!minimized().has(card.id)) {
+                          <div class="focus-card">
+                            <app-card [card]="card" [boardId]="s.board.id" [compactReply]="true" [minimizable]="true" (minimize)="minimizeCard(card.id)" />
+                          </div>
+                        }
+                      }
                     </div>
                   }
-                } @empty {
-                  <p class="empty-col">No cards yet</p>
-                }
-                @if (fc.cards.length && miniCards().length === fc.cards.length) {
-                  <p class="empty-col">Every card is minimized. Click a square on the left, or Show All, to bring them back.</p>
                 }
               </div>
               </div>
@@ -816,6 +822,18 @@ export class BoardPage implements OnDestroy {
   ];
   protected readonly cardSizeNames = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
   /** Full screen draws cards bigger (larger type), so each needs more room than on the board before it wraps */
+  /** Full screen: how many lanes of cards fit across */
+  protected focusLaneCount = signal(1);
+  /**
+   * The column's cards dealt into lanes, left to right then down, minimized ones included: a card's lane never
+   * depends on what's minimized, so minimizing or restoring one moves only the cards below it in its own lane.
+   */
+  protected focusLanes = computed(() => {
+    const n = this.focusLaneCount();
+    const lanes: CardDto[][] = Array.from({ length: n }, () => []);
+    (this.focused()?.cards ?? []).forEach((c, i) => lanes[i % n].push(c));
+    return lanes;
+  });
   protected focusCardMin = computed(() => Math.round(this.cardSizes[this.cardSize() - 1].min * 1.3));
   protected cardSize = signal(readCardSize());
   protected setCardSize(n: number) {

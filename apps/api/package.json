@@ -33,7 +33,7 @@
     "@types/node": "^24.19.5",
     "@types/pg": "^8.15.0",
     "drizzle-kit": "^0.31.11",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "socket.io-client": "^4.8.4",
     "tsx": "^4.23.16",
     "typescript": "~6.0.2",

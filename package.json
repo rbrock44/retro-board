@@ -18,6 +18,6 @@
     "db:generate": "npm run db:generate -w @retro/api"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.1.0"
   }
 }
